@@ -18,7 +18,7 @@ export default function HeroSection({ address, setAddress, onSubmit }: HeroProps
       style={{
         width: "100%",
         // backgroundColor: "#FAF9F4", // Subtle lighter tint (Option A)
-        paddingTop: 90,
+        paddingTop: 70,
         paddingBottom: 10,
         paddingHorizontal: 24,
       }}

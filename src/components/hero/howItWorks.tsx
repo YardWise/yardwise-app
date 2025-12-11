@@ -1,77 +1,113 @@
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Text } from "../../components/UI/Text";
 import { theme } from "../../theme";
 
 export function HowItWorks() {
   return (
-    <View
-      style={{
-        width: "100%",
-        maxWidth: 1100,
-        alignSelf: "center",
-        paddingVertical: 80,
-        paddingHorizontal: theme.spacing.xl,
-      }}
-    >
-      {/* Section Label */}
-      <Text
-        variant="caption"
-        muted
-        style={{ marginBottom: 12, letterSpacing: 1.2 }}
-      >
+    <View style={styles.wrapper}>
+      {/* SECTION LABEL */}
+      <Text variant="caption" muted style={styles.sectionLabel}>
         01 — HOW IT WORKS
       </Text>
 
-      {/* Section Title */}
-      <Text
-        variant="h2"
-        style={{ marginBottom: 40, maxWidth: 500 }}
-      >
-        A simple three-step process to understand your soil.
+      {/* TITLE */}
+      <Text variant="h2" style={styles.title}>
+        A simple four-step process to understand your soil.
       </Text>
 
-      {/* 3-Step Grid */}
-      <View
-        style={{
-          flexDirection: "row",
-          justifyContent: "space-between",
-          gap: 32,
-          flexWrap: "wrap",
-        }}
-      >
+      {/* ROW OF CARDS */}
+      <View style={styles.row}>
         {/* STEP 1 */}
-        <View style={{ width: "30%", minWidth: 250 }}>
-          <Text variant="h3" style={{ marginBottom: 8 }}>
+        <View style={styles.card}>
+          <Text variant="h3" style={styles.stepTitle}>
             01 — Enter Your Address
           </Text>
-          <Text muted>
-            We locate your exact soil profile from national soil databases—
-            no guessing, no samples needed.
+          <Text muted style={styles.stepText}>
+            We locate your exact soil profile using national SSURGO & SoilGrids
+            databases—no soil kits required.
           </Text>
         </View>
 
         {/* STEP 2 */}
-        <View style={{ width: "30%", minWidth: 250 }}>
-          <Text variant="h3" style={{ marginBottom: 8 }}>
+        <View style={styles.card}>
+          <Text variant="h3" style={styles.stepTitle}>
             02 — Analyze Your Soil
           </Text>
-          <Text muted>
-            YardWise evaluates your soil texture, drainage, horizons,
-            and environmental factors automatically.
+          <Text muted style={styles.stepText}>
+            YardWise evaluates texture, drainage, horizons, organic matter, and
+            more in seconds.
           </Text>
         </View>
 
         {/* STEP 3 */}
-        <View style={{ width: "30%", minWidth: 250 }}>
-          <Text variant="h3" style={{ marginBottom: 8 }}>
-            03 — Get a Personalized Plan
+        <View style={styles.card}>
+          <Text variant="h3" style={styles.stepTitle}>
+            03 — See Your Soil Profile
           </Text>
-          <Text muted>
-            You receive tailored grass, amendment, and watering guidelines
-            based on your soil’s unique characteristics.
+          <Text muted style={styles.stepText}>
+            Instantly view your soil score, grass compatibility, amendment needs,
+            and care insights.
+          </Text>
+        </View>
+
+        {/* STEP 4 */}
+        <View style={styles.card}>
+          <Text variant="h3" style={styles.stepTitle}>
+            04 — Tailored Lawn Plan 
+          </Text>
+          <Text muted style={styles.stepText}>
+            From grass selection to soil amendments and product suggestions—
+            everything is personalized to your exact soil conditions.
           </Text>
         </View>
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  wrapper: {
+    width: "100%",
+    maxWidth: 1200,
+    alignSelf: "center",
+    paddingVertical: 80,
+    paddingHorizontal: theme.spacing.xl,
+  },
+
+  sectionLabel: {
+    marginBottom: 12,
+    letterSpacing: 1.2,
+  },
+
+  title: {
+    marginBottom: 50,
+  },
+
+  // 🔥 NEW ROW-ONLY LAYOUT
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 20,
+    flexWrap: "wrap", // ensures clean stacking on mobile
+  },
+
+  card: {
+    backgroundColor: theme.colors.sageGreen,
+    padding: 24,
+    borderRadius: 16,
+    width: "23%",              // 🔥 4 cards per row on desktop
+    minWidth: 250,             // mobile-friendly fallback
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+  },
+
+  stepTitle: {
+    marginBottom: 8,
+  },
+
+  stepText: {
+    lineHeight: 20,
+  },
+});

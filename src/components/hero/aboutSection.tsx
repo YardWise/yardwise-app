@@ -1,140 +1,105 @@
 import React from "react";
-import { View, useWindowDimensions } from "react-native";
-import { Text } from "../UI/Text";
+import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
+import { Text } from "../UI/Text";
 
-export default function AboutSection() {
-  const { width } = useWindowDimensions();
-  const isMobile = width < 860;
-
+export default function SoilInsightsSection() {
   return (
-    <View
-      style={{
-        paddingHorizontal: theme.spacing.xl,
-        paddingVertical: theme.spacing.xxl,
-      }}
-    >
-      <View
-        style={{
-          maxWidth: 1100,
-          alignSelf: "center",
-          flexDirection: isMobile ? "column" : "row",
-          alignItems: isMobile ? "flex-start" : "center",
-          justifyContent: "space-between",
-          gap: isMobile ? theme.spacing.xl : theme.spacing.xxl,
-        }}
-      >
-        {/* LEFT – REPORT MOCKUP CARD */}
-        <View
-          style={{
-            flex: isMobile ? 0 : 1,
-            width: isMobile ? "100%" : 360,
-          }}
-        >
-          {/* Outer card */}
-          <View
-            style={{
-              borderRadius: 20,
-              backgroundColor: "#FFFFFF",
-              shadowColor: "#000",
-              shadowOpacity: 0.06,
-              shadowRadius: 20,
-              shadowOffset: { width: 0, height: 8 },
-              elevation: 4,
-              overflow: "hidden",
-            }}
-          >
-            {/* Header area – fake map/visual */}
-            <View
-              style={{
-                height: 140,
-                backgroundColor: theme.colors.sageGreen,
-              }}
-            />
+    <View style={styles.sectionWrapper}>
 
-            {/* Content area – “PDF” lines */}
-            <View
-              style={{
-                paddingHorizontal: theme.spacing.lg,
-                paddingVertical: theme.spacing.lg,
-                gap: theme.spacing.sm,
-              }}
-            >
-              <Text
-                variant="h3"
-                style={{
-                  marginBottom: theme.spacing.xs,
-                  color: theme.colors.textPrimary,
-                }}
-              >
-                YardWise Soil Report
-              </Text>
+      {/* Layout Row */}
+      <View style={styles.row}>
 
-              <View style={{ height: 4, width: "70%", backgroundColor: theme.colors.neutralGrey, opacity: 0.25, borderRadius: 999 }} />
-              <View style={{ height: 4, width: "60%", backgroundColor: theme.colors.neutralGrey, opacity: 0.18, borderRadius: 999 }} />
-              <View style={{ height: 4, width: "50%", backgroundColor: theme.colors.neutralGrey, opacity: 0.12, borderRadius: 999 }} />
-
-              <View style={{ marginTop: theme.spacing.md }}>
-                <Text variant="caption" muted>
-                  Preview of the personalized lawn report homeowners receive
-                  after entering their address.
-                </Text>
-              </View>
-            </View>
-          </View>
+        {/* LEFT: Large Mockup Placeholder */}
+        <View style={styles.mockupContainer}>
+          <View style={styles.mockupBlock} />
         </View>
 
-        {/* RIGHT – TEXT CONTENT */}
-        <View
-          style={{
-            flex: 1,
-            paddingLeft: isMobile ? 0 : theme.spacing.xl,
-          }}
-        >
-          <Text
-            variant="caption"
-            muted
-            style={{
-              letterSpacing: 1,
-              marginBottom: theme.spacing.sm,
-              fontSize: 12,
-            }}
-          >
-            01 — ABOUT YARDWISE
+        {/* RIGHT: Text */}
+        <View style={styles.textContainer}>
+          <Text variant="caption" style={styles.eyebrow}>
+            01 — PRODUCT PREVIEW
           </Text>
 
-          <Text
-            variant="h2"
-            style={{
-              marginBottom: theme.spacing.md,
-              color: theme.colors.textPrimary,
-            }}
-          >
+          <Text variant="h2" style={styles.title}>
             Smarter Lawn Decisions Start With Your Soil.
           </Text>
 
-          <Text variant="body" muted style={{ marginBottom: theme.spacing.sm }}>
-            YardWise helps homeowners understand their soil profile the way a
-            soil scientist would — turning underground data into clear,
-            step-by-step lawn care guidance.
+          <Text muted style={styles.paragraph}>
+            YardWise helps homeowners understand their soil profile the way a soil
+            scientist would — turning underground data into clear, step-by-step
+            lawn care guidance.
           </Text>
 
-          <Text variant="body" muted style={{ marginBottom: theme.spacing.lg }}>
+          <Text muted style={styles.paragraph}>
             Instead of guessing which grass, fertilizer, or watering schedule
-            might work, YardWise starts with the soil beneath your home and
-            builds a plan around it.
+            might work, YardWise starts with the soil beneath your home and builds
+            a plan around it.
           </Text>
 
-          <Text
-            variant="body"
-            style={{
-              color: theme.colors.deepForest,
-            }}
-          >
+          <Text style={styles.highlight}>
             Your soil is unique. Your lawn care plan should be too.
           </Text>
         </View>
+
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  sectionWrapper: {
+    paddingVertical: 120,
+    paddingHorizontal: theme.spacing.xl,
+    backgroundColor: theme.colors.bg,
+    width: "100%",
+  },
+
+  row: {
+    maxWidth: 1200,
+    width: "100%",
+    alignSelf: "center",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 48,
+  },
+
+  /* LEFT: Big mockup */
+  mockupContainer: {
+    flex: 1,
+  },
+  mockupBlock: {
+    width: "100%",
+    height: 320,
+    backgroundColor: theme.colors.sageGreen,
+    borderRadius: 24,
+  },
+
+  /* RIGHT: Text */
+  textContainer: {
+    flex: 1,
+  },
+
+  eyebrow: {
+    letterSpacing: 1,
+    marginBottom: theme.spacing.sm,
+    color: theme.colors.neutralGrey,
+  },
+
+  title: {
+    marginBottom: theme.spacing.md,
+    color: theme.colors.textPrimary,
+  },
+
+  paragraph: {
+    marginBottom: theme.spacing.md,
+    lineHeight: 22,
+  },
+
+  highlight: {
+    marginTop: theme.spacing.md,
+    fontFamily: "Avenir-Demi",
+    color: theme.colors.deepForest,
+  },
+});

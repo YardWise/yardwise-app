@@ -9,7 +9,7 @@ export default function SectionDivider() {
       style={{
         width: "100%",
         paddingVertical: theme.spacing.xl * 1.5,
-        backgroundColor: theme.colors.soil,
+        backgroundColor: "transparent",
       }}
     >
       <View
