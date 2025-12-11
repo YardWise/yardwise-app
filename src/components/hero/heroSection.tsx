@@ -1,0 +1,115 @@
+// components/home/HeroSection.tsx
+
+import React from "react";
+import { TextInput as RNTextInput, View } from "react-native";
+import { theme } from "../../theme";
+import { Button } from "../UI/Button";
+import { Text } from "../UI/Text";
+
+interface HeroProps {
+  address: string;
+  setAddress: (v: string) => void;
+  onSubmit: () => void;
+}
+
+export default function HeroSection({ address, setAddress, onSubmit }: HeroProps) {
+  return (
+    <View
+      style={{
+        width: "100%",
+        // backgroundColor: "#FAF9F4", // Subtle lighter tint (Option A)
+        paddingTop: 90,
+        paddingBottom: 10,
+        paddingHorizontal: 24,
+      }}
+    >
+      <View
+        style={{
+          maxWidth: 1100,
+          width: "100%",
+          alignSelf: "center",
+          flexDirection: "row",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: 48,
+          flexWrap: "wrap",
+        }}
+      >
+        {/* LEFT SIDE — TEXT */}
+        <View style={{ flex: 1, minWidth: 320 }}>
+          <Text variant="h1" style={{ marginBottom: 16 }}>
+            Know Your Soil.{"\n"}Grow Your Best Lawn.
+          </Text>
+
+          <Text 
+            style={{
+              marginBottom: 28,
+              fontSize: 16,
+              color: theme.colors.textSecondary,
+            }}
+          >
+            YardWise analyzes the soil beneath your home and delivers personalized
+            lawn care recommendations.
+          </Text>
+
+          {/* Address Input + CTA */}
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 12,
+            }}
+          >
+            <RNTextInput
+              placeholder="Enter your address"
+              value={address}
+              onChangeText={setAddress}
+              onSubmitEditing={onSubmit}
+              style={{
+                flex: 1,
+                backgroundColor: "#FFFFFF",
+                borderRadius: 12,
+                paddingVertical: 14,
+                paddingHorizontal: 18,
+                borderColor: theme.colors.border,
+                borderWidth: 1,
+                fontSize: 16,
+              }}
+            />
+
+            <Button title="Check Your Soil" onPress={onSubmit} />
+          </View>
+        </View>
+
+        {/* RIGHT SIDE — IMAGE / SOIL VISUAL */}
+        <View
+          style={{
+            flex: 1,
+            minWidth: 320,
+            height: 260,
+            backgroundColor: theme.colors.sageGreen,
+            borderRadius: 20,
+          }}
+        />
+      </View>
+
+      {/* ---- CLEAN SEPARATOR (Option C) ---- */}
+      <View
+        style={{
+          width: "100%",
+          alignItems: "center",
+          marginTop: 80,
+        }}
+      >
+        <View
+          style={{
+            width: 80,
+            height: 2,
+            backgroundColor: theme.colors.moss,
+            opacity: 0.25,
+          }}
+        />
+      </View>
+    </View>
+  );
+}
