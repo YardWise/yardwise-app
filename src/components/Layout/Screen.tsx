@@ -57,10 +57,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   defaultPadding: {
-    paddingBottom: 32,
+    // paddingBottom: 32,
   },
   contentContainer: {
-    paddingBottom: 32,
+    // paddingBottom: 32,
   },
 });
 

@@ -1,0 +1,62 @@
+import React from "react";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { theme } from "../../theme";
+import { Text } from "../UI/Text";
+
+export default function CTASection({ onPress }: { onPress?: () => void }) {
+  return (
+    <View style={styles.wrapper}>
+      <Text variant="h1" style={styles.title}>
+        Ready to Understand Your Soil?
+      </Text>
+
+      <Text muted style={styles.subtitle}>
+        Your soil has a story. Let’s uncover it and build a healthier, greener yard.
+      </Text>
+
+      <TouchableOpacity style={styles.button} onPress={onPress}>
+        <Text variant="h3" style={styles.buttonText}>
+          Start My Soil Check
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: {
+    width: "100%",
+    paddingVertical: 100,
+    paddingHorizontal: 30,
+    alignItems: "center",
+    backgroundColor: theme.colors.canvasIvory,
+    // borderTopWidth: 1,
+    // borderColor: theme.colors.neutralGrey + "33",
+  },
+
+  title: {
+    textAlign: "center",
+    marginBottom: 12,
+    color: theme.colors.deepForest,
+  },
+
+  subtitle: {
+    textAlign: "center",
+    fontSize: 16,
+    lineHeight: 22,
+    maxWidth: 320,
+    marginBottom: 30,
+  },
+
+  button: {
+    backgroundColor: theme.colors.deepForest,
+    paddingVertical: 16,
+    paddingHorizontal: 40,
+    borderRadius: 12,
+  },
+
+  buttonText: {
+    color: "white",
+    textAlign: "center",
+  },
+});

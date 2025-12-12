@@ -18,7 +18,7 @@ export default function SoilInsightsSection() {
         {/* RIGHT: Text */}
         <View style={styles.textContainer}>
           <Text variant="caption" style={styles.eyebrow}>
-            01 — PRODUCT PREVIEW
+            02 — PRODUCT
           </Text>
 
           <Text variant="h2" style={styles.title}>

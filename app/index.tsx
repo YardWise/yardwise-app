@@ -2,12 +2,15 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
+import CTASection from "@/src/components/hero/ctaSection";
 import { HowItWorks } from "@/src/components/hero/howItWorks";
 import AboutSection from "../src/components/hero/aboutSection";
 import HeroSection from "../src/components/hero/heroSection";
 import SectionDivider from "../src/components/hero/sectionDivider";
+import SoilReassuranceSection from "../src/components/hero/soilReassurance";
 import ValueProps from "../src/components/hero/valueProps";
 
+import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
 import Screen from "../src/components/Layout/Screen";
 import { theme } from "../src/theme";
@@ -18,7 +21,7 @@ export default function HomeScreen() {
   function onSubmit() {
     if (!address.trim()) return;
     router.push({
-      pathname: "/results",
+      pathname: "/recommendation",
       params: { address: address.trim() },
     });
   }
@@ -36,8 +39,8 @@ export default function HomeScreen() {
           {/* Scrollable content wrapper (fixes scroll listener issues) */}
           <ScrollView
             contentContainerStyle={{
-              paddingTop: 40, // Hero spacing but NOT global padding
-              paddingBottom: 80,
+              paddingTop: 40
+              // paddingBottom: 80,
             }}
             scrollEventThrottle={16}
           >
@@ -51,9 +54,16 @@ export default function HomeScreen() {
 
             <SectionDivider />
 
+            <ValueProps />
+
             <AboutSection />
 
-            <ValueProps />
+            <SoilReassuranceSection />
+
+            <CTASection onPress={onSubmit} />
+
+            <Footer />
+
           </ScrollView>
         </KeyboardAvoidingView>
       </Screen>

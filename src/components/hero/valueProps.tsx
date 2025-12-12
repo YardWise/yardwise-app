@@ -1,88 +1,42 @@
 import { Ionicons } from "@expo/vector-icons";
-import React, { useEffect, useRef, useState } from "react";
-import {
-  Animated,
-  StyleSheet,
-  useWindowDimensions,
-  View
-} from "react-native";
+import React from "react";
+import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-export default function ValueProps({ scrollY }: { scrollY?: Animated.Value }) {
-  const fade = useRef(new Animated.Value(0)).current;
-  const slide = useRef(new Animated.Value(20)).current;
-  const [layoutY, setLayoutY] = useState(0);
-
-  const { height: screenHeight } = useWindowDimensions();
-
-  // Animate when section scrolls into view
-  useEffect(() => {
-    if (!scrollY) return;
-   
-    const listener = scrollY.addListener(({ value }) => {
-      console.log("ScrollY value:", value, "LayoutY:", layoutY)
-
-      if (value + screenHeight > layoutY + 150) {
-        Animated.parallel([
-          Animated.timing(fade, {
-            toValue: 1,
-            duration: 500,
-            useNativeDriver: true,
-          }),
-          Animated.timing(slide, {
-            toValue: 0,
-            duration: 500,
-            useNativeDriver: true,
-          }),
-        ]).start();
-
-        scrollY.removeListener(listener);
-      }
-    });
-
-    return () => scrollY.removeAllListeners();
-  }, [layoutY]);
-
+export default function ValueProps() {
   return (
-    <Animated.View
-      style={[
-        styles.wrapper,
-        { opacity: fade, transform: [{ translateY: slide }] },
-      ]}
-      onLayout={(e) => setLayoutY(e.nativeEvent.layout.y)}
-    >
-      {/* Feature Row */}
-      <View style={styles.row}>
-        <Feature
-          icon="flash-outline"
-          title="Fast Insights"
-          desc="Instant soil scoring using national SSURGO + SoilGrids data."
-        />
+    <View style={styles.shadowTopWrapper}>
+      <View style={styles.shadowBottomWrapper}>
+        <View style={styles.contentWrapper}>
+          <View style={styles.row}>
+            <Feature
+              icon="flash-outline"
+              title="Fast Insights"
+              desc="Instant soil scoring using national SSURGO + SoilGrids data."
+            />
 
-        <Divider />
+            <Divider />
 
-        <Feature
-          icon="flask-outline"
-          title="Science-Based"
-          desc="We analyze horizons, drainage, MUKEYs, texture, OM, and slope."
-        />
+            <Feature
+              icon="flask-outline"
+              title="Science-Based"
+              desc="We analyze horizons, drainage, texture, OM, and slope."
+            />
 
-        <Divider />
+            <Divider />
 
-        <Feature
-          icon="leaf-outline"
-          title="Personalized"
-          desc="Your lawn plan adapts to your exact soil conditions."
-        />
+            <Feature
+              icon="leaf-outline"
+              title="Personalized"
+              desc="Your lawn plan adapts to your exact soil conditions."
+            />
+          </View>
+        </View>
       </View>
-    </Animated.View>
+    </View>
   );
 }
-
-// --------------------------
-// COMPONENT PARTS
-// --------------------------
 
 function Feature({ icon, title, desc }) {
   return (
@@ -108,10 +62,41 @@ function Divider() {
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
+  // ───────────────────────────────────────────────
+  // TOP SHADOW WRAPPER (subtle upward shadow)
+  // ───────────────────────────────────────────────
+  shadowTopWrapper: {
     width: "100%",
-    paddingVertical: 80,
+    backgroundColor: "transparent",
+    shadowColor: theme.colors.deepForest,
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    zIndex: 2,
+  },
+
+  // ───────────────────────────────────────────────
+  // BOTTOM SHADOW WRAPPER (bleeds into CTA)
+  // ───────────────────────────────────────────────
+  shadowBottomWrapper: {
+    width: "100%",
+    backgroundColor: "transparent",
+    shadowColor: theme.colors.deepForest,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 4,
+    zIndex: 1,
+  },
+
+  // ───────────────────────────────────────────────
+  // ACTUAL CONTENT WRAPPER (no shadows here)
+  // ───────────────────────────────────────────────
+  contentWrapper: {
+    width: "100%",
+    paddingVertical: 50,
     alignItems: "center",
+    backgroundColor: theme.colors.soilDark + "10", // your band tint
   },
 
   row: {

@@ -7,7 +7,7 @@ export const colors = {
   greenDark: "#2E5939",
   green: "#4B8A56",
   greenLight: "#B9D7C8",
-
+  
   sageGreen: "#A7C7A1",
   deepForest:"#24452E",
   moss: "#6E8F68",

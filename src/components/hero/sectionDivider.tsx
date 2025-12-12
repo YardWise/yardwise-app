@@ -8,7 +8,8 @@ export default function SectionDivider() {
     <View
       style={{
         width: "100%",
-        paddingVertical: theme.spacing.xl * 1.5,
+        paddingTop: theme.spacing.xl * 1.5,
+        paddingBottom: theme.spacing.xxl * 3,
         backgroundColor: "transparent",
       }}
     >
