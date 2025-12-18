@@ -106,7 +106,7 @@ const styles = {
 
   separator: {
     width: 80,
-    height: 2,
+    height: 3,
     backgroundColor: theme.colors.moss,
     opacity: 0.25,
   },
