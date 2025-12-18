@@ -1,14 +1,16 @@
+import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
-interface CTAProps {
-  onPress: () => void;
+function handleStartSoilCheck() {
+  router.push("/recommend");
 }
 
-export default function HowItWorksCTA({ onPress }: CTAProps) {
+
+export default function HowItWorksCTA({ onPress }: { onPress?: () => void }) {
   return (
     <View style={styles.wrapper}>
       <Text variant="h2" style={styles.heading}>
@@ -21,7 +23,7 @@ export default function HowItWorksCTA({ onPress }: CTAProps) {
       </Text>
 
       <View style={styles.buttonRow}>
-        <Button style={ styles.buttonDark } title="Check Your Soil"  onPress={onPress} />
+        <Button style={ styles.buttonDark } title="Check Your Soil"  onPress={handleStartSoilCheck} />
       </View>
     </View>
   );

@@ -173,10 +173,11 @@ export default function NavBar() {
                   <Text>Log in</Text>
                 </Pressable>
               </Link>
-
-              <Pressable style={styles.getStarted}>
-                <Text style={{ color: "#fff" }}>Get Report</Text>
-              </Pressable>
+              <Link href="/recommend">
+                <Pressable style={styles.getStarted}>
+                  <Text style={{ color: "#fff" }}>Get Report</Text>
+                </Pressable>
+              </Link>
             </View>
           )}
 
@@ -228,11 +229,13 @@ export default function NavBar() {
                 </Pressable>
               </Link>
 
-              <Pressable style={styles.mobileCTA}>
-                <Text style={{ color: "#fff", fontSize: 18 }}>
-                  Get Report
-                </Text>
-              </Pressable>
+              <Link href="/recommend">
+                <Pressable style={styles.mobileCTA}>
+                  <Text style={{ color: "#fff", fontSize: 18 }}>
+                    Get Report
+                  </Text>
+                </Pressable>
+              </Link>   
             </View>
           </Animated.View>
         )}

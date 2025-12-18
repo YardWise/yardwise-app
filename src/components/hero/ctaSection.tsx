@@ -1,7 +1,13 @@
+import { router } from "expo-router";
 import React from "react";
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
+
+
+function handleStartSoilCheck() {
+  router.push("/recommend");
+}
 
 export default function CTASection({ onPress }: { onPress?: () => void }) {
   return (
@@ -14,7 +20,7 @@ export default function CTASection({ onPress }: { onPress?: () => void }) {
         Your soil has a story. Let’s uncover it and build a healthier, greener yard.
       </Text>
 
-      <TouchableOpacity style={styles.button} onPress={onPress}>
+      <TouchableOpacity style={styles.button} onPress={handleStartSoilCheck}>
         <Text variant="h3" style={styles.buttonText}>
           Start My Soil Check
         </Text>
