@@ -1,40 +1,69 @@
-import { Link, Stack } from 'expo-router';
-import { StyleSheet } from 'react-native';
+import { Link } from "expo-router";
+import React from "react";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import Screen from "../src/components/Layout/Screen";
+import { Text } from "../src/components/UI/Text";
+import { theme } from "../src/theme";
 
-import { Text, View } from '@/components/Themed';
-
+// require("../assets/images/404/yardwise-owl-confused.png")
 export default function NotFoundScreen() {
   return (
-    <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>This screen doesn't exist.</Text>
+    <Screen>
+      <View style={styles.wrapper}>
+        <Image
+          source={""}
+          style={styles.image}
+          resizeMode="contain"
+        />
 
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>Go to home screen!</Text>
+        <Text variant="h2" style={styles.title}>
+          Oops. This page wandered off.
+        </Text>
+
+        <Text muted style={styles.subtitle}>
+          Let’s get you back to solid ground.
+        </Text>
+
+        <Link href="/">
+          <Pressable style={styles.link}>
+            <Text style={styles.linkText}>Back to home</Text>
+          </Pressable>
         </Link>
       </View>
-    </>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  wrapper: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 32,
   },
+
+  image: {
+    width: 220,
+    height: 220,
+    marginBottom: 24,
+  },
+
   title: {
-    fontSize: 20,
-    fontWeight: 'bold',
+    marginBottom: 8,
+    textAlign: "center",
   },
+
+  subtitle: {
+    marginBottom: 24,
+    textAlign: "center",
+  },
+
   link: {
-    marginTop: 15,
-    paddingVertical: 15,
+    marginTop: 8,
   },
+
   linkText: {
-    fontSize: 14,
-    color: '#2e78b7',
+    color: theme.colors.moss,
+    fontSize: 16,
   },
 });
