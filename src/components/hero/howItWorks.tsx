@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.sageGreen,
     padding: 24,
     borderRadius: 16,
-    width: "23%",              // 🔥 4 cards per row on desktop
+    width: "23%",              
     minWidth: 250,             // mobile-friendly fallback
     shadowColor: "#000",
     shadowOpacity: 0.06,

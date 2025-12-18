@@ -24,7 +24,11 @@ export const colors = {
   // Text
   textPrimary: "#1A1A1A",
   textSecondary: "#666666",
-  textWhite: "#FFFFFF"
+  textWhite: "#FFFFFF",
+
+  titleOnDark: "rgba(255, 255, 255, 0.92)",
+  mutedOnDark: "rgba(255, 255, 255, 0.78)",
+  subtleOnDark: "rgba(255, 255, 255, 0.65)",
 };
 
 export const spacing = {

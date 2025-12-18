@@ -37,11 +37,6 @@ export default function RecommendationHeader({ geocode, scores }) {
               more resilient lawn over time.
             </Text>
 
-            <Text style={styles.description}>
-              The Products tab highlights soil amendments, grass seed,
-              and care items specifically matched to your soil profile, so you can
-              confidently choose what your yard truly needs.
-            </Text>
           </View>
 
           {/* RIGHT COLUMN */}

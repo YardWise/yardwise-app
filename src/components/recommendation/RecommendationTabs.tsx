@@ -3,12 +3,15 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
+import CarePlanTab from "./tabs/CarePlan";
 import GrassTab from "./tabs/GrassTab";
 import OverviewTab from "./tabs/OverviewTab";
-import PlanTab from "./tabs/PlanTab";
+import SeasonalTab from "./tabs/SeasonalTab";
+import SoilHealthTab from "./tabs/SoilHealthTab";
 import SoilTab from "./tabs/SoilTab";
+import WateringTab from "./tabs/WateringTab";
 
-const tabs = ["Overview", "Soil", "Grass", "Water", "Plan"];
+const tabs = ["Overview", "Grass", "Soil Health", "Watering", "Care Plan", "Seasonal"];
 
 export default function RecommendationTabs({ data }) {
   const [active, setActive] = useState("Overview");
@@ -17,21 +20,33 @@ export default function RecommendationTabs({ data }) {
     switch (active) {
       case "Soil": return <SoilTab data={data} />;
       case "Grass": return <GrassTab data={data} />;
-      case "Plan": return <PlanTab data={data} />;
+      case "Soil Health" : return  <SoilHealthTab data={data} />;
+      case "Watering" : return <WateringTab data={data} />;
+      case "Care Plan": return <CarePlanTab data={data} />;
+      case "Seasonal": return <SeasonalTab data={data} />;
       default: return <OverviewTab data={data} />;
     }
   };
 
   return (
     <View style={styles.wrapper}>
-
-      {/* TAB HEADERS */}
-      <View style={styles.tabRow}>
+      
+      {/* LEFT TAB COLUMN */}
+      <View style={styles.tabColumn}>
         {tabs.map((tab) => {
           const isActive = active === tab;
 
           return (
-            <Pressable key={tab} onPress={() => setActive(tab)} style={styles.tabButton}>
+            <Pressable
+              key={tab}
+              onPress={() => setActive(tab)}
+              style={[
+                styles.tabButton,
+                isActive && styles.activeTabButton,
+              ]}
+            >
+              {isActive && <View style={styles.activeIndicator} />}
+
               <Text
                 style={[
                   styles.tabText,
@@ -40,23 +55,14 @@ export default function RecommendationTabs({ data }) {
               >
                 {tab}
               </Text>
-
-              {isActive && <View style={styles.activeIndicator} />}
             </Pressable>
           );
         })}
       </View>
 
-      {/* CONTENT */}
+      {/* RIGHT CONTENT */}
       <View style={styles.content}>
         {renderTab()}
-      </View>
-
-      {/* DIVIDER */}
-      {/* <View style={styles.bottomDivider} /> */}
-
-      <View style={styles.separatorWrapper}>
-        <View style={styles.separator} />
       </View>
 
     </View>
@@ -64,31 +70,37 @@ export default function RecommendationTabs({ data }) {
 }
 
 const styles = StyleSheet.create({
-   wrapper: {
+  wrapper: {
     width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
     marginTop: theme.spacing.xl,
+    flexDirection: "row",
     backgroundColor: theme.colors.bg,
+    paddingHorizontal: 24,
   },
 
-  tabRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",     // ⬅ even spacing across entire width
-    alignItems: "center",
-    paddingHorizontal: theme.spacing.xl,
-    paddingBottom: theme.spacing.sm,
-    width: "100%",
+  /* LEFT NAV */
+  tabColumn: {
+    width: 160,
+    paddingTop: theme.spacing.lg,
+    paddingLeft: theme.spacing.xl,
+    paddingRight: theme.spacing.lg,
   },
 
   tabButton: {
-    alignItems: "center",                // ⬅ ensures text + indicator center
-    justifyContent: "center",
-    flex: 1,                              // ⬅ each tab gets equal width
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: theme.spacing.sm,
+    marginBottom: theme.spacing.xs,
+  },
+
+  activeTabButton: {
+    opacity: 1,
   },
 
   tabText: {
     fontSize: theme.typography.body.fontSize,
-    fontWeight: theme.typography.body.fontWeight,
-    textAlign: "center",                 // ⬅ centers the label
   },
 
   activeTabText: {
@@ -101,39 +113,20 @@ const styles = StyleSheet.create({
   },
 
   activeIndicator: {
-    marginTop: theme.spacing.xs,
-    height: 2,
-    width: 24,
+    width: 3,
+    height: "100%",
     backgroundColor: theme.colors.moss,
     opacity: 0.6,
     borderRadius: 2,
-    alignSelf: "center",                 // ⬅ centers the indicator
+    marginRight: theme.spacing.sm,
   },
 
+  /* CONTENT */
   content: {
-    marginTop: theme.spacing.xl,
+    flex: 1,
+    paddingRight: theme.spacing.xl,
+    paddingLeft: theme.spacing.xl,
+    paddingTop: theme.spacing.lg,
     minHeight: 480,
-    paddingBottom: theme.spacing.xxl,
-  },
-
-  bottomDivider: {
-    width: "100%",
-    height: 1,
-    backgroundColor: theme.colors.border,
-    opacity: 0.6,
-    marginTop: theme.spacing.md,
-  },
-
-  separatorWrapper: {
-    width: "100%",
-    alignItems: "center",
-    marginTop: 80,
-  },
-
-  separator: {
-    width: 80,
-    height: 2,
-    backgroundColor: theme.colors.moss,
-    opacity: 0.25,
   },
 });

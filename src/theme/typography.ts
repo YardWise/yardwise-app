@@ -16,7 +16,7 @@ export const typography = {
   },
   body: {
     fontFamily: "Avenir-Regular",
-    fontSize: 16,
+    fontSize: 17,
     lineHeight: 22,
   },
   caption: {

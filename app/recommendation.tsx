@@ -9,10 +9,12 @@ import NavBar from "../src/components/Layout/Navbar";
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 
+import SectionDivider from "@/src/components/recommendation/sectionDivider";
+import Divider from "@/src/components/recommendation/seperator";
 import FullReportCTA from "../src/components/recommendation/FullReportCTA";
-import ProductCTA from "../src/components/recommendation/ProductCTA";
 import RecommendationHeader from "../src/components/recommendation/RecommendationHeader";
 import RecommendationTabs from "../src/components/recommendation/RecommendationTabs";
+import TrustSection from "../src/components/recommendation/TrustSection";
 
 import { fetchRecommendation, RecommendationResponse } from "../src/services/api";
 import { theme } from "../src/theme";
@@ -101,10 +103,16 @@ export default function RecommendationScreen() {
             scores={scores}
           />
 
-          <ProductCTA onPress={() => router.push("/products")} />
+          {/* <ProductCTA onPress={() => router.push("/products")} /> */}
 
           <RecommendationTabs data={data} />
 
+          <Divider />
+          
+          <TrustSection data={data} />
+          
+          <SectionDivider />
+          <Divider />
           <FullReportCTA onPress={() => router.push("/full-report")} />
 
           <Footer />

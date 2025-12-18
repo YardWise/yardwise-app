@@ -10,10 +10,21 @@ import SectionDivider from "../src/components/hero/sectionDivider";
 import SoilReassuranceSection from "../src/components/hero/soilReassurance";
 import ValueProps from "../src/components/hero/valueProps";
 
+import Constants from "expo-constants";
 import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
 import Screen from "../src/components/Layout/Screen";
 import { theme } from "../src/theme";
+
+const GOOGLE_API_KEY = Constants.expoConfig?.extra?.GOOGLE_API_KEY;
+
+
+console.log(
+  "EXTRA CONFIG:",
+  Constants.expoConfig?.extra
+);
+
+console.log(Constants.expoConfig?.extra?.GOOGLE_API_KEY, GOOGLE_API_KEY);
 
 export default function HomeScreen() {
   const [address, setAddress] = useState("");

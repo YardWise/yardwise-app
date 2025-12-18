@@ -82,15 +82,24 @@ export default function HeroSection({ address, setAddress, onSubmit }: HeroProps
         </View>
 
         {/* RIGHT SIDE — IMAGE / SOIL VISUAL */}
-        <View
-          style={{
-            flex: 1,
-            minWidth: 320,
-            height: 260,
-            backgroundColor: theme.colors.sageGreen,
-            borderRadius: 20,
-          }}
-        />
+
+        <View style={{ flex: 1, minWidth: 260 }}>
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            style={{
+              width: 500,
+              maxWidth: "100%",
+            }}
+          >
+            <source
+              src="/animations/landing/yardwise-owl-hp-animated-v2-cropped.mp4"
+              type="video/mp4"
+            />
+          </video>
+        </View>
       </View>
 
       {/* ---- CLEAN SEPARATOR (Option C) ---- */}
