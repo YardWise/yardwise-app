@@ -18,7 +18,7 @@ export default function HowItWorksHero() {
       {/* BOTTOM ROW — STEPS */}
       <View style={styles.stepsRow}>
         <Step
-          imageSource={null}
+          imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-1.transparent.png")}
           title="Locate Your Soil"
           desc="We match your address to nationally maintained soil and environmental datasets."
         />
@@ -26,7 +26,7 @@ export default function HowItWorksHero() {
         <FlowArrow />
 
         <Step
-          imageSource={null}
+          imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-2-transparent.png")}
           title="Analyze Soil Conditions"
           desc="YardWise evaluates texture, drainage, horizons, organic matter, and climate context."
         />
@@ -34,7 +34,7 @@ export default function HowItWorksHero() {
         <FlowArrow />
 
         <Step
-          imageSource={null}
+          imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-3-transparent.png")  }
           title="Build Your Soil Profile"
           desc="Raw data is translated into a clear soil profile that explains what your lawn can support."
         />
@@ -42,7 +42,7 @@ export default function HowItWorksHero() {
         <FlowArrow />
 
         <Step
-          imageSource={null}
+          imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-4-transparent.png")}
           title="Tailored Lawn Guidance"
           desc="Recommendations are generated only when they fit your soil — never generic advice."
         />
@@ -126,20 +126,24 @@ const styles = {
 
   imageWrapper: {
     width: "100%",
-    height: 150,
+    height: 200,
     marginBottom: 20,
     alignItems: "flex-start",
     justifyContent: "center",
+    
   },
 
   stepImage: {
-    width: 72,
-    height: 72,
+    width: 150,
+    height: 150,
   },
 
   stepTitle: {
+    minHeight: 48,
     marginBottom: 8,
     color: theme.colors.textPrimary,
+    display: "flex",
+    alignItems: "center"
   },
 
   stepDesc: {
