@@ -28,7 +28,7 @@ export default function Footer() {
             <Text style={styles.columnTitle}>Product</Text>
             <FooterLink label="Features" href="/#features" />
             <FooterLink label="Pricing" href="/pricing" />
-            <FooterLink label="FAQ" href="/faq" />
+            <FooterLink label="FAQ" href="/faqs" />
           </View>
 
           {/* COLUMN 3 */}
@@ -42,8 +42,8 @@ export default function Footer() {
           {/* COLUMN 4 */}
           <View style={styles.column}>
             <Text style={styles.columnTitle}>Legal</Text>
-            <FooterLink label="Privacy Policy" href="/privacy" />
-            <FooterLink label="Terms of Service" href="/terms" />
+            <FooterLink label="Privacy Policy" href="/privacy-policy" />
+            <FooterLink label="Terms of Service" href="/terms-of-service" />
           </View>
 
         </View>
@@ -57,8 +57,8 @@ export default function Footer() {
           </Text>
 
           <View style={styles.legalLinks}>
-            <FooterLinkSmall label="Privacy Policy" href="/privacy" />
-            <FooterLinkSmall label="Terms of Service" href="/terms" />
+            <FooterLinkSmall label="Privacy Policy" href="/privacy-policy" />
+            <FooterLinkSmall label="Terms of Service" href="/terms-of-service" />
           </View>
         </View>
       </View>
