@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 
 import { theme } from "../../theme";
 import { colors } from "../../theme/colors";
@@ -18,7 +18,11 @@ export default function OurStory() {
 
       <View style={ styles.row } >
         <View style={ styles.leftColumn } >
-
+          <Image
+            source={require("../../../assets/images/about/yardwise-ourStory.png")}
+            style={styles.ourStoryImage}
+            resizeMode="contain"
+            />
         </View>
 
         <View style={ styles.rightColumn } >
@@ -85,8 +89,16 @@ const styles = {
 
   leftColumn: {
     flex: 1,
+    height: 750,
     maxWidth: 560, // a bit wider so copy breathes
     paddingBottom: theme.spacing.xl,
+    paddingTop: theme.spacing.xl,
+    overFlow: "hidden"
+  },
+
+  ourStoryImage: {
+    width: "100%",
+    height: "100%",
   },
 
   rightColumn: {
