@@ -125,6 +125,10 @@ export default function PrivacyPolicy() {
             </View>
           </View>
 
+          <View style={styles.dividerWrapper}>
+            <View style={styles.divider} />
+          </View>
+
           <Footer />
         </ScrollView>
       </Screen>
@@ -171,5 +175,19 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginTop: theme.spacing.lg,
     marginBottom: theme.spacing.sm,
+  },
+
+  dividerWrapper: {
+    width: "100%",
+    alignItems: "center",
+    marginVertical: theme.spacing.xl,
+  },
+
+  divider: {
+    width: 64,
+    height: 2,
+    backgroundColor: theme.colors.moss,
+    opacity: 0.25,
+    borderRadius: 1,
   },
 });
