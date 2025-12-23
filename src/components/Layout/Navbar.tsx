@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Link } from "expo-router";
+import { Link, router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -11,12 +11,16 @@ import {
   View,
   useWindowDimensions
 } from "react-native";
+import { useAuth } from "../../auth/AuthContext";
+import { logout } from "../../services/authApi";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
+
 
 export default function NavBar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
+  
 
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
@@ -25,6 +29,9 @@ export default function NavBar() {
   const scrollY = useRef(new Animated.Value(0)).current;
   const slideDown = useRef(new Animated.Value(-50)).current;
   const mobileMenuHeight = useRef(new Animated.Value(0)).current;
+
+  // --- AUTH 
+  const { user, accessToken, clearAuth } = useAuth();
 
   // --- Scroll listener (web only) ---
   useEffect(() => {
@@ -81,6 +88,19 @@ export default function NavBar() {
       useNativeDriver: false,
     }).start();
   }, [menuOpen]);
+
+  async function handleLogout() {
+    try {
+        if (accessToken) {
+          await logout(accessToken);
+        }
+      } catch (err) {
+        console.warn("Logout failed, clearing session anyway");
+      } finally {
+        clearAuth();
+        router.replace("/");
+      }
+  }
 
   return (
     <Animated.View
@@ -168,11 +188,26 @@ export default function NavBar() {
           {/* Desktop CTA */}
           {!isMobile && (
             <View style={styles.desktopCTA}>
-              <Link href="/login">
-                <Pressable>
-                  <Text>Log in</Text>
+              {user && (
+                <Link href="/account">
+                  <Pressable>
+                    <Text>Account</Text>
+                  </Pressable>
+                </Link>
+              )}
+
+              {user ? (
+                <Pressable onPress={handleLogout}>
+                  <Text>Log out</Text>
                 </Pressable>
-              </Link>
+              ) : (
+                <Link href="/login">
+                  <Pressable>
+                    <Text>Log in</Text>
+                  </Pressable>
+                </Link>
+              )}
+
               <Link href="/recommend">
                 <Pressable style={styles.getStarted}>
                   <Text style={{ color: "#fff" }}>Get Report</Text>
@@ -223,11 +258,25 @@ export default function NavBar() {
                 </Pressable>
               </Link>
 
-              <Link href="/login">
-                <Pressable>
-                  <Text style={styles.mobileLink}>Log in</Text>
+              {user && (
+                <Link href="/account">
+                  <Pressable>
+                    <Text>Account</Text>
+                  </Pressable>
+                </Link>
+              )}
+
+              {user ? (
+                <Pressable onPress={handleLogout}>
+                  <Text style={styles.mobileLink}>Log out</Text>
                 </Pressable>
-              </Link>
+              ) : (
+                <Link href="/login">
+                  <Pressable>
+                    <Text style={styles.mobileLink}>Log in</Text>
+                  </Pressable>
+                </Link>
+              )}
 
               <Link href="/recommend">
                 <Pressable style={styles.mobileCTA}>
