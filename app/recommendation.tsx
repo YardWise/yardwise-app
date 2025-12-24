@@ -4,8 +4,6 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 
 import { Card } from "../src/components/Layout/Card";
-import Footer from "../src/components/Layout/Footer";
-import NavBar from "../src/components/Layout/Navbar";
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 
@@ -59,9 +57,6 @@ export default function RecommendationScreen() {
   if (loading) {
     return (
       <Screen>
-
-        <NavBar />
-
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
           <ActivityIndicator color={theme.colors.moss} />
           <Text muted style={{ marginTop: theme.spacing.md }}>
@@ -76,7 +71,6 @@ export default function RecommendationScreen() {
   if (error || !data) {
     return (
       <Screen>
-        <NavBar />
         <Card>
           <Text variant="h2">Error</Text>
           <Text muted>{error ?? "Unexpected error occurred."}</Text>
@@ -93,7 +87,6 @@ export default function RecommendationScreen() {
   // -----------------------------------
   return (
     <>
-      <NavBar />
       <Screen>
         <ScrollView>
           
@@ -115,7 +108,6 @@ export default function RecommendationScreen() {
           <Divider />
           <FullReportCTA onPress={() => router.push("/full-report")} />
 
-          <Footer />
         </ScrollView>
       </Screen>
     </>

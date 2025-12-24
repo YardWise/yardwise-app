@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
+import { KeyboardAvoidingView, Platform, View } from "react-native";
 
 import CTASection from "@/src/components/hero/ctaSection";
 import { HowItWorks } from "@/src/components/hero/howItWorks";
@@ -11,8 +11,6 @@ import SoilReassuranceSection from "../src/components/hero/soilReassurance";
 import ValueProps from "../src/components/hero/valueProps";
 
 import Constants from "expo-constants";
-import Footer from "../src/components/Layout/Footer";
-import NavBar from "../src/components/Layout/Navbar";
 import Screen from "../src/components/Layout/Screen";
 import { theme } from "../src/theme";
 
@@ -38,23 +36,15 @@ export default function HomeScreen() {
   }
 
   return (
-    <>
-      <NavBar />
+  
+    <View>
 
-      {/* Screen already handles safe areas + base padding */}
-      <Screen style={{ backgroundColor: theme.colors.bg }}>
+      <Screen scrollable={false} style={{ backgroundColor: theme.colors.bg }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={{ flex: 1 }}
         >
           {/* Scrollable content wrapper (fixes scroll listener issues) */}
-          <ScrollView
-            contentContainerStyle={{
-              paddingTop: 40
-              // paddingBottom: 80,
-            }}
-            scrollEventThrottle={16}
-          >
             <HeroSection
               address={address}
               setAddress={setAddress}
@@ -73,11 +63,10 @@ export default function HomeScreen() {
 
             <CTASection onPress={onSubmit} />
 
-            <Footer />
 
-          </ScrollView>
+          
         </KeyboardAvoidingView>
       </Screen>
-    </>
+    </View>
   );
 }

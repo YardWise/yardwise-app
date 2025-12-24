@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 
 import { useAuth } from "../../src/auth/AuthContext";
 import { verifyMagicLink } from "../../src/services/authApi";
+import { getReturnTo, clearReturnTo } from "../../src/auth/returnTo";
 
 export default function AuthCallback() {
   const { token } = useLocalSearchParams<{ token?: string }>();
@@ -13,22 +14,27 @@ export default function AuthCallback() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!token || typeof token !== "string") {
-      setError("Invalid or missing login token.");
-      return;
-    }
-
     async function run() {
+      // ✅ TS-safe narrowing happens HERE
+      if (!token || typeof token !== "string") {
+        setError("Invalid or missing login token.");
+        return;
+      }
+
       try {
         const result = await verifyMagicLink(token);
 
-        setAuth({
+        await setAuth({
           user: result.user,
           accessToken: result.accessToken,
           refreshToken: result.refreshToken,
         });
-        // Redirect to dashboard (or home for now)
-        router.replace("/");
+
+        // 🔁 Step 2: return user to intended route
+        const returnTo = getReturnTo();
+        clearReturnTo();
+
+        router.replace(returnTo ?? "/account");
       } catch (err) {
         console.error("Magic verify failed", err);
         setError("This login link is invalid or expired.");
@@ -38,7 +44,7 @@ export default function AuthCallback() {
     run();
   }, [token]);
 
-  // --- UI STATES ---
+  // ---------- UI STATES ----------
 
   if (error) {
     return (

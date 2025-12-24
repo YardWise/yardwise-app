@@ -1,14 +1,11 @@
 import React from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView } from "react-native";
 
 import AboutHeader from "../src/components/about/AboutHero";
 import PhilosophySection from "../src/components/about/OurPhilosophy";
 import OurStory from "../src/components/about/OurStory";
 import TransparencyPledge from "../src/components/about/TransparancyPledge";
-import Footer from "../src/components/Layout/Footer";
-import NavBar from "../src/components/Layout/Navbar";
 import Screen from "../src/components/Layout/Screen";
-import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
 
 const { spacing, colors, typography } = theme;
@@ -16,22 +13,14 @@ const { spacing, colors, typography } = theme;
 export default function AboutScreen() {
   return (
      <>
-     <NavBar />
       <Screen>
-      
-        
         <ScrollView contentContainerStyle={styles.page}>
           {/* <NavBar /> */}
           <AboutHeader />
           <OurStory />
           <PhilosophySection />
           <TransparencyPledge />
-
-
         </ScrollView>
-
-
-        <Footer />
       </Screen>
       
     </>

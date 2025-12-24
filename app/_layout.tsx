@@ -5,12 +5,17 @@ import {
   Inter_900Black,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { Stack } from "expo-router";
+import { Slot } from "expo-router";
+import { ScrollView, StyleSheet, View } from "react-native";
+
 import { AuthProvider } from "../src/auth/AuthContext";
+import Footer from "../src/components/Layout/Footer";
+import NavBar from "../src/components/Layout/Navbar";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
+const NAVBAR_HEIGHT = 80;
+
 export default function RootLayout() {
-  // Load fonts FIRST before anything else renders
   const [loaded] = useFonts({
     "Avenir-Heavy": Inter_900Black,
     "Avenir-Demi": Inter_600SemiBold,
@@ -18,21 +23,46 @@ export default function RootLayout() {
     "Avenir-Light": Inter_300Light,
   });
 
-  // Prevent layout flash — return null until fonts are ready
-  if (!loaded) {
-    return null;
-  }
+  if (!loaded) return null;
 
   return (
-    <AuthProvider>    
+    <AuthProvider>
       <ThemeProvider>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-          }}
-        />
+        <View style={styles.appFrame}>
+          <NavBar />
+
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+          >
+            <View style={styles.scrollInner}>
+              {/* THIS is the critical fix */}
+              <Slot />
+
+              <View style={styles.spacer} />
+
+              <Footer />
+            </View>
+          </ScrollView>
+        </View>
       </ThemeProvider>
     </AuthProvider>
-
   );
 }
+
+const styles = StyleSheet.create({
+  appFrame: { flex: 1 },
+  scroll: { flex: 1 },
+
+  scrollContent: {
+    paddingTop: NAVBAR_HEIGHT,
+  },
+
+  scrollInner: {
+    flexGrow: 1,
+  },
+
+  spacer: {
+    flexGrow: 1,
+  },
+});

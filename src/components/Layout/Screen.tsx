@@ -51,10 +51,10 @@ const isWeb = Platform.OS === "web";
 
 const styles = StyleSheet.create({
   safeArea: {
-    flex: 1,
+    width: "100%",
   },
   container: {
-    flex: 1,
+    width: "100%",
   },
   defaultPadding: {
     // paddingBottom: 32,

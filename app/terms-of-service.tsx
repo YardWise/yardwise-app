@@ -1,7 +1,5 @@
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import Footer from "../src/components/Layout/Footer";
-import NavBar from "../src/components/Layout/Navbar";
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
@@ -9,7 +7,6 @@ import { theme } from "../src/theme";
 export default function TermsOfService() {
   return (
     <>
-      <NavBar />
       <Screen>
         <ScrollView contentContainerStyle={styles.page}>
           {/* HERO */}
@@ -144,7 +141,6 @@ export default function TermsOfService() {
             <View style={styles.divider} />
           </View>
 
-          <Footer />
         </ScrollView>
       </Screen>
     </>

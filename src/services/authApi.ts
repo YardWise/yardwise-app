@@ -1,60 +1,66 @@
-const API_BASE = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000/v1";
+import axios from "axios";
 
-export async function requestMagicLink(email: string) {
-  const res = await fetch(`${API_BASE}/auth/magic-link`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email }),
-  });
+const API_BASE =
+  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8081";
 
-  if (!res.ok) throw new Error("Magic link request failed");
-  return true;
+type AuthTokens = {
+  accessToken: string;
+  refreshToken: string;
+};
+
+/**
+ * Request magic login link
+ */
+export async function requestMagicLink(email: string): Promise<void> {
+  await axios.post(`${API_BASE}/auth/magic-link`, { email });
 }
 
-export async function verifyMagicLink(token: string) {
-  const res = await fetch(`${API_BASE}/auth/magic-verify`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ token }),
-  });
-
-  if (!res.ok) throw new Error("Magic link verification failed");
-  return res.json();
+/**
+ * Verify magic link token
+ */
+export async function verifyMagicLink(
+  token: string
+): Promise<{
+  user: any;
+  accessToken: string;
+  refreshToken: string;
+}> {
+  const res = await axios.post(`${API_BASE}/auth/magic-verify`, { token });
+  return res.data;
 }
 
+/**
+ * Refresh access token using refresh token
+ */
+export async function refreshSession(
+  refreshToken: string
+): Promise<AuthTokens> {
+  const res = await axios.post(`${API_BASE}/auth/refresh`, {
+    refreshToken,
+  });
+  return res.data;
+}
+
+/**
+ * Fetch current user
+ */
 export async function fetchMe(accessToken: string) {
-  const res = await fetch(`${API_BASE}/auth/me`, {
+  const res = await axios.get(`${API_BASE}/auth/me`, {
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
 
-  if (!res.ok) throw new Error("Not authenticated");
-  return res.json();
+  return res.data;
 }
 
-export async function logout(accessToken: string) {
-  const res = await fetch(`${API_BASE}/auth/logout`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
+/**
+ * Logout session (invalidate refresh token server-side)
+ */
+export async function logoutSession(
+  refreshToken: string
+): Promise<void> {
+  await axios.post(`${API_BASE}/auth/logout`, {
+    refreshToken,
   });
-
-  if (!res.ok) {
-    throw new Error("Logout failed");
-  }
-
-  return true;
-}
-
-export async function refreshSession(refreshToken: string) {
-  const res = await fetch(`${API_BASE}/auth/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken }),
-  });
-
-  if (!res.ok) throw new Error("Refresh failed");
-  return res.json();
 }

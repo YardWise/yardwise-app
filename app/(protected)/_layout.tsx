@@ -1,23 +1,23 @@
-import { Stack, useRouter } from "expo-router";
+import { Slot, usePathname, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { View, ActivityIndicator } from "react-native";
-
+import { ActivityIndicator, View } from "react-native";
 import { useAuth } from "../../src/auth/AuthContext";
+import { setReturnTo } from "../../src/auth/returnTo";
 
 export default function ProtectedLayout() {
-  const { user, hydrated } = useAuth();
+  const { status } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (!hydrated) return;
-
-    if (!user) {
+    if (status === "unauthenticated") {
+      // capture intent once
+      setReturnTo(pathname);
       router.replace("/login");
     }
-  }, [hydrated, user]);
+  }, [status, pathname]);
 
-  // While hydrating, or while redirecting, render nothing
-  if (!hydrated || !user) {
+  if (status === "hydrating" || status === "refreshing") {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
         <ActivityIndicator />
@@ -25,5 +25,9 @@ export default function ProtectedLayout() {
     );
   }
 
-  return <Stack />;
+  if (status !== "authenticated") {
+    return null;
+  }
+
+  return <Slot />;
 }
