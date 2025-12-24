@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8081";
+  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000/v1";
 
 type AuthTokens = {
   accessToken: string;
@@ -26,7 +26,9 @@ export async function verifyMagicLink(
   refreshToken: string;
 }> {
   const res = await axios.post(`${API_BASE}/auth/magic-verify`, { token });
+  console.log("Res URL: ", res)
   return res.data;
+
 }
 
 /**
@@ -64,3 +66,17 @@ export async function logoutSession(
     refreshToken,
   });
 }
+/**
+ * Oath Providers Endpoints. 
+ */
+export const OAUTH_PROVIDERS = {
+  google: {
+    label: "Google",
+    url: `${API_BASE}/auth/oauth/google`,
+  },
+  microsoft: {
+    label: "Microsoft",
+    url: `${API_BASE}/auth/oauth/microsoft`,
+  },
+  // apple intentionally omitted for v1
+};

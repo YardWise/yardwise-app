@@ -1,16 +1,21 @@
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { OAUTH_PROVIDERS } from "../../services/authApi";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
-
-const PROVIDERS = ["Google", "Apple", "Microsoft"];
 
 export default function AuthProviders() {
   return (
     <View style={styles.wrapper}>
-      {PROVIDERS.map(p => (
-        <Pressable key={p} style={styles.button}>
-          <Text variant="body">Continue with {p}</Text>
+      {Object.entries(OAUTH_PROVIDERS).map(([key, provider]) => (
+        <Pressable
+          key={key}
+          style={styles.button}
+          onPress={() => {
+            Linking.openURL(provider.url);
+          }}
+        >
+          <Text variant="body">Continue with {provider.label}</Text>
         </Pressable>
       ))}
 

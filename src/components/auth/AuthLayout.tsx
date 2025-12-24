@@ -2,7 +2,6 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import AuthCard from "./AuthCard";
-import AuthHeader from "./AuthHeader";
 
 interface AuthLayoutProps {
   onExit: () => void;
@@ -11,7 +10,7 @@ interface AuthLayoutProps {
 export default function AuthLayout({ onExit }: AuthLayoutProps) {
   return (
     <View style={styles.container}>
-      <AuthHeader onExit={onExit}/>
+      {/* <AuthHeader onExit={onExit}/> */}
       <View style={styles.center}>
         <AuthCard />
       </View>  
