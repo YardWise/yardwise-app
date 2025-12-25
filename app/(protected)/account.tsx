@@ -1,89 +1,75 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
 
 import { useAuth } from "../../src/auth/AuthContext";
 import Screen from "../../src/components/Layout/Screen";
-import { Text } from "../../src/components/UI/Text";
-import { logout } from "../../src/services/authApi";
-import { theme } from "../../src/theme";
+import { AccountLayout } from "../../src/components/account/AccountLayout";
+
+import {
+  getAuthProviders,
+  type AccountProvider,
+} from "../../src/services/authApi";
 
 export default function AccountPage() {
-  const { user, accessToken, clearAuth } = useAuth();
   const router = useRouter();
+  const { user, logout } = useAuth();
 
-  async function handleLogout() {
-    try {
-      if (accessToken) {
-        await logout(accessToken);
+  const [providers, setProviders] = useState<AccountProvider[]>([]);
+  const [loadingProviders, setLoadingProviders] = useState(true);
+
+  // v1 placeholders (safe, explicit)
+  const plan: "Free" | "Pro" = "Free";
+  const addressCount = 0;
+  const reportCount = 0;
+
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadProviders() {
+      try {
+        const linked = await getAuthProviders();
+        if (mounted) setProviders(linked);
+      } catch {
+        // Fail closed: show no providers instead of crashing
+        if (mounted) setProviders([]);
+      } finally {
+        if (mounted) setLoadingProviders(false);
       }
-    } catch {
-      // backend failure shouldn't block logout UX
-    } finally {
-      await clearAuth();
-      router.replace("/");
     }
-  }
+
+    loadProviders();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <Screen>
-      <View style={styles.container}>
-        <View style={styles.inner}>
-          <Text variant="h1" style={styles.heading}>
-            Account
-          </Text>
+      <AccountLayout
+        email={user?.email ?? null}
 
-          <View style={styles.section}>
-            <Text variant="h3">Email</Text>
-            <Text variant="body" style={styles.value}>
-              {user?.email}
-            </Text>
-          </View>
+        // While loading, pass empty array — UI handles gracefully
+        providers={loadingProviders ? [] : providers}
 
-          <View style={styles.divider} />
+        plan={plan}
 
-          <Pressable onPress={handleLogout} style={styles.logout}>
-            <Text variant="body" style={styles.logoutText}>
-              Log out
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+        addressCount={addressCount}
+        reportCount={reportCount}
+
+        onUpgrade={() => router.push("/pricing")}
+        onManageAddresses={() => router.push("/addresses")}
+        onViewReports={() => router.push("/reports")}
+        onManageProviders={() => router.push("/account/connected")}
+
+        onLogout={async () => {
+          await logout();
+          router.replace("/");
+        }}
+        onDeleteAccount={() => router.push("/account/delete")}
+        onPrivacy={() => router.push("/privacy")}
+        onTerms={() => router.push("/terms")}
+      />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    paddingTop: 80,
-    paddingHorizontal: 24,
-  },
-  inner: {
-    maxWidth: 720,
-    width: "100%",
-    alignSelf: "center",
-  },
-  heading: {
-    marginBottom: 32,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  value: {
-    marginTop: 6,
-    opacity: 0.85,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: theme.colors.moss,
-    opacity: 0.25,
-    marginVertical: 32,
-  },
-  logout: {
-    alignSelf: "flex-start",
-  },
-  logoutText: {
-    color: theme.colors.deepForest,
-    fontWeight: "500",
-  },
-});

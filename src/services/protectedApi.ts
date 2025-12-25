@@ -5,7 +5,7 @@ import { refreshSession } from "./authApi";
 const API_BASE =
   process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8081";
 
-// 🔒 single-flight refresh lock
+//  single-flight refresh lock
 let refreshPromise: Promise<string | null> | null = null;
 
 async function refreshAccessTokenSingleFlight(): Promise<string | null> {
@@ -30,13 +30,13 @@ async function refreshAccessTokenSingleFlight(): Promise<string | null> {
   return refreshPromise;
 }
 
-// 🔧 Axios instance for protected calls
+//  Axios instance for protected calls
 const protectedApi: AxiosInstance = axios.create({
   baseURL: API_BASE,
   withCredentials: false,
 });
 
-// 🔐 Request interceptor — inject access token
+//  Request interceptor — inject access token
 protectedApi.interceptors.request.use(async (config) => {
   const { accessToken } = await loadTokens();
   if (accessToken) {
@@ -46,7 +46,7 @@ protectedApi.interceptors.request.use(async (config) => {
   return config;
 });
 
-// 🔁 Response interceptor — refresh & retry once
+// Response interceptor — refresh & retry once
 protectedApi.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
