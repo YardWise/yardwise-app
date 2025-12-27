@@ -1,0 +1,73 @@
+import { StyleSheet, View } from "react-native";
+import { ProAccountHeader } from "./ProAccountHeader";
+import { ProAccountSecurity } from "./ProAccountSecurity";
+import { ProSavedAddresses } from "./ProSavedAddresses";
+import { ProSavedReports } from "./ProSavedReports";
+import { ProSubscriptionManagement } from "./ProSubsManagement";
+
+type ProAccountLayoutProps = {
+  email: string | null;
+  entitlement: {
+    source: "subscription" | "purchase" | null;
+  } | null;
+
+  onManageSubscription?: () => void;
+  onViewReports?: () => void;
+  onManageAddresses?: () => void;
+
+  onLogout: () => void;
+  onDeleteAccount: () => void;
+  onPrivacy: () => void;
+  onTerms: () => void;
+};
+
+export function ProAccountLayout({
+  email,
+  entitlement,
+  onManageSubscription,
+  onViewReports,
+  onManageAddresses,
+
+  onLogout,
+  onDeleteAccount,
+  onPrivacy,
+  onTerms,
+}: ProAccountLayoutProps) {
+  return (
+    <View style={ styles.container}>
+      <ProAccountHeader email={email} />
+
+      {/* <ProEntitlementCard source={entitlement?.source ?? null} /> */}
+      
+      <ProSavedAddresses 
+        addresses={[]} // stub for now
+        onManageAddresses={onManageAddresses}
+      />
+
+      <ProSavedReports 
+        reports={[]} // stub for now
+        onViewReports={onViewReports}
+      />
+
+      <ProSubscriptionManagement
+        onManageSubscription={onManageSubscription}
+      />
+
+      <ProAccountSecurity
+        onLogout={onLogout}
+        onDeleteAccount={onDeleteAccount}
+        onPrivacy={onPrivacy}
+        onTerms={onTerms}
+      />
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    width: "100%",
+    padding: 16,
+    gap: 24,
+  }
+});
+
