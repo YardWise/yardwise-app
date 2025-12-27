@@ -8,18 +8,6 @@ type AuthTokens = {
   refreshToken: string;
 };
 
-export type AccountProvider = "magic" | "google" | "microsoft";
-
-interface AuthProvidersResponse {
-  email: string;
-  providers: {
-    magic: boolean;
-    google: { linked: boolean; linkedAt?: string };
-    microsoft: { linked: boolean; linkedAt?: string };
-  };
-  createdAt: string | null;
-  lastLoginAt: string | null;
-}
 
 /**
  * Request magic login link
@@ -94,32 +82,6 @@ export const OAUTH_PROVIDERS = {
   // apple intentionally omitted for v1
 };
 
-/**
- * Fetch linked authentication providers for current user
- * Normalizes backend response into a frontend-friendly array.
- */
-export async function getAuthProviders(): Promise<AccountProvider[]> {
-  const res = await axios.get<AuthProvidersResponse>(
-    "/v1/auth/providers",
-    {
-      withCredentials: true, // IMPORTANT: matches your auth model
-    }
-  );
 
-  const providers: AccountProvider[] = [];
 
-  if (res.data.providers.magic) {
-    providers.push("magic");
-  }
-
-  if (res.data.providers.google?.linked) {
-    providers.push("google");
-  }
-
-  if (res.data.providers.microsoft?.linked) {
-    providers.push("microsoft");
-  }
-
-  return providers;
-}
 

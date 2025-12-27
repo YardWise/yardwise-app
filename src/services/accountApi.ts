@@ -1,0 +1,130 @@
+import axios from "axios";
+import { getAccessToken } from "./tokenStorage";
+
+const API_BASE =
+  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000/v1";
+
+export type AccountProvider = "magic" | "google" | "microsoft";
+
+interface AuthProvidersResponse {
+  email: string;
+  providers: {
+    magic: boolean;
+    google: { linked: boolean; linkedAt?: string };
+    microsoft: { linked: boolean; linkedAt?: string };
+  };
+  createdAt: string | null;
+  lastLoginAt: string | null;
+}
+
+/**
+ * Fetch linked authentication providers for current user
+ * Normalizes backend response into a frontend-friendly array.
+ */
+export async function getAuthProviders(): Promise<AccountProvider[]> {
+  const token = getAccessToken();
+  const res = await axios.get<AuthProvidersResponse>(
+    `${API_BASE}/auth/providers`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+});
+
+  const providers: AccountProvider[] = [];
+
+  if (res.data.providers.magic) {
+    providers.push("magic");
+  }
+
+  if (res.data.providers.google?.linked) {
+    providers.push("google");
+  }
+
+  if (res.data.providers.microsoft?.linked) {
+    providers.push("microsoft");
+  }
+
+  return providers;
+}
+
+  
+export async function getAccountEntitlement() {
+  const token = getAccessToken();
+  if (!token) throw new Error("No access token");
+
+  const res = await axios.get(`${API_BASE}/account/entitlement`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return res.data.entitlement;
+}
+
+
+export type AccountSummary = {
+  subscription: {
+    plan: "free" | "pro";
+    status: "active" | "inactive";
+    source: "purchase" | "subscription" | null;
+  };
+  counts: {
+    addresses: number;
+    reports: number;
+  };
+};
+
+
+export async function getAccountSummary(): Promise<AccountSummary> {
+  const token = getAccessToken();
+  if (!token) throw new Error("No access token");
+
+  const res = await axios.get(`${API_BASE}/account/summary`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return res.data;
+}
+
+
+export async function saveAccountAddress(payload: {
+  label?: string;
+  address: string;
+  zip: string;
+}) {
+  const token = getAccessToken();
+  if (!token) throw new Error("No access token");
+
+  await axios.post(`${API_BASE}/account/addresses`, payload, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  console.log("Saved address to account api called");
+}
+
+
+export type SaveReportResult = {
+  saved: boolean;
+  reportId: string | null;
+  reason: string | null; // e.g. "FREE_REPORT_LIMIT_REACHED"
+};
+
+export async function saveAccountReport(payload: {
+  addressKey: string;
+  report: any; // you can tighten later with a type
+}): Promise<SaveReportResult> {
+  const token = getAccessToken();
+  if (!token) throw new Error("No access token");
+
+  const res = await axios.post(`${API_BASE}/account/reports`, payload, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  return res.data;
+}
