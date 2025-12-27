@@ -65,6 +65,7 @@ export function AccountHeader({ email, providers = [] }: AccountHeaderProps) {
 const styles = StyleSheet.create({
   container: {
     marginBottom: 16,
+    width: 1100,
   },
 
   card: {

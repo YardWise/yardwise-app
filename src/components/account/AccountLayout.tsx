@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 
-import { AccountAddresses } from "./AccountAddress";
+
+import { AccountAddress } from "./AccountAddress";
 import { AccountHeader } from "./AccountHeader";
 import { AccountPlanCard } from "./AccountPlanCard";
 import { AccountProviders } from "./AccountProviders";
@@ -32,9 +33,7 @@ export interface AccountLayoutProps {
 export function AccountLayout({
   email,
   providers,
-
   plan,
-
   addressCount,
   reportCount,
 
@@ -54,7 +53,7 @@ export function AccountLayout({
 
       <AccountPlanCard plan={plan} onUpgrade={onUpgrade} />
 
-      <AccountAddresses
+      <AccountAddress
         count={addressCount}
         onManage={onManageAddresses}
       />
@@ -80,6 +79,9 @@ export function AccountLayout({
 }
 const styles = StyleSheet.create({
   container: {
+    alignItems: "center",
     width: "100%",
+    padding: 16,
+    gap: 24,
   },
 });

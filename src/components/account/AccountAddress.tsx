@@ -2,79 +2,59 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-export interface AccountAddressesProps {
+export type AccountAddressProps = {
   count: number;
   onManage: () => void;
-}
+};
 
-export function AccountAddresses({ count, onManage }: AccountAddressesProps) {
+export function AccountAddress({ count, onManage }: AccountAddressProps) {
   const hasAddresses = count > 0;
 
   return (
     <View style={styles.card}>
-      <View style={styles.headerRow}>
+      <View style={styles.header}>
         <Text variant="h3">Saved addresses</Text>
-
-        <Pressable onPress={onManage}>
-          <Text variant="caption" style={styles.manageText}>
-            Manage
-          </Text>
-        </Pressable>
       </View>
 
-      <Text variant="body" style={styles.description}>
+      <Text muted>
         {hasAddresses
-          ? `You have ${count} saved address${count > 1 ? "es" : ""}.`
-          : "Save an address to generate faster, more accurate reports."}
+          ? `You have ${count} saved address${count === 1 ? "" : "es"}.`
+          : "No saved addresses yet."}
       </Text>
 
-      {!hasAddresses && (
-        <Pressable onPress={onManage} style={styles.addBtn}>
-          <Text variant="body" style={styles.addText}>
-            Add address
-          </Text>
-        </Pressable>
-      )}
+      <Pressable onPress={onManage} style={styles.button}>
+        <Text variant="button">
+          {hasAddresses ? "Manage addresses" : "Add address"}
+        </Text>
+      </Pressable>
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   card: {
-    marginTop: 14,
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.55)",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.06)",
+    width: 1100,
+    backgroundColor: theme.colors.subtleOnDark,
+    borderRadius: 16,
+    padding: 24,
+    gap: 16,
+
+    shadowColor: theme.colors.neutralGrey,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 3,
   },
 
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  header: {
+    gap: 4,
   },
 
-  manageText: {
-    color: theme.colors.deepForest,
-    fontWeight: "600",
-  },
-
-  description: {
-    marginTop: 10,
-    opacity: 0.85,
-  },
-
-  addBtn: {
-    marginTop: 14,
+  button: {
     alignSelf: "flex-start",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 14,
     backgroundColor: theme.colors.deepForest,
-  },
-
-  addText: {
-    color: "white",
-    fontWeight: "600",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 999,
   },
 });

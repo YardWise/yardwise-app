@@ -73,6 +73,7 @@ export function AccountProviders({
 }
 const styles = StyleSheet.create({
   card: {
+    width: 1100,
     marginTop: 14,
     padding: 16,
     borderRadius: 18,

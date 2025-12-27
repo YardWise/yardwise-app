@@ -3,12 +3,16 @@ import { useEffect, useState } from "react";
 
 import { useAuth } from "../../src/auth/AuthContext";
 import Screen from "../../src/components/Layout/Screen";
+
 import { AccountLayout } from "../../src/components/account/AccountLayout";
+import { ProAccountLayout } from "../../src/components/accountPro/ProAccountLayout";
 
 import {
+  getAccountSummary,
   getAuthProviders,
   type AccountProvider,
-} from "../../src/services/authApi";
+  type AccountSummary,
+} from "../../src/services/accountApi";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -16,12 +20,16 @@ export default function AccountPage() {
 
   const [providers, setProviders] = useState<AccountProvider[]>([]);
   const [loadingProviders, setLoadingProviders] = useState(true);
+  const [summary, setSummary] = useState<AccountSummary | null>(null);
 
-  // v1 placeholders (safe, explicit)
-  const plan: "Free" | "Pro" = "Free";
-  const addressCount = 0;
-  const reportCount = 0;
+  const plan: "Free" | "Pro" =
+    summary?.subscription?.plan === "pro" ? "Pro" : "Free";
 
+  const addressCount = summary?.counts?.addresses ?? 0;
+  const reportCount = summary?.counts?.reports ?? 0;
+
+
+  // Load auth providers
   useEffect(() => {
     let mounted = true;
 
@@ -30,7 +38,6 @@ export default function AccountPage() {
         const linked = await getAuthProviders();
         if (mounted) setProviders(linked);
       } catch {
-        // Fail closed: show no providers instead of crashing
         if (mounted) setProviders([]);
       } finally {
         if (mounted) setLoadingProviders(false);
@@ -38,7 +45,25 @@ export default function AccountPage() {
     }
 
     loadProviders();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
+  // Load account summary
+  useEffect(() => {
+    let mounted = true;
+
+    async function loadSummary() {
+      try {
+        const data = await getAccountSummary();
+        if (mounted) setSummary(data);
+      } catch {
+        // fail closed
+      }
+    }
+
+    loadSummary();
     return () => {
       mounted = false;
     };
@@ -46,30 +71,49 @@ export default function AccountPage() {
 
   return (
     <Screen>
-      <AccountLayout
-        email={user?.email ?? null}
+      {plan === "Pro" ? (
+        <ProAccountLayout
+          email={user?.email ?? null}
+          addressCount={addressCount}
+          reportCount={reportCount}
 
-        // While loading, pass empty array — UI handles gracefully
-        providers={loadingProviders ? [] : providers}
+          onManageSubscription={() => router.push("/pricing")}
+          onViewReports={() => router.push("/reports")}
+          onManageAddresses={() => router.push("/addresses")}
 
-        plan={plan}
+          onLogout={async () => {
+            await logout();
+            router.replace("/");
+          }}
+          onDeleteAccount={() => router.push("/account/delete")}
+          onPrivacy={() => router.push("/privacy")}
+          onTerms={() => router.push("/terms")}
+        />
+      ) : (
+        <AccountLayout
+          email={user?.email ?? null}
+          addressCount={addressCount}
+          reportCount={reportCount}
+          providers={loadingProviders ? [] : providers}
+          plan={plan}
+          addressCount={addressCount}
+          reportCount={reportCount}
 
-        addressCount={addressCount}
-        reportCount={reportCount}
+          onUpgrade={() => router.push("/pricing")}
+          onManageAddresses={() => router.push("/addresses")}
+          onViewReports={() => router.push("/reports")}
+          onManageProviders={() => router.push("/account/connected")}
 
-        onUpgrade={() => router.push("/pricing")}
-        onManageAddresses={() => router.push("/addresses")}
-        onViewReports={() => router.push("/reports")}
-        onManageProviders={() => router.push("/account/connected")}
+          onLogout={async () => {
+            await logout();
+            router.replace("/");
+          }}
+          onDeleteAccount={() => router.push("/account/delete")}
+          onPrivacy={() => router.push("/privacy")}
+          onTerms={() => router.push("/terms")}
 
-        onLogout={async () => {
-          await logout();
-          router.replace("/");
-        }}
-        onDeleteAccount={() => router.push("/account/delete")}
-        onPrivacy={() => router.push("/privacy")}
-        onTerms={() => router.push("/terms")}
-      />
+        />
+      )}
     </Screen>
   );
 }
