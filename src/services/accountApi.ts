@@ -128,3 +128,118 @@ export async function saveAccountReport(payload: {
 
   return res.data;
 }
+
+export async function getAccountAddresses(): Promise<{
+  addresses: any[];
+}> {
+  const token = getAccessToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const res = await fetch(`${API_BASE}/account/addresses`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch account addresses");
+  }
+
+  return res.json();
+}
+
+export async function deleteAccountAddress(
+  addressId: string
+): Promise<{ success: boolean; skipped: boolean }> {
+  const token = getAccessToken();
+  if (!token) throw new Error("Not authenticated");
+
+  const res = await fetch(
+    `${API_BASE}/account/addresses/${addressId}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error("Failed to delete address");
+  }
+
+  return res.json();
+}
+
+export async function getAccountReports(): Promise<{
+  reports: any[];
+}> {
+  const token = getAccessToken();
+  if (!token) {
+    throw new Error("Not authenticated");
+  }
+
+  const res = await fetch(`${API_BASE}/account/reports`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error("Failed to fetch account reports");
+  }
+
+  return res.json();
+}
+
+
+export async function deleteAccountReport(
+  reportId: string
+): Promise<{ success: boolean }> {
+  const token = getAccessToken();
+  if (!token) {
+    throw new Error("Not authenticated");
+  }
+
+  const res = await fetch(
+    `${API_BASE}/account/reports/${reportId}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error("Failed to delete report");
+  }
+
+  return res.json();
+}
+
+export async function getAccountReportById(
+  reportId: string
+): Promise<{ report: any }> {
+  const token = getAccessToken();
+  if (!token) {
+    throw new Error("Not authenticated");
+  }
+
+  const res = await axios.get(
+    `${API_BASE}/account/reports/${reportId}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+  console.log("Fetched report by ID:", res.data);
+  return res.data;
+}
