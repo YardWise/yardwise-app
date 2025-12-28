@@ -1,98 +1,128 @@
-import { useEffect, useState } from "react";
-import {
-  View,
-  Text,
-  ActivityIndicator,
-  StyleSheet,
-  Alert,
-  ScrollView,
-  Pressable,
-} from "react-native";
 import { useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import Screen from "../../../../src/components/Layout/Screen";
-import { getAccountReportById } from "../../../../src/services/accountApi";
+import RecommendationTabs from "../../../../src/components/recommendation/RecommendationTabs";
+import {
+  exportAccountReport,
+  getAccountReportById,
+} from "../../../../src/services/accountApi";
 
-// Adjust this type to match your stored report shape
 type ReportDoc = {
   _id: string;
   createdAt?: string;
-  isPro?: boolean;
-  data: any; // full report payload
+  reportType?: "free" | "pro";
+  data: any;
 };
 
-function Header({ report }: { report: ReportDoc }) {
-  return (
-    <View style={styles.header}>
-      <Text style={styles.title}>Lawn Report</Text>
+async function handleExport(reportId: string) {
+  try {
+    const blob = await exportAccountReport(reportId);
 
-      <Text style={styles.meta}>
-        {report.createdAt
-          ? new Date(report.createdAt).toLocaleDateString()
-          : ""}
-        {report.isPro ? " · Pro Report" : " · Free Report"}
-      </Text>
-    </View>
-  );
+    if (Platform.OS === "web") {
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = `yardwise-report-${reportId}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.URL.revokeObjectURL(url);
+    } else {
+      Alert.alert(
+        "Export ready",
+        "PDF export is available on web for now."
+      );
+    }
+  } catch (err: any) {
+    if (err.response?.status === 403) {
+      Alert.alert(
+        "Upgrade required",
+        "Exporting reports is available for Pro users."
+      );
+      return;
+    }
+
+    Alert.alert("Error", "Failed to export report.");
+  }
 }
-
-function ExportSection({
-  isPro,
-  reportId,
-}: {
-  isPro?: boolean;
-  reportId: string;
-}) {
-  const handleExport = () => {
-    Alert.alert(
-      "Upgrade required",
-      "Exporting reports is available for Pro users."
-    );
-  };
-
-  return (
-    <View style={styles.exportBox}>
-      <Pressable
-        style={[
-          styles.exportBtn,
-          !isPro && styles.exportBtnDisabled,
-        ]}
-        onPress={handleExport}
-      >
-        <Text style={styles.exportBtnText}>
-          Export PDF
-        </Text>
-      </Pressable>
-    </View>
-  );
-}
-
-
 
 export default function ReportDetailPage() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams();
+
+  /**
+   * Normalize reportId safely.
+   * Expo Router params may be undefined or arrays on first render.
+   */
+  const reportId = useMemo(() => {
+    if (typeof params.id === "string") return params.id;
+    if (Array.isArray(params.id)) return params.id[0];
+    return null;
+  }, [params.id]);
+
+  const hasReportId = reportId !== null;
 
   const [report, setReport] = useState<ReportDoc | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
+    if (!reportId) return;
+
+    let isMounted = true;
+    setLoading(true);
+    setReport(null);
 
     async function load() {
       try {
-        const res = await getAccountReportById(id);
-        setReport(res.report);
+        const res = await getAccountReportById(reportId);
+        if (isMounted) {
+          setReport(res);
+        }
       } catch (err) {
         console.error("[account/reports/:id] load failed", err);
         Alert.alert("Error", "Unable to load report.");
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
 
     load();
-  }, [id]);
 
+    return () => {
+      isMounted = false;
+    };
+  }, [reportId]);
+
+  /**
+   * 1. Route param not ready yet
+   */
+  if (!hasReportId) {
+    return (
+      <Screen>
+        <View style={styles.center}>
+          <ActivityIndicator />
+        </View>
+      </Screen>
+    );
+  }
+
+  /**
+   * 2. Actively loading
+   */
   if (loading) {
     return (
       <Screen>
@@ -103,6 +133,9 @@ export default function ReportDetailPage() {
     );
   }
 
+  /**
+   * 3. Loaded but no report exists
+   */
   if (!report) {
     return (
       <Screen>
@@ -113,24 +146,38 @@ export default function ReportDetailPage() {
     );
   }
 
+  /**
+   * 4. Loaded and ready — render report
+   */
   return (
     <Screen>
       <ScrollView contentContainerStyle={styles.container}>
-        <Header report={report} />
+        <View style={styles.header}>
+          <Text style={styles.title}>Lawn Report</Text>
+          <Text style={styles.meta}>
+            {report.createdAt
+              ? new Date(report.createdAt).toLocaleDateString()
+              : ""}
+            {report.reportType === "pro" ? " · Pro" : " · Free"}
+          </Text>
+        </View>
+        
 
-        {/* 
-          IMPORTANT:
-          Reuse your existing recommendation / report renderer here.
-          Do NOT re-run analysis.
-        */}
-        <ReportRenderer data={report.data} />
+        {/* IMPORTANT: pass full persisted report data */}
+        <RecommendationTabs data={report.data} />
+        <View style={styles.exportContainer}>
+          <Pressable
+            style={styles.exportButton}
+            onPress={() => handleExport(report._id)}
+          >
+            <Text style={styles.exportText}>Export PDF</Text>
+          </Pressable>
+        </View>
 
-        <ExportSection isPro={report.isPro} reportId={report._id} />
       </ScrollView>
     </Screen>
   );
 }
-
 
 const styles = StyleSheet.create({
   container: {
@@ -159,43 +206,27 @@ const styles = StyleSheet.create({
     color: "#6B7280",
   },
 
-  reportBox: {
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 24,
-    backgroundColor: "#FFFFFF",
-  },
-
-  reportPlaceholder: {
+  errorText: {
     fontSize: 14,
-    color: "#374151",
+    color: "#B91C1C",
+  },
+  
+  exportContainer: {
+  marginTop: 24,
+  alignItems: "center",
   },
 
-  exportBox: {
-    alignItems: "center",
-  },
-
-  exportBtn: {
+  exportButton: {
     paddingVertical: 12,
-    paddingHorizontal: 20,
+    paddingHorizontal: 24,
     borderRadius: 12,
     backgroundColor: "#166534",
   },
 
-  exportBtnDisabled: {
-    backgroundColor: "#9CA3AF",
-  },
-
-  exportBtnText: {
+  exportText: {
     color: "#FFFFFF",
     fontWeight: "600",
     fontSize: 14,
   },
 
-  errorText: {
-    fontSize: 14,
-    color: "#B91C1C",
-  },
 });
