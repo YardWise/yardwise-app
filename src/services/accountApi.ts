@@ -243,3 +243,25 @@ export async function getAccountReportById(
   console.log("Fetched report by ID:", res.data);
   return res.data;
 }
+
+export async function exportAccountReport(reportId: string) {
+  const token = getAccessToken();
+  if (!token) {
+    throw new Error("Not authenticated");
+  }
+
+  const res = await axios.post(
+    `${API_BASE}/account/reports/${reportId}/export`,
+    {},
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      responseType: "blob", // IMPORTANT
+    }
+  );
+
+  console.log("Exported report, got blob:", res.data);
+
+  return res.data; // Blob
+}
