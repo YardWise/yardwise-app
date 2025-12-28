@@ -7,6 +7,7 @@ import Screen from "../../src/components/Layout/Screen";
 import { AccountLayout } from "../../src/components/account/AccountLayout";
 import { ProAccountLayout } from "../../src/components/accountPro/ProAccountLayout";
 
+
 import {
   getAccountSummary,
   getAuthProviders,
@@ -100,8 +101,8 @@ export default function AccountPage() {
           reportCount={reportCount}
 
           onUpgrade={() => router.push("/pricing")}
-          onManageAddresses={() => router.push("/addresses")}
-          onViewReports={() => router.push("/reports")}
+          onManageAddresses={() => router.push("/account/addresses")}
+          onViewReports={() => router.push("/account/reports")}
           onManageProviders={() => router.push("/account/connected")}
 
           onLogout={async () => {
@@ -109,8 +110,8 @@ export default function AccountPage() {
             router.replace("/");
           }}
           onDeleteAccount={() => router.push("/account/delete")}
-          onPrivacy={() => router.push("/privacy")}
-          onTerms={() => router.push("/terms")}
+          onPrivacy={() => router.push("/privacy-policy")}
+          onTerms={() => router.push("/terms-of-service")}
 
         />
       )}
