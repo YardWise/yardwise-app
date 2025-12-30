@@ -3,64 +3,84 @@ import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
 export interface AccountPlanCardProps {
-  plan: "Free" | "Pro";
-  onUpgrade: () => void;
+  onBuyProReport: () => void;
+  onUpgradeSubscription: () => void;
 }
 
-export function AccountPlanCard({ plan, onUpgrade }: AccountPlanCardProps) {
-  const isPro = plan === "Pro";
-
+export function AccountPlanCard({
+  onBuyProReport,
+  onUpgradeSubscription,
+}: AccountPlanCardProps) {
   return (
     <View style={styles.card}>
+      {/* Header (UNCHANGED) */}
       <View style={styles.headerRow}>
         <Text variant="h3">Plan</Text>
 
-        <View
-          style={[
-            styles.planBadge,
-            isPro ? styles.proBadge : styles.freeBadge,
-          ]}
-        >
-          <Text
-            variant="caption"
-            style={isPro ? styles.proText : styles.freeText}
-          >
-            {plan}
+        <View style={[styles.planBadge, styles.freeBadge]}>
+          <Text variant="caption" style={styles.freeText}>
+            Free
           </Text>
         </View>
       </View>
 
-      <Text variant="body" style={styles.description}>
-        {isPro
-          ? "You’re on YardWise Pro with enhanced soil insights."
-          : "You’re on the Free plan with basic soil analysis."}
-      </Text>
-
-      {!isPro && (
-        <Pressable onPress={onUpgrade} style={styles.upgradeBtn}>
-          <Text variant="body" style={styles.upgradeText}>
-            Upgrade to Pro
+      {/* Content */}
+      <View style={styles.contentRow}>
+        {/* Left Column */}
+        <View style={styles.col}>
+          <Text variant="body" style={styles.copy}>
+            {/* You’re on the Free plan with access to basic soil reports.{`\n\n`} */}
+            Need more insights? Purchase a Pro Report Credit to unlock advanced analysis and recommendations for an existing report.
           </Text>
-        </Pressable>
-      )}
+
+          <Pressable onPress={onBuyProReport} style={styles.primaryBtn}>
+            <Text variant="body" style={styles.primaryText}>
+              Buy Pro Report Credit
+            </Text>
+          </Pressable>
+        </View>
+
+        {/* Divider */}
+        <View style={styles.divider} />
+
+        {/* Right Column */}
+        <View style={styles.col}>
+          <Text variant="body" style={styles.copy}>
+            Pro Subscription unlocks unlimited advanced reports, exports, and insights — no credits required.
+          </Text>
+
+          <Pressable
+            onPress={onUpgradeSubscription}
+            style={styles.secondaryBtn}
+          >
+            <Text variant="body" style={styles.secondaryText}>
+              Upgrade to Pro
+            </Text>
+          </Pressable>
+        </View>
+      </View>
     </View>
   );
 }
 const styles = StyleSheet.create({
   card: {
-    width: 1100,
+    width: "100%",
+    maxWidth: 960,
     marginTop: 14,
     padding: 16,
     borderRadius: 18,
     backgroundColor: "rgba(255,255,255,0.55)",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.06)",
+    alignSelf: "center",
   },
 
+  /* Header */
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    marginBottom: 14,
   },
 
   planBadge: {
@@ -73,35 +93,57 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0,0,0,0.05)",
   },
 
-  proBadge: {
-    backgroundColor: theme.colors.deepForest,
-  },
-
   freeText: {
     opacity: 0.8,
   },
 
-  proText: {
-    color: "white",
-    fontWeight: "600",
+  /* Content */
+  contentRow: {
+    flexDirection: "row",
+    gap: 16,
   },
 
-  description: {
-    marginTop: 10,
+  col: {
+    flex: 1,
+    gap: 12,
+  },
+
+  copy: {
     opacity: 0.85,
+    lineHeight: 20,
   },
 
-  upgradeBtn: {
-    marginTop: 14,
+  divider: {
+    width: 1,
+    backgroundColor: "rgba(0,0,0,0.06)",
+  },
+
+  /* Buttons */
+  primaryBtn: {
     alignSelf: "flex-start",
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: 14,
     backgroundColor: theme.colors.deepForest,
   },
 
-  upgradeText: {
+  primaryText: {
     color: "white",
+    fontWeight: "600",
+  },
+
+  secondaryBtn: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: theme.colors.deepForest,
+    backgroundColor: "transparent",
+  },
+
+  secondaryText: {
+    color: theme.colors.deepForest,
     fontWeight: "600",
   },
 });
