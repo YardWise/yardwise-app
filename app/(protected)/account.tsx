@@ -23,6 +23,8 @@ export default function AccountPage() {
   const [loadingProviders, setLoadingProviders] = useState(true);
   const [summary, setSummary] = useState<AccountSummary | null>(null);
 
+  console.log("AccountPage - user:", user);
+
   const plan: "Free" | "Pro" =
     summary?.subscription?.plan === "pro" ? "Pro" : "Free";
 
@@ -30,7 +32,7 @@ export default function AccountPage() {
   const reportCount = summary?.counts?.reports ?? 0;
 
   const subscriptionDetails = summary?.subscription?.details;
-  
+
   console.log("Subscription Details:", summary);
   // Load auth providers
   useEffect(() => {

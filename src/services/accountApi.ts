@@ -86,6 +86,7 @@ export type AccountSummary = {
 
 
 export async function getAccountSummary(): Promise<AccountSummary> {
+  
   const token = getAccessToken();
   if (!token) throw new Error("No access token");
 

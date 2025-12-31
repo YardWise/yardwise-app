@@ -32,6 +32,12 @@ export function ProSubscriptionManagement({
   const startedDate = parseDate(startedAt);
   const periodEndDate = parseDate(currentPeriodEnd);
 
+  console.log("ProSubscriptionManagement - props:", {
+    startedAt,
+    currentPeriodEnd,
+    status,
+  });
+
   console.log("ProSubscriptionManagement - startedAt:", startedAt, "parsed:", startedDate);
   console.log(
     "ProSubscriptionManagement - currentPeriodEnd:", currentPeriodEnd,
