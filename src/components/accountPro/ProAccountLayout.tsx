@@ -7,18 +7,17 @@ import { ProSubscriptionManagement } from "./ProSubsManagement";
 
 type ProAccountLayoutProps = {
   email: string | null;
-  entitlement: {
-    source: "subscription" | "purchase" | null;
-  } | null;
 
   subscriptionStartedAt: string;
   subscriptionCurrentPeriodEnd?: string | null;
   subscriptionStatus: "active" | "trialing" | "past_due" | "canceled";
+  subscriptionCancelAtPeriodEnd?: boolean;
 
-  onManageSubscription?: () => void;
+  onCancelSubscription?: () => void;
+  onResumeSubscription?: () => void;
+
   onViewReports?: () => void;
   onManageAddresses?: () => void;
-
   onLogout: () => void;
   onDeleteAccount: () => void;
   onPrivacy: () => void;
@@ -27,37 +26,39 @@ type ProAccountLayoutProps = {
 
 export function ProAccountLayout({
   email,
-  entitlement,
-  onViewReports,
-  onManageAddresses,
   subscriptionStartedAt,
   subscriptionCurrentPeriodEnd,
   subscriptionStatus,
+  subscriptionCancelAtPeriodEnd,
+
+  onCancelSubscription,
+  onResumeSubscription,
+
+  onViewReports,
+  onManageAddresses,
   onLogout,
   onDeleteAccount,
   onPrivacy,
   onTerms,
 }: ProAccountLayoutProps) {
   return (
-    <View style={ styles.container}>
+    <View style={styles.container}>
       <ProAccountHeader email={email} />
 
-      {/* <ProEntitlementCard source={entitlement?.source ?? null} /> */}
-      
-      <ProSavedAddresses 
-        addresses={[]} // stub for now
+      <ProSavedAddresses
+        addresses={[]}
         onManageAddresses={onManageAddresses}
       />
 
-      <ProSavedReports 
-        reports={[]} // stub for now
-        onViewReports={onViewReports}
-      />
+      <ProSavedReports reports={[]} onViewReports={onViewReports} />
 
       <ProSubscriptionManagement
         startedAt={subscriptionStartedAt}
         currentPeriodEnd={subscriptionCurrentPeriodEnd}
         status={subscriptionStatus}
+        cancelAtPeriodEnd={subscriptionCancelAtPeriodEnd}
+        onCancel={onCancelSubscription}
+        onResume={onResumeSubscription}
       />
 
       <ProAccountSecurity
@@ -69,12 +70,12 @@ export function ProAccountLayout({
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   container: {
     alignItems: "center",
     width: "100%",
     padding: 16,
     gap: 24,
-  }
+  },
 });
-

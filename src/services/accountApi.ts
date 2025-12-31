@@ -71,6 +71,7 @@ export type AccountSummary = {
           startedAt: string;
           currentPeriodEnd: string | null;
           status: "active" | "trialing" | "past_due" | "canceled";
+          cancelAtPeriodEnd: boolean;
         };
       }
     | {
@@ -277,4 +278,32 @@ export async function exportAccountReport(reportId: string) {
   console.log("Exported report, got blob:", res.data);
 
   return res.data; // Blob
+}
+
+export async function cancelSubscription() {
+  const token = getAccessToken();
+  console.log("Cancelling subscription with token:", token);
+
+  if (!token) throw new Error("No token");
+
+  await axios.post(
+    `${API_BASE}/billing/cancel-subscription`,
+    {},
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+}
+
+export async function resumeSubscription() {
+  const token = getAccessToken();
+  if (!token) throw new Error("No token");
+
+  await axios.post(
+    `${API_BASE}/billing/resume-subscription`,
+    {},
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
 }
