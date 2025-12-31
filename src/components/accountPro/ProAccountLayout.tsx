@@ -11,6 +11,10 @@ type ProAccountLayoutProps = {
     source: "subscription" | "purchase" | null;
   } | null;
 
+  subscriptionStartedAt: string;
+  subscriptionCurrentPeriodEnd?: string | null;
+  subscriptionStatus: "active" | "trialing" | "past_due" | "canceled";
+
   onManageSubscription?: () => void;
   onViewReports?: () => void;
   onManageAddresses?: () => void;
@@ -24,10 +28,11 @@ type ProAccountLayoutProps = {
 export function ProAccountLayout({
   email,
   entitlement,
-  onManageSubscription,
   onViewReports,
   onManageAddresses,
-
+  subscriptionStartedAt,
+  subscriptionCurrentPeriodEnd,
+  subscriptionStatus,
   onLogout,
   onDeleteAccount,
   onPrivacy,
@@ -50,7 +55,9 @@ export function ProAccountLayout({
       />
 
       <ProSubscriptionManagement
-        onManageSubscription={onManageSubscription}
+        startedAt={subscriptionStartedAt}
+        currentPeriodEnd={subscriptionCurrentPeriodEnd}
+        status={subscriptionStatus}
       />
 
       <ProAccountSecurity

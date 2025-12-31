@@ -1,7 +1,9 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Button } from "../src/components/UI/Button";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
+
 
 export default function PricingPage() {
   const router = useRouter();
@@ -41,14 +43,10 @@ export default function PricingPage() {
             <Text variant="body">• No subscription required</Text>
           </View>
 
-          <Pressable
-            style={styles.primaryBtn}
+          <Button
+            title="Buy Pro Report Credit"
             onPress={() => router.push("/buy/pro-credit")}
-          >
-            <Text variant="body" style={styles.primaryBtnText}>
-              Buy Pro Report Credit
-            </Text>
-          </Pressable>
+          />
         </View>
 
         {/* Pro Subscription */}
@@ -74,14 +72,11 @@ export default function PricingPage() {
             <Text variant="body">• Cancel anytime</Text>
           </View>
 
-          <Pressable
-            style={styles.secondaryBtn}
+          <Button
+            title="Upgrade to Pro"
             onPress={() => router.push("/buy/pro")}
-          >
-            <Text variant="body" style={styles.secondaryBtnText}>
-              Upgrade to Pro
-            </Text>
-          </Pressable>
+          />
+
         </View>
       </View>
     </View>
@@ -90,7 +85,7 @@ export default function PricingPage() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    // flex: 1,
     padding: 24,
     maxWidth: 1100,
     alignSelf: "center",

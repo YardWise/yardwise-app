@@ -1,6 +1,8 @@
 import { useRouter } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
+import { checkoutProCredit } from "../../src/services/creditApi";
 import { theme } from "../../src/theme";
 
 export default function BuyProCreditPage() {
@@ -35,22 +37,21 @@ export default function BuyProCreditPage() {
           <Text variant="body">• Credit never expires</Text>
         </View>
 
-        {/* Placeholder Checkout Button */}
-        <Pressable style={styles.primaryBtn}>
-          <Text variant="body" style={styles.primaryBtnText}>
-            Continue to Checkout
-          </Text>
-        </Pressable>
+        <Button
+          title="Continue to Checkout"
+          onPress={checkoutProCredit}
+        />
+
 
         {/* Back link */}
-        <Pressable
+        <TouchableOpacity
           onPress={() => router.push("/pricing")}
           style={styles.backLink}
         >
           <Text variant="caption" style={styles.backText}>
             ← Back to Pricing
           </Text>
-        </Pressable>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -58,7 +59,7 @@ export default function BuyProCreditPage() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    // flex: 1,
     padding: 24,
     maxWidth: 900,
     alignSelf: "center",

@@ -63,11 +63,21 @@ export async function getAccountEntitlement() {
 
 
 export type AccountSummary = {
-  subscription: {
-    plan: "free" | "pro";
-    status: "active" | "inactive";
-    source: "purchase" | "subscription" | null;
-  };
+  subscription:
+    | {
+        plan: "pro";
+        source: "subscription" | null;
+        details: {
+          startedAt: string;
+          currentPeriodEnd: string | null;
+          status: "active" | "trialing" | "past_due" | "canceled";
+        };
+      }
+    | {
+        plan: "free";
+        source: "purchase" | null;
+        details?: never;
+      };
   counts: {
     addresses: number;
     reports: number;
@@ -84,6 +94,8 @@ export async function getAccountSummary(): Promise<AccountSummary> {
       Authorization: `Bearer ${token}`,
     },
   });
+
+  console.log("Fetched account summary:", res.data);
 
   return res.data;
 }

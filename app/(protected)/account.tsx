@@ -29,7 +29,9 @@ export default function AccountPage() {
   const addressCount = summary?.counts?.addresses ?? 0;
   const reportCount = summary?.counts?.reports ?? 0;
 
-
+  const subscriptionDetails = summary?.subscription?.details;
+  
+  console.log("Subscription Details:", summary);
   // Load auth providers
   useEffect(() => {
     let mounted = true;
@@ -75,10 +77,11 @@ export default function AccountPage() {
       {plan === "Pro" ? (
         <ProAccountLayout
           email={user?.email ?? null}
-          addressCount={addressCount}
-          reportCount={reportCount}
 
-          onManageSubscription={() => router.push("/pricing")}
+          subscriptionStartedAt={subscriptionDetails?.startedAt!}
+          subscriptionCurrentPeriodEnd={subscriptionDetails?.currentPeriodEnd ?? null}
+          subscriptionStatus={subscriptionDetails?.status!}
+
           onViewReports={() => router.push("/reports")}
           onManageAddresses={() => router.push("/addresses")}
 

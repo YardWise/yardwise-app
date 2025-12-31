@@ -1,6 +1,8 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
+import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
+import { checkoutProSubscription } from "../../src/services/creditApi";
 import { theme } from "../../src/theme";
 
 export default function BuyProSubscriptionPage() {
@@ -36,11 +38,10 @@ export default function BuyProSubscriptionPage() {
         </View>
 
         {/* Placeholder Checkout Button */}
-        <Pressable style={styles.primaryBtn}>
-          <Text variant="body" style={styles.primaryBtnText}>
-            Continue to Checkout
-          </Text>
-        </Pressable>
+        <Button
+          title="Continue to Checkout"
+          onPress={checkoutProSubscription}
+        />
 
         {/* Back link */}
         <Pressable
@@ -58,7 +59,7 @@ export default function BuyProSubscriptionPage() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    // flex: 1,
     padding: 24,
     maxWidth: 900,
     alignSelf: "center",
