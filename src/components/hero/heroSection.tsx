@@ -1,10 +1,12 @@
 // components/home/HeroSection.tsx
 
-import React from "react";
-import { TextInput as RNTextInput, View } from "react-native";
+import React, { useRef } from "react";
+import { View } from "react-native";
 import { theme } from "../../theme";
+import { AddressAutocomplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
+
 
 interface HeroProps {
   address: string;
@@ -13,6 +15,22 @@ interface HeroProps {
 }
 
 export default function HeroSection({ address, setAddress, onSubmit }: HeroProps) {
+  // Create the reference to the Autocomplete component
+  const autocompleteRef = useRef<{ getValue: () => string } | null>(null);
+
+  const handleButtonPress = () => {
+    // 1. Pull the value directly from the Google component ref
+    const webValue = autocompleteRef.current?.getValue();
+    
+    // 2. Fallback chain: value from component > value from React state > empty string
+    const finalAddress = webValue || address || "";
+    
+    console.log("Button pressed. Extracted Address:", finalAddress);
+    
+    // 3. Send the string to your onSubmit
+    onSubmit(finalAddress);
+  }
+  
   return (
     <View
       style={{
@@ -21,6 +39,8 @@ export default function HeroSection({ address, setAddress, onSubmit }: HeroProps
         paddingTop: 100,
         paddingBottom: 10,
         paddingHorizontal: 24,
+        position: "relative",
+        zIndex: "2",
       }}
     >
       <View
@@ -60,7 +80,7 @@ export default function HeroSection({ address, setAddress, onSubmit }: HeroProps
               gap: 12,
             }}
           >
-            <RNTextInput
+            {/* <RNTextInput
               placeholder="Enter your address"
               value={address}
               onChangeText={setAddress}
@@ -75,9 +95,15 @@ export default function HeroSection({ address, setAddress, onSubmit }: HeroProps
                 borderWidth: 1,
                 fontSize: 16,
               }}
+            /> */}
+            <AddressAutocomplete
+              ref={autocompleteRef} // 👈 Connect the ref
+              address={address}
+              setAddress={setAddress}
+              onSubmit={onSubmit}
             />
 
-            <Button title="Check Your Soil" onPress={onSubmit} />
+            <Button title="Check Your Soil" onPress={handleButtonPress}  />
           </View>
         </View>
 

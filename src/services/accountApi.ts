@@ -97,7 +97,7 @@ export async function getAccountSummary(): Promise<AccountSummary> {
     },
   });
 
-  console.log("Fetched account summary:", res.data);
+  // console.log("Fetched account summary:", res.data);
 
   return res.data;
 }
@@ -117,7 +117,7 @@ export async function saveAccountAddress(payload: {
     },
   });
 
-  console.log("Saved address to account api called");
+  // console.log("Saved address to account api called");
 }
 
 
@@ -254,7 +254,7 @@ export async function getAccountReportById(
       },
     }
   );
-  console.log("Fetched report by ID:", res.data);
+  // console.log("Fetched report by ID:", res.data);
   return res.data;
 }
 
@@ -275,14 +275,14 @@ export async function exportAccountReport(reportId: string) {
     }
   );
 
-  console.log("Exported report, got blob:", res.data);
+  // console.log("Exported report, got blob:", res.data);
 
   return res.data; // Blob
 }
 
 export async function cancelSubscription() {
   const token = getAccessToken();
-  console.log("Cancelling subscription with token:", token);
+  // console.log("Cancelling subscription with token:", token);
 
   if (!token) throw new Error("No token");
 
@@ -307,3 +307,4 @@ export async function resumeSubscription() {
     }
   );
 }
+

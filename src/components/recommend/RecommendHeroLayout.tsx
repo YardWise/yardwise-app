@@ -1,29 +1,19 @@
+import { useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { ClippedImage } from "../UI/ClippedImage";
 import RecommendHeroContent from "./RecommendHeroContent";
 import WhatHappensNext from "./WhatHappensNext";
 
-interface RecommendHeroLayoutProps {
-  address: string;
-  setAddress: (v: string) => void;
-  onSubmit: () => void;
-}
 
-export default function RecommendHeroLayout({
-  address,
-  setAddress,
-  onSubmit,
-}: RecommendHeroLayoutProps) {
+
+export default function RecommendHeroLayout() {
+ 
   return (
     <View style={styles.container}>
       <View style={styles.grid}>
         {/* LEFT COLUMN */}
         <View style={styles.leftColumn}>
-          <RecommendHeroContent
-            address={address}
-            setAddress={setAddress}
-            onSubmit={onSubmit}
-          />
+          <RecommendHeroContent />
 
           <WhatHappensNext />
         </View>
@@ -59,6 +49,8 @@ const styles = StyleSheet.create({
   leftColumn: {
     width: 520,
     alignItems: "flex-start",
+    position: "relative",
+    zIndex: "1",
   },
   rightColumn: {
     flex: 1,

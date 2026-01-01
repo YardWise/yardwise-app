@@ -58,6 +58,6 @@ const styles = StyleSheet.create({
   },
 
   buttonDark: {
-    backgroundColor: theme.colors.deepForest + "!important",
+    backgroundColor: theme.colors.deepForest,
   },
 });

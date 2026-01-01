@@ -69,6 +69,8 @@ const styles = StyleSheet.create({
     marginTop: 40,
     width: "100%",
     alignSelf: "flex-start",
+    position: "relative",
+    zIndex: "0",
   },
   heading: {
     marginBottom: 24,

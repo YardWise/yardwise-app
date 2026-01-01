@@ -6,11 +6,12 @@ import {
   useFonts,
 } from "@expo-google-fonts/inter";
 import { Slot } from "expo-router";
-import { ScrollView, StyleSheet, View } from "react-native";
-
+import { useEffect } from "react";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { AuthProvider } from "../src/auth/AuthContext";
 import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
+import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteHack";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
 const NAVBAR_HEIGHT = 80;
@@ -22,6 +23,33 @@ export default function RootLayout() {
     "Avenir-Regular": Inter_400Regular,
     "Avenir-Light": Inter_300Light,
   });
+
+  useEffect(() => {
+    if (Platform.OS === "web") {
+      const key = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+      if (!key) {
+        console.error("❌ Google Maps API key is missing");
+        return;
+      }
+
+      installGoogleAutocompleteHack();
+
+      const existing = document.getElementById("google-maps-js");
+      if (!existing) {
+        const script = document.createElement("script");
+        script.id = "google-maps-js";
+        script.src =
+          `https://maps.googleapis.com/maps/api/js` +
+          `?key=${key}` +
+          `&libraries=places` +
+          `&loading=async`;
+        script.async = true;
+        document.head.appendChild(script);
+      }
+    }
+    
+  }, []);
 
   if (!loaded) return null;
 
@@ -36,11 +64,8 @@ export default function RootLayout() {
             contentContainerStyle={styles.scrollContent}
           >
             <View style={styles.scrollInner}>
-              {/* THIS is the critical fix */}
               <Slot />
-
               <View style={styles.spacer} />
-
               <Footer />
             </View>
           </ScrollView>
@@ -56,6 +81,7 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     paddingTop: NAVBAR_HEIGHT,
+    // zIndex: "undefined"
   },
 
   scrollInner: {

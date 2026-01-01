@@ -1,20 +1,36 @@
-import React from "react";
-import { StyleSheet, View, TextInput as RNTextInput } from "react-native";
+import { useRouter } from "expo-router";
+import React, { useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
+import { AddressAutocomplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
-interface RecommendHeroContentProps {
-  address: string;
-  setAddress: (v: string) => void;
-  onSubmit: () => void;
-}
+export default function RecommendHeroContent() {
+  const router = useRouter();
 
-export default function RecommendHeroContent({
-  address,
-  setAddress,
-  onSubmit,
-}: RecommendHeroContentProps) {
+  // Local state – this component owns the flow
+  const [address, setAddress] = useState("");
+
+  // Ref used only for the CTA button
+  const autocompleteRef = useRef<{ getValue: () => string } | null>(null);
+
+  const onSubmit = (manualAddress?: string) => {
+    const finalAddress = manualAddress?.trim();
+    if (!finalAddress) return;
+
+    router.push({
+      pathname: "/recommendation",
+      params: { address: finalAddress },
+    });
+  };
+
+  const handleButtonPress = () => {
+    const webValue = autocompleteRef.current?.getValue();
+    const finalAddress = webValue || address || "";
+    onSubmit(finalAddress);
+  };
+
   return (
     <View style={styles.container}>
       <Text variant="h1" style={styles.heading}>
@@ -28,15 +44,14 @@ export default function RecommendHeroContent({
       </Text>
 
       <View style={styles.inputRow}>
-        <RNTextInput
-          placeholder="Enter your address"
-          value={address}
-          onChangeText={setAddress}
-          onSubmitEditing={onSubmit}
-          style={styles.input}
+        <AddressAutocomplete
+          ref={autocompleteRef}
+          address={address}
+          setAddress={setAddress}
+          onSubmit={onSubmit}
         />
 
-        <Button title="Check Your Soil" onPress={onSubmit} />
+        <Button title="Check Your Soil" onPress={handleButtonPress} />
       </View>
     </View>
   );
@@ -45,6 +60,8 @@ export default function RecommendHeroContent({
 const styles = StyleSheet.create({
   container: {
     width: "100%",
+    position: "relative",
+    zIndex: 1,
   },
   heading: {
     marginBottom: 16,
@@ -58,15 +75,5 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-  },
-  input: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 18,
-    borderColor: theme.colors.border,
-    borderWidth: 1,
-    fontSize: 16,
   },
 });

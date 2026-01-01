@@ -9,36 +9,33 @@ import HeroSection from "../src/components/hero/heroSection";
 import SectionDivider from "../src/components/hero/sectionDivider";
 import SoilReassuranceSection from "../src/components/hero/soilReassurance";
 import ValueProps from "../src/components/hero/valueProps";
-
-import Constants from "expo-constants";
 import Screen from "../src/components/Layout/Screen";
 import { theme } from "../src/theme";
 
-const GOOGLE_API_KEY = Constants.expoConfig?.extra?.GOOGLE_API_KEY;
-
-
-console.log(
-  "EXTRA CONFIG:",
-  Constants.expoConfig?.extra
-);
-
-console.log(Constants.expoConfig?.extra?.GOOGLE_API_KEY, GOOGLE_API_KEY);
 
 export default function HomeScreen() {
   const [address, setAddress] = useState("");
+  
+  const onSubmit = (manualAddress?: string) => {
+    // 1. Prioritize the passed string, then fallback to state
+    const currentAddress = typeof manualAddress === 'string' ? manualAddress : address;
+    // console.log("Submitting address:", currentAddress);
+    const finalAddress = currentAddress?.trim();
+    // console.log("Final address after trimming:", finalAddress);
+    
+    if (!finalAddress) {
+      console.warn("Submit blocked: Address is empty");
+      return;
+    }
 
-  function onSubmit() {
-    if (!address.trim()) return;
     router.push({
       pathname: "/recommendation",
-      params: { address: address.trim() },
+      params: { address: finalAddress },
     });
-  }
+  };
 
   return (
-  
-    <View>
-
+    <View >
       <Screen scrollable={false} style={{ backgroundColor: theme.colors.bg }}>
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}

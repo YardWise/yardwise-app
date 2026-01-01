@@ -27,7 +27,7 @@ export async function verifyMagicLink(
   refreshToken: string;
 }> {
   const res = await axios.post(`${API_BASE}/auth/magic-verify`, { token });
-  console.log("Res URL: ", res)
+  // console.log("Res URL: ", res)
   return res.data;
 
 }
@@ -67,6 +67,19 @@ export async function logoutSession(
     refreshToken,
   });
 }
+
+/**
+ * Permanently deletes the authenticated user's account.
+ * Will fail with 409 if an active subscription exists.
+ */
+export async function deleteAccount(accessToken: string): Promise<void> {
+  await axios.delete(`${API_BASE}/auth/delete-account`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+}
+
 /**
  * Oath Providers Endpoints. 
  */
@@ -81,7 +94,3 @@ export const OAUTH_PROVIDERS = {
   },
   // apple intentionally omitted for v1
 };
-
-
-
-

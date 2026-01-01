@@ -1,8 +1,15 @@
-// src/services/address/AddressResolver.ts
+import { Platform } from "react-native";
+import { ResolvedAddress } from "./AddressTypes";
 
-import { ResolvedAddress } from "../address";
+export async function resolveAddress(
+  input: string,
+  meta?: any
+): Promise<ResolvedAddress> {
+  if (Platform.OS === "web") {
+    const { resolveWebAddress } = require("./webResolver");
+    return resolveWebAddress(input);
+  }
 
-export interface AddressResolver {
-  autocomplete(query: string): Promise<string[]>;
-  resolve(address: string): Promise<ResolvedAddress | null>;
+  const { resolveNativeAddress } = require("./nativeResolver");
+  return resolveNativeAddress(meta.place, meta.details);
 }

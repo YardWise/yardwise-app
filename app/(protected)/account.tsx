@@ -14,9 +14,11 @@ import {
   type AccountSummary,
 } from "../../src/services/accountApi";
 
+import { deleteAccount } from "../../src/services/authApi";
+
 export default function AccountPage() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, accessToken } = useAuth();
 
   const [providers, setProviders] = useState<AccountProvider[]>([]);
   const [loadingProviders, setLoadingProviders] = useState(true);
@@ -61,7 +63,7 @@ export default function AccountPage() {
     }
   }
 
-  /* ------------------ 🔑 SUBSCRIPTION PATCHER ------------------ */
+  /* ------------------ SUBSCRIPTION PATCHER ------------------ */
 
   function patchSubscription(
     patch: Partial<AccountSummary["subscription"]["details"]>
@@ -92,6 +94,28 @@ export default function AccountPage() {
     await refreshSummary();
   }
 
+  /* ------------------ DELETE ACCOUNT ------------------ */
+
+  async function handleDeleteAccount() {
+    if (!accessToken) return;
+
+    try {
+      await deleteAccount(accessToken);
+      await logout();
+      router.replace("/");
+    } catch (err: any) {
+      if (err?.response?.status === 409) {
+        alert(
+          "Please cancel your active subscription before deleting your account."
+        );
+        return;
+      }
+
+      console.error("Delete account failed:", err);
+      alert("Something went wrong deleting your account.");
+    }
+  }
+
   /* ------------------ RENDER ------------------ */
 
   return (
@@ -103,17 +127,15 @@ export default function AccountPage() {
           subscriptionCurrentPeriodEnd={subscriptionDetails.currentPeriodEnd}
           subscriptionStatus={subscriptionDetails.status}
           subscriptionCancelAtPeriodEnd={subscriptionDetails.cancelAtPeriodEnd}
-
           onCancelSubscription={handleCancelSubscription}
           onResumeSubscription={handleResumeSubscription}
-
           onViewReports={() => router.push("/reports")}
           onManageAddresses={() => router.push("/addresses")}
           onLogout={async () => {
             await logout();
             router.replace("/");
           }}
-          onDeleteAccount={() => router.push("/account/delete")}
+          onDeleteAccount={handleDeleteAccount}
           onPrivacy={() => router.push("/privacy")}
           onTerms={() => router.push("/terms")}
         />
@@ -132,7 +154,7 @@ export default function AccountPage() {
             await logout();
             router.replace("/");
           }}
-          onDeleteAccount={() => router.push("/account/delete")}
+          onDeleteAccount={handleDeleteAccount}
           onPrivacy={() => router.push("/privacy-policy")}
           onTerms={() => router.push("/terms-of-service")}
         />

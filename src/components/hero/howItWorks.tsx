@@ -72,6 +72,8 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingVertical: 80,
     paddingHorizontal: theme.spacing.xl,
+    position: "relative",
+    zIndex: "1",
   },
 
   sectionLabel: {

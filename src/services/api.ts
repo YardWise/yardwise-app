@@ -36,8 +36,8 @@ export async function fetchRecommendation(
 
   const url = `${BASE_URL}/recommendation?address=${encoded}`;
 
-  console.log("🌱 API → normalized:", address);
-  console.log("🌱 API → url:", url);
+  // console.log("🌱 API → normalized:", address);
+  // console.log("🌱 API → url:", url);
 
   try {
     const res = await axios.get(url, {
@@ -45,7 +45,7 @@ export async function fetchRecommendation(
       withCredentials: false,
     });
 
-    console.log("🌱 API → response:", res.data);
+    // console.log("🌱 API → response:", res.data);
 
     return res.data as RecommendationResponse;
   } catch (err: any) {
