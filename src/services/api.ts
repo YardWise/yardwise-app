@@ -1,5 +1,6 @@
 // src/services/api.ts
 import axios from "axios";
+import { getAccessToken } from "./tokenStorage";
 
 const BASE_URL = "http://localhost:3000/v1";
 
@@ -34,22 +35,22 @@ export async function fetchRecommendation(
   const address = normalizeAddress(addressParam);
   const encoded = encodeURIComponent(address);
 
-  const url = `${BASE_URL}/recommendation?address=${encoded}`;
+  const token = getAccessToken(); 
 
-  // console.log("🌱 API → normalized:", address);
-  // console.log("🌱 API → url:", url);
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
 
-  try {
-    const res = await axios.get(url, {
-      headers: { Accept: "application/json" },
-      withCredentials: false,
-    });
-
-    // console.log("🌱 API → response:", res.data);
-
-    return res.data as RecommendationResponse;
-  } catch (err: any) {
-    console.error("❌ API ERROR:", err);
-    throw new Error("Failed to fetch YardWise recommendation");
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
+
+  const res = await axios.get(
+    `${BASE_URL}/recommendation?address=${encoded}`,
+    { headers }
+  );
+
+  console.log(res.data);
+
+  return res.data as RecommendationResponse;
 }
