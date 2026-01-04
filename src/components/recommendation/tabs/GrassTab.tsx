@@ -4,69 +4,90 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
 
-export default function GrassTab({ data }) {
-  const grass = data?.recommendations?.grass ?? {};
+import {
+  deriveGrassGuidance,
+  interpretGrass,
+} from "../helpers/grassInterpretation";
+
+export default function GrassTab({ data, isPro, hasNearbySoilProfile }) {
+  const grass = data?.recommendations?.grass;
+  const soilFactors = data?.scores?.soil?.factors;
+
+  const interp = interpretGrass(
+    grass,
+    soilFactors,
+    isPro,
+    hasNearbySoilProfile
+  );
+
+  const guidance = deriveGrassGuidance(interp);
 
   return (
     <View style={{ gap: spacing.xl }}>
-
       {/* INTRO */}
       <Text muted>
-        Grass performance is influenced by climate, root depth, and soil structure.
-        Based on the conditions observed at your property, the guidance below
-        reflects grass types most likely to perform reliably.
+        You most likely have one of the common warm-season grasses listed below.
+        The guidance here explains how to care for turf on your soil — not just
+        which grass types are common.
       </Text>
 
-      {/* NOTES / CONSIDERATIONS */}
-      {grass?.notes?.length > 0 && (
-        <ReportSection title="Key Considerations">
-          {grass.notes.map((note, idx) => (
-            <Text key={idx} muted>
-              - {note}
+      {/* COMMON GRASSES */}
+      <ReportSection title="Common Turf Types in Similar Conditions">
+        {guidance.commonGrasses.map((g) => (
+          <Text key={g} muted>
+            • {formatGrassName(g)}
+          </Text>
+        ))}
+      </ReportSection>
+
+      {/* CARE PROFILES */}
+      <ReportSection title="How to Manage Turf on This Soil">
+        {guidance.careProfiles.map((p) => (
+          <View key={p.grass} style={{ marginBottom: spacing.md }}>
+            <Text style={{ fontWeight: "600" }}>
+              {formatGrassName(p.grass)}
+            </Text>
+
+            <Text muted>{p.careSummary}</Text>
+
+            <Text muted>
+              • Maintain a mowing height of at least{" "}
+              {p.mowing.baseHeightInches} inches.
+            </Text>
+
+            <Text muted>
+              • Increase mowing height by {p.mowing.heatAdjustmentInches} inch
+              during peak heat.
+            </Text>
+
+            <Text muted>• {p.wateringNote}</Text>
+          </View>
+        ))}
+      </ReportSection>
+
+      {/* NEW TURF */}
+      <ReportSection title="If Your Turf Is Less Than One Year Old">
+        {guidance.newTurfGuidance.map((g, i) => (
+          <Text key={i} muted>
+            • {g}
+          </Text>
+        ))}
+      </ReportSection>
+
+      {/* AVOID */}
+      {guidance.avoid.length > 0 && (
+        <ReportSection title="Grasses to Avoid on This Soil">
+          {guidance.avoid.map((a) => (
+            <Text key={a.grass} muted>
+              • {formatGrassName(a.grass)} — {a.reason}
             </Text>
           ))}
         </ReportSection>
       )}
-
-      {/* RECOMMENDED */}
-      <ReportSection title="Well-Suited Grass Types">
-        {grass?.recommended?.length ? (
-          grass.recommended.map((g, idx) => (
-            <Text key={idx} muted>
-              - {formatGrassName(g)}
-            </Text>
-          ))
-        ) : (
-          <Text muted>No grass recommendations available.</Text>
-        )}
-      </ReportSection>
-
-      {/* AVOID */}
-      <ReportSection title="Grasses That May Struggle">
-        <Text muted style={{ marginBottom: spacing.sm }}>
-          For these same reasons, some grass types may struggle to establish or
-          persist under current conditions.
-        </Text>
-
-        {grass?.avoid?.length ? (
-          grass.avoid.map((g, idx) => (
-            <Text key={idx} muted>
-              - {formatGrassName(g)}
-            </Text>
-          ))
-        ) : (
-          <Text muted>No avoid list.</Text>
-        )}
-      </ReportSection>
-
     </View>
   );
 }
 
-/**
- * Optional helper to make data-friendly keys read nicely
- * "kentucky_bluegrass" → "Kentucky Bluegrass"
- */
 function formatGrassName(value: string) {
   return value
     .replace(/_/g, " ")

@@ -8,23 +8,27 @@ import GrassTab from "./tabs/GrassTab";
 import OverviewTab from "./tabs/OverviewTab";
 import SeasonalTab from "./tabs/SeasonalTab";
 import SoilHealthTab from "./tabs/SoilHealthTab";
-import SoilTab from "./tabs/SoilTab";
 import WateringTab from "./tabs/WateringTab";
 
-const tabs = ["Overview", "Grass", "Soil Health", "Watering", "Care Plan", "Seasonal"];
+const tabs = ["Overview", "Soil", "Grass & Turf", "Watering", "Care Plan", "Seasonal Timing"];
 
 export default function RecommendationTabs({ data }) {
   const [active, setActive] = useState("Overview");
 
+  const isPro = data?.metadata?.inference?.tier === "pro";
+
+  const isHighDataAvailable =
+  Boolean(data?.pedonAvailability?.available?.available);
+
+
   const renderTab = () => {
     switch (active) {
-      case "Soil": return <SoilTab data={data} />;
-      case "Grass": return <GrassTab data={data} />;
-      case "Soil Health" : return  <SoilHealthTab data={data} />;
-      case "Watering" : return <WateringTab data={data} />;
-      case "Care Plan": return <CarePlanTab data={data} />;
-      case "Seasonal": return <SeasonalTab data={data} />;
-      default: return <OverviewTab data={data} />;
+      case "Grass & Turf": return <GrassTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
+      case "Soil" : return  <SoilHealthTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
+      case "Watering" : return <WateringTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
+      case "Care Plan": return <CarePlanTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
+      case "Seasonal Timing": return <SeasonalTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
+      default: return <OverviewTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
     }
   };
 

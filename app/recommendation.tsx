@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 import { useAuth } from "../src/auth/AuthContext";
 
-
 import { Card } from "../src/components/Layout/Card";
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";

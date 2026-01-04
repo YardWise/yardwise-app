@@ -14,6 +14,7 @@ export interface RecommendationResponse {
   };
   scores: any;
   recommendations: any;
+  proAvailable: any;
   metadata: any;
 }
 

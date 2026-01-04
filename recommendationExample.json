@@ -1,0 +1,1051 @@
+
+{
+  scores: {
+    soil: {
+      score: 46,
+      grade: 'Poor',
+      factors: {
+        texture: { texture: null, score: 10 },
+        drainage: { drainage: 'moderately well drained', score: 16 },
+        rootDepth: { depth_cm: 0, score: 4 },
+        organicMatter: { measured: null, inferredLevel: null, score: 6 },
+        slope: { percent: 0.5, score: 10 },
+        penalties: { restrictiveLayer: 0, mottling: 0, urban: 0 }
+      }
+    },
+    confidence: {
+      score: null,
+      level: 'estimate',
+      reasons: [ 'Not enough information to assess confidence.' ],
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: null
+    }
+  },
+  recommendations: {
+    grass: {
+      likely: [ 'bermuda', 'zoysia', 'centipede', 'st_augustine' ],
+      unlikely: [
+        'tall_fescue',
+        'kentucky_bluegrass',
+        'perennial_ryegrass',
+        'fine_fescues'
+      ],
+      notes: [
+        'Based on climate and soil conditions, lawns in your area are most commonly one of the grass types listed above.',
+        'Warm-season climate: heat-tolerant grasses are preferred.'
+      ],
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: {
+        message: 'Grass identification is based on general climate and soil behavior. A Pro report narrows this to the most likely grass type for your lawn.',
+        unlocks: [
+          'Higher-confidence grass identification',
+          'Narrowed species likelihood',
+          'Care guidance tailored to your exact turf'
+        ]
+      }
+    },
+    watering: {
+      recommended: [
+        'Water deeply but infrequently to promote strong root development.',
+        'Allow soil surface to partially dry before watering again.'
+      ],
+      avoid: [],
+      notes: [
+        'Most lawns benefit from less frequent, deeper watering cycles unless overridden by texture or drainage constraints.'
+      ],
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: {
+        message: 'Watering guidance is based on soil characteristics and typical conditions. A Pro report refines timing and risk awareness for your lawn.',
+        unlocks: [
+          'More precise watering timing',
+          'Better drought and runoff risk awareness',
+          'Future weather-aware adjustments'
+        ]
+      }
+    },
+    seasonal: {
+      recommended: {
+        January: [
+          {
+            task: 'Minimal lawn activity',
+            reason: 'Warm-season grasses remain mostly dormant; focus on debris removal and equipment maintenance.'
+          }
+        ],
+        February: [
+          {
+            task: 'Plan pre-emergent herbicide',
+            reason: 'Apply just before soil temperatures warm enough for crabgrass and summer annual weeds.'
+          }
+        ],
+        March: [
+          {
+            task: 'Apply pre-emergent herbicide (timing-dependent)',
+            reason: 'In many warm climates, early spring is the critical window for crabgrass prevention.'
+          },
+          {
+            task: 'Begin mowing at recommended warm-season height',
+            reason: 'Remove winter debris and stimulate early green-up without scalping.'
+          }
+        ],
+        April: [
+          {
+            task: 'Light fertilization if grass is mostly green',
+            reason: 'Warm-season grasses should be actively growing before significant nitrogen is applied.'
+          },
+          {
+            task: 'Check irrigation system',
+            reason: 'Confirm even coverage and repair leaks before peak heat arrives.'
+          }
+        ],
+        May: [
+          {
+            task: 'Increase watering as temperatures rise',
+            reason: 'Peak establishment month for warm-season lawns; consistent moisture supports root expansion.'
+          },
+          {
+            task: 'Monitor for early summer weeds',
+            reason: 'Spot-treat problem areas rather than blanket-spraying where possible.'
+          }
+        ],
+        June: [
+          {
+            task: 'Raise mowing height slightly',
+            reason: 'Taller grass blades shade the soil and reduce heat stress.'
+          },
+          {
+            task: 'Monitor for heat and drought stress',
+            reason: 'Footprinting, bluish tinge, or wilt indicate water stress in hot weather.'
+          }
+        ],
+        July: [
+          {
+            task: 'Maintain consistent watering schedule',
+            reason: 'High evapotranspiration in midsummer requires steady moisture for warm-season grasses.'
+          },
+          {
+            task: 'Avoid heavy fertilization during peak heat',
+            reason: 'Excess nitrogen in extreme heat increases burn and disease risk.'
+          }
+        ],
+        August: [
+          {
+            task: 'Spot-treat weeds as needed',
+            reason: 'Targeted applications reduce stress on desirable turf during hot conditions.'
+          }
+        ],
+        September: [
+          {
+            task: 'Apply fall pre-emergent (where appropriate)',
+            reason: 'Prevents winter annual weeds like poa annua and chickweed.'
+          },
+          {
+            task: 'Gradually reduce watering as temperatures cool',
+            reason: 'Helps turf harden off and reduces disease pressure.'
+          }
+        ],
+        October: [
+          {
+            task: 'Optional overseeding for winter color (ryegrass in some regions)',
+            reason: 'Provides green cover while warm-season grasses go dormant, if desired.'
+          }
+        ],
+        November: [
+          {
+            task: 'Final mowing and debris cleanup',
+            reason: 'Leaves and debris left on dormant turf can cause smothering and disease.'
+          }
+        ],
+        December: [
+          {
+            task: 'Monitor for standing water and drainage issues',
+            reason: 'Identify chronic wet spots to address with grading, aeration, or amendments in spring.'
+          }
+        ]
+      },
+      visibleRecommended: {
+        January: [
+          {
+            task: 'Minimal lawn activity',
+            reason: 'Warm-season grasses remain mostly dormant; focus on debris removal and equipment maintenance.'
+          }
+        ],
+        February: [
+          {
+            task: 'Plan pre-emergent herbicide',
+            reason: 'Apply just before soil temperatures warm enough for crabgrass and summer annual weeds.'
+          }
+        ]
+      },
+      visibleMonths: [ 'January', 'February' ],
+      notes: [
+        'Seasonal plan generated for a warm climate.',
+        'Timing reflects typical growing conditions for your region.'
+      ],
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: {
+        message: 'Seasonal timing is based on typical regional patterns. A Pro report refines timing and adapts to changing conditions.',
+        unlocks: [
+          'Refined seasonal timing',
+          'Better heat and drought planning',
+          'Future weather-aware adjustments'
+        ]
+      }
+    },
+    maintenance: {
+      climate: 'warm',
+      schedule: {
+        January: [
+          {
+            task: 'Minimal lawn activity',
+            reason: 'Warm-season grasses remain mostly dormant; focus on debris removal and equipment maintenance.'
+          }
+        ],
+        February: [
+          {
+            task: 'Plan pre-emergent herbicide',
+            reason: 'Apply just before soil temperatures warm enough for crabgrass and summer annual weeds.'
+          }
+        ]
+      },
+      notes: [
+        'Maintenance schedule generated from measured soil chemistry, physical constraints, and climate timing.'
+      ]
+    },
+    plants: {
+      fruits: {
+        high: [
+          {
+            name: 'Fig',
+            type: 'fruit tree',
+            suitability: 'high',
+            notes: [
+              'Handles heat and moderately droughty, well-drained soils.',
+              'Shallow, fibrous root systems do well in many residential yards.'
+            ],
+            cautions: [
+              'Cold damage possible in severe winters; protection may be needed.'
+            ]
+          }
+        ],
+        medium: [
+          {
+            name: 'Fig (on a mound or raised bed)',
+            type: 'fruit tree',
+            suitability: 'medium',
+            notes: [
+              'More tolerant of imperfect drainage when elevated on a mound or raised bed.'
+            ],
+            cautions: [
+              'Raised beds or mounds recommended above heavy, wet subsoil.'
+            ]
+          },
+          {
+            name: 'Satsuma / hardy citrus',
+            type: 'fruit tree',
+            suitability: 'medium',
+            notes: [
+              'Performs in warm, frost-moderated locations with good drainage.'
+            ],
+            cautions: [
+              'Cold-sensitive; must be matched carefully to local minimum winter temperatures.',
+              'Requires well-drained soil to avoid root disease.'
+            ]
+          },
+          {
+            name: 'Peach / nectarine',
+            type: 'fruit tree',
+            suitability: 'medium',
+            notes: [
+              'Stone fruits are highly intolerant of standing water and poorly drained sites.'
+            ],
+            cautions: [
+              'Avoid low, wet locations; root systems are easily damaged by waterlogging.'
+            ]
+          }
+        ],
+        low: [
+          {
+            name: 'Sweet cherry',
+            type: 'fruit tree',
+            suitability: 'low',
+            notes: [
+              'Extremely sensitive to poorly drained or waterlogged soils; prone to root diseases.'
+            ],
+            cautions: [
+              'Not recommended on wet or heavy soils.',
+              'Best on deep, well-drained loams in cooler climates.'
+            ]
+          }
+        ],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      vegetables: {
+        high: [
+          {
+            name: 'Warm-season vegetables (tomatoes, peppers, okra)',
+            type: 'vegetable mix',
+            suitability: 'high',
+            notes: [
+              'Heat-loving crops match long warm seasons.',
+              'Deep soils with good drainage reduce root disease in hot, humid periods.'
+            ],
+            cautions: [
+              'Mulch is important to conserve moisture and keep soil temperatures balanced.'
+            ]
+          },
+          {
+            name: 'Basil and heat-tolerant herbs',
+            type: 'herb mix',
+            suitability: 'high',
+            notes: [
+              'Thrive in warm, sunny locations with moderate irrigation.'
+            ],
+            cautions: [
+              'Avoid waterlogged conditions; wet foliage can increase disease pressure.'
+            ]
+          }
+        ],
+        medium: [
+          {
+            name: 'Deep-rooted root crops in native soil (carrot, parsnip)',
+            type: 'root vegetable',
+            suitability: 'medium',
+            notes: [
+              'Perform best in deep, loose, stone-free soils with good drainage.'
+            ],
+            cautions: [
+              'Poor drainage increases risk of rot and misshapen roots.',
+              'Raised beds are safer on heavy or wet soils.'
+            ]
+          }
+        ],
+        low: [],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      ornamentals: {
+        high: [
+          {
+            name: 'Moisture-tolerant native shrubs and perennials',
+            type: 'landscaping',
+            suitability: 'high',
+            notes: [
+              'Native, moisture-tolerant plants reduce maintenance and handle periodic wetness better than many exotics.'
+            ],
+            cautions: [
+              'Selection should be refined to local native plant lists.'
+            ]
+          },
+          {
+            name: 'General native landscaping mix',
+            type: 'landscaping',
+            suitability: 'high',
+            notes: [
+              'Native and well-adapted ornamentals reduce maintenance and improve resilience.',
+              'Often better matches for local insects, birds, and climate extremes.'
+            ],
+            cautions: []
+          }
+        ],
+        medium: [
+          {
+            name: "Plants labeled 'requires excellent drainage'",
+            type: 'ornamental group',
+            suitability: 'medium',
+            notes: [
+              'These ornamentals often fail or decline in chronically wet or low-lying areas.'
+            ],
+            cautions: [
+              'Only appropriate on well-drained, non-compacted soils or in raised beds.'
+            ]
+          }
+        ],
+        low: [],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      pollinators: {
+        high: [
+          {
+            name: 'Lantana (where non-invasive) and native salvias',
+            type: 'pollinator perennial / annual',
+            suitability: 'high',
+            notes: [
+              'Handle heat and attract butterflies and bees throughout the warm season.'
+            ],
+            cautions: [
+              'Check local guidance for invasive status; use native species where possible.'
+            ]
+          },
+          {
+            name: 'Milkweed and native asters',
+            type: 'native perennial mix',
+            suitability: 'high',
+            notes: [
+              'Extend bloom season and support a wide range of pollinators.'
+            ],
+            cautions: [ 'Full sun and reasonably well-drained soils are ideal.' ]
+          }
+        ],
+        medium: [
+          {
+            name: 'Lavender',
+            type: 'pollinator perennial',
+            suitability: 'medium',
+            notes: [ 'High mortality in wet soil — roots rot easily.' ],
+            cautions: [ 'Plant only in very well-drained or raised conditions.' ]
+          },
+          {
+            name: 'Moisture-loving pollinator plants (Joe-pye, cardinal flower)',
+            type: 'pollinator perennials',
+            suitability: 'medium',
+            notes: [
+              'Prefer consistently moist soils such as low spots, rain gardens, or near water features.'
+            ],
+            cautions: [
+              'Sandy soils drain too quickly to support them without amendment or irrigation.'
+            ]
+          }
+        ],
+        low: [],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: {
+        message: 'Plant recommendations are based on general growing conditions. A Pro report verifies which plants are most likely to thrive in your lawn.',
+        unlocks: [
+          'Narrowed plant selections',
+          'Better success rates',
+          'Reduced risk of plant failure'
+        ]
+      }
+    },
+    nutrients: {
+      needs: [ 'General soil rehabilitation recommended' ],
+      warnings: [],
+      inferred: {
+        texture: null,
+        drainage: 'moderately well drained',
+        organicMatter: 'estimated',
+        pH: 'estimated'
+      },
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: {
+        message: 'Nutrient guidance is estimated using general soil patterns. A Pro report verifies exact needs for your lawn.',
+        unlocks: [
+          'Verified nutrient recommendations',
+          'More precise fertilizer guidance',
+          'Reduced guesswork when treating your lawn'
+        ]
+      }
+    },
+    fertilizer: null,
+    amendments: null
+  },
+  metadata: {
+    tier: 'free',
+    version: '1.0.0',
+    environment: 'development',
+    timestamp: '2026-01-04T18:18:25.466Z'
+  }
+}
+🧠 INFERENCE CONTEXT: {
+  tier: 'pro',
+  reason: 'subscription',
+  capabilities: {
+    pedons: true,
+    chemistry: true,
+    affiliates: true,
+    confidence_scoring: true,
+    exportable: true
+  }
+}
+pedonAvailability():  {
+  available: { available: true, source: 'nearest_25km', confidence: 'medium' }
+}
+⚠️ Affiliate API request failed: Error
+🌱 FULL Profile Data:
+ {
+  location: {
+    lat: 30.467534,
+    lng: -97.771044,
+    state: 'tx',
+    county: 'Williamson County',
+    zipcode: '78729',
+    accuracy: 1,
+    accuracyType: 'rooftop'
+  },
+  mukey: { value: '373550', source: 'neighbor' },
+  mapunit: {
+    name: 'Fairlie clay, 0 to 1 percent slopes',
+    symbol: 'FaA',
+    kind: 'consociation',
+    acres: '4533',
+    county: 'TX491',
+    state: 'texas',
+    isUrbanLand: false
+  },
+  soil: {
+    texture: 'Silty clay',
+    drainage: 'moderately well drained',
+    slope: 0.5,
+    rootDepth: 165,
+    flooding: null,
+    organicMatterLevel: 'medium',
+    horizons: [
+      {
+        phiid: 4365826,
+        name: 'Ap',
+        top_cm: 0,
+        bottom_cm: 18,
+        texture_class: 'Silty clay',
+        texture_modifiers: [],
+        structure: { grade: 'Moderate', size: 'Fine', type: 'Granular' },
+        rock_fragments: { vol_pct: null, kind: NaN },
+        colors: [
+          {
+            colorhue: '10YR',
+            colorvalue: '3',
+            colorchroma: '2',
+            colormoistst: 'Dry'
+          },
+          {
+            colorhue: '10YR',
+            colorvalue: '2',
+            colorchroma: '2',
+            colormoistst: 'Moist'
+          }
+        ]
+      },
+      {
+        phiid: 4365829,
+        name: 'A1',
+        top_cm: 18,
+        bottom_cm: 43,
+        texture_class: 'Silty clay',
+        texture_modifiers: [],
+        structure: { grade: 'Strong', size: 'Fine', type: 'Angular blocky' },
+        rock_fragments: { vol_pct: null, kind: NaN },
+        colors: [
+          {
+            colorhue: '7.5YR',
+            colorvalue: '4',
+            colorchroma: '2',
+            colormoistst: 'Dry'
+          },
+          {
+            colorhue: '7.5YR',
+            colorvalue: '3',
+            colorchroma: '2',
+            colormoistst: 'Moist'
+          }
+        ]
+      },
+      {
+        phiid: 4365830,
+        name: 'B21ca',
+        top_cm: 43,
+        bottom_cm: 76,
+        texture_class: 'Silty clay',
+        texture_modifiers: [],
+        structure: { grade: 'Strong', size: 'Fine', type: 'Angular blocky' },
+        rock_fragments: { vol_pct: null, kind: NaN },
+        colors: [
+          {
+            colorhue: '10YR',
+            colorvalue: '4',
+            colorchroma: '3',
+            colormoistst: 'Dry'
+          },
+          {
+            colorhue: '10YR',
+            colorvalue: '3',
+            colorchroma: '3',
+            colormoistst: 'Moist'
+          }
+        ]
+      },
+      {
+        phiid: 4365827,
+        name: 'B22ca',
+        top_cm: 76,
+        bottom_cm: 94,
+        texture_class: 'Silty clay loam',
+        texture_modifiers: [],
+        structure: { grade: NaN, size: NaN, type: NaN },
+        rock_fragments: { vol_pct: null, kind: NaN },
+        colors: [
+          {
+            colorhue: '5YR',
+            colorvalue: '4',
+            colorchroma: '4',
+            colormoistst: 'Dry'
+          },
+          {
+            colorhue: '5YR',
+            colorvalue: '3',
+            colorchroma: '4',
+            colormoistst: 'Moist'
+          }
+        ]
+      },
+      {
+        phiid: 4365828,
+        name: 'C1ca',
+        top_cm: 94,
+        bottom_cm: 109,
+        texture_class: 'Silt loam',
+        texture_modifiers: [],
+        structure: { grade: NaN, size: NaN, type: NaN },
+        rock_fragments: { vol_pct: null, kind: NaN },
+        colors: []
+      },
+      {
+        phiid: 4365831,
+        name: 'C2',
+        top_cm: 109,
+        bottom_cm: 130,
+        texture_class: 'Silt loam',
+        texture_modifiers: [],
+        structure: { grade: NaN, size: NaN, type: NaN },
+        rock_fragments: { vol_pct: null, kind: NaN },
+        colors: []
+      },
+      {
+        phiid: 4365825,
+        name: 'C&R',
+        top_cm: 130,
+        bottom_cm: 165,
+        texture_class: NaN,
+        texture_modifiers: [],
+        structure: { grade: NaN, size: NaN, type: NaN },
+        rock_fragments: { vol_pct: null, kind: NaN },
+        colors: []
+      }
+    ]
+  },
+  chemistry: {
+    ph: 7.9,
+    organicMatter: 2.6,
+    phosphorus: 4.946666666666666,
+    potassium: 40.5,
+    confidence: 'high',
+    inferred: false
+  },
+  pedonAvailability: {
+    available: { available: true, source: 'nearest_25km', confidence: 'medium' }
+  },
+  pedon: {
+    available: true,
+    matchType: 'nearest',
+    distanceKm: null,
+    taxonomy: { order: null, suborder: null, greatgroup: null, subgroup: null },
+    surfaceTexture: 'Silty clay',
+    rootDepth: 165,
+    organicMatterLevel: 'medium'
+  },
+  climate: { zone: 'warm', growSeasonDays: null, frostRisk: null }
+}
+🌱 FULL RECOMMENDATION:
+ {
+  scores: {
+    soil: {
+      score: 74,
+      grade: 'Good',
+      factors: {
+        texture: { texture: 'Silty clay', score: 18 },
+        drainage: { drainage: 'moderately well drained', score: 16 },
+        rootDepth: { depth_cm: 165, score: 20 },
+        organicMatter: { measured: 2.6, inferredLevel: 'medium', score: 10 },
+        slope: { percent: 0.5, score: 10 },
+        penalties: { restrictiveLayer: 0, mottling: 0, urban: 0 }
+      }
+    },
+    confidence: {
+      score: null,
+      level: 'estimate',
+      reasons: [ 'Not enough information to assess confidence.' ],
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: null
+    }
+  },
+  recommendations: {
+    grass: {
+      likely: [ 'bermuda', 'zoysia', 'centipede', 'st_augustine' ],
+      unlikely: [
+        'tall_fescue',
+        'kentucky_bluegrass',
+        'perennial_ryegrass',
+        'fine_fescues'
+      ],
+      notes: [
+        'Based on climate and soil conditions, lawns in your area are most commonly one of the grass types listed above.',
+        'Warm-season climate: heat-tolerant grasses are preferred.'
+      ],
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: {
+        message: 'Grass identification is based on general climate and soil behavior. A Pro report narrows this to the most likely grass type for your lawn.',
+        unlocks: [
+          'Higher-confidence grass identification',
+          'Narrowed species likelihood',
+          'Care guidance tailored to your exact turf'
+        ]
+      }
+    },
+    watering: {
+      recommended: [
+        'Water deeply but infrequently to promote strong root development.',
+        'Allow soil surface to partially dry before watering again.'
+      ],
+      avoid: [],
+      notes: [
+        'Most lawns benefit from less frequent, deeper watering cycles unless overridden by texture or drainage constraints.'
+      ],
+      certainty: 'low',
+      source: 'estimated',
+      upgradeHint: {
+        message: 'Watering guidance is based on soil characteristics and typical conditions. A Pro report refines timing and risk awareness for your lawn.',
+        unlocks: [
+          'More precise watering timing',
+          'Better drought and runoff risk awareness',
+          'Future weather-aware adjustments'
+        ]
+      }
+    },
+    seasonal: {
+      visibleRecommended: {
+        January: [
+          {
+            task: 'Minimal lawn activity',
+            reason: 'Warm-season grasses remain mostly dormant; focus on debris removal and equipment maintenance.'
+          }
+        ],
+        February: [
+          {
+            task: 'Plan pre-emergent herbicide',
+            reason: 'Apply just before soil temperatures warm enough for crabgrass and summer annual weeds.'
+          }
+        ]
+      },
+      visibleMonths: [ 'January', 'February' ],
+      notes: [
+        'Seasonal plan generated for a warm climate.',
+        'Timing reflects typical growing conditions for your region.'
+      ],
+      certainty: 'high',
+      source: 'verified',
+      upgradeHint: null
+    },
+    maintenance: {
+      climate: 'warm',
+      schedule: { January: [], February: [] },
+      notes: [
+        'Maintenance schedule generated from measured soil chemistry, physical constraints, and climate timing.'
+      ]
+    },
+    plants: {
+      fruits: {
+        high: [
+          {
+            name: 'Fig',
+            type: 'fruit tree',
+            suitability: 'high',
+            notes: [
+              'Handles heat and moderately droughty, well-drained soils.',
+              'Shallow, fibrous root systems do well in many residential yards.'
+            ],
+            cautions: [
+              'Cold damage possible in severe winters; protection may be needed.'
+            ]
+          }
+        ],
+        medium: [
+          {
+            name: 'Fig (on a mound or raised bed)',
+            type: 'fruit tree',
+            suitability: 'medium',
+            notes: [
+              'More tolerant of imperfect drainage when elevated on a mound or raised bed.'
+            ],
+            cautions: [
+              'Raised beds or mounds recommended above heavy, wet subsoil.'
+            ]
+          },
+          {
+            name: 'Satsuma / hardy citrus',
+            type: 'fruit tree',
+            suitability: 'medium',
+            notes: [
+              'Performs in warm, frost-moderated locations with good drainage.'
+            ],
+            cautions: [
+              'Cold-sensitive; must be matched carefully to local minimum winter temperatures.',
+              'Requires well-drained soil to avoid root disease.'
+            ]
+          },
+          {
+            name: 'Peach / nectarine',
+            type: 'fruit tree',
+            suitability: 'medium',
+            notes: [
+              'Stone fruits are highly intolerant of standing water and poorly drained sites.'
+            ],
+            cautions: [
+              'Avoid low, wet locations; root systems are easily damaged by waterlogging.'
+            ]
+          }
+        ],
+        low: [
+          {
+            name: 'Sweet cherry',
+            type: 'fruit tree',
+            suitability: 'low',
+            notes: [
+              'Extremely sensitive to poorly drained or waterlogged soils; prone to root diseases.'
+            ],
+            cautions: [
+              'Not recommended on wet or heavy soils.',
+              'Best on deep, well-drained loams in cooler climates.'
+            ]
+          }
+        ],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      vegetables: {
+        high: [
+          {
+            name: 'Warm-season vegetables (tomatoes, peppers, okra)',
+            type: 'vegetable mix',
+            suitability: 'high',
+            notes: [
+              'Heat-loving crops match long warm seasons.',
+              'Deep soils with good drainage reduce root disease in hot, humid periods.'
+            ],
+            cautions: [
+              'Mulch is important to conserve moisture and keep soil temperatures balanced.'
+            ]
+          },
+          {
+            name: 'Basil and heat-tolerant herbs',
+            type: 'herb mix',
+            suitability: 'high',
+            notes: [
+              'Thrive in warm, sunny locations with moderate irrigation.'
+            ],
+            cautions: [
+              'Avoid waterlogged conditions; wet foliage can increase disease pressure.'
+            ]
+          }
+        ],
+        medium: [
+          {
+            name: 'Deep-rooted root crops in native soil (carrot, parsnip)',
+            type: 'root vegetable',
+            suitability: 'medium',
+            notes: [
+              'Perform best in deep, loose, stone-free soils with good drainage.'
+            ],
+            cautions: [
+              'Poor drainage increases risk of rot and misshapen roots.',
+              'Raised beds are safer on heavy or wet soils.'
+            ]
+          }
+        ],
+        low: [],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      ornamentals: {
+        high: [
+          {
+            name: 'Moisture-tolerant native shrubs and perennials',
+            type: 'landscaping',
+            suitability: 'high',
+            notes: [
+              'Native, moisture-tolerant plants reduce maintenance and handle periodic wetness better than many exotics.'
+            ],
+            cautions: [
+              'Selection should be refined to local native plant lists.'
+            ]
+          },
+          {
+            name: 'General native landscaping mix',
+            type: 'landscaping',
+            suitability: 'high',
+            notes: [
+              'Native and well-adapted ornamentals reduce maintenance and improve resilience.',
+              'Often better matches for local insects, birds, and climate extremes.'
+            ],
+            cautions: []
+          }
+        ],
+        medium: [
+          {
+            name: "Plants labeled 'requires excellent drainage'",
+            type: 'ornamental group',
+            suitability: 'medium',
+            notes: [
+              'These ornamentals often fail or decline in chronically wet or low-lying areas.'
+            ],
+            cautions: [
+              'Only appropriate on well-drained, non-compacted soils or in raised beds.'
+            ]
+          }
+        ],
+        low: [],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      pollinators: {
+        high: [
+          {
+            name: 'Lantana (where non-invasive) and native salvias',
+            type: 'pollinator perennial / annual',
+            suitability: 'high',
+            notes: [
+              'Handle heat and attract butterflies and bees throughout the warm season.'
+            ],
+            cautions: [
+              'Check local guidance for invasive status; use native species where possible.'
+            ]
+          },
+          {
+            name: 'Milkweed and native asters',
+            type: 'native perennial mix',
+            suitability: 'high',
+            notes: [
+              'Extend bloom season and support a wide range of pollinators.'
+            ],
+            cautions: [ 'Full sun and reasonably well-drained soils are ideal.' ]
+          }
+        ],
+        medium: [
+          {
+            name: 'Lavender',
+            type: 'pollinator perennial',
+            suitability: 'medium',
+            notes: [ 'High mortality in wet soil — roots rot easily.' ],
+            cautions: [ 'Plant only in very well-drained or raised conditions.' ]
+          },
+          {
+            name: 'Moisture-loving pollinator plants (Joe-pye, cardinal flower)',
+            type: 'pollinator perennials',
+            suitability: 'medium',
+            notes: [
+              'Prefer consistently moist soils such as low spots, rain gardens, or near water features.'
+            ],
+            cautions: [
+              'Sandy soils drain too quickly to support them without amendment or irrigation.'
+            ]
+          }
+        ],
+        low: [],
+        notes: [
+          'Plant suitability reflects climate, drainage, soil texture, and site limitations.'
+        ]
+      },
+      certainty: 'high',
+      source: 'verified',
+      upgradeHint: null
+    },
+    nutrients: {
+      needs: [],
+      warnings: [],
+      inferred: { texture: 'Silty clay', drainage: 'moderately well drained' },
+      certainty: 'high',
+      source: 'verified',
+      upgradeHint: null
+    },
+    fertilizer: {
+      program: [
+        {
+          season: 'Spring (after grass fully green-up)',
+          focus: 'First nitrogen application',
+          guidance: 'Wait to fertilize warm-season grasses until they are mostly green and actively growing.',
+          npkExamples: [ '16-4-8', '29-0-10' ],
+          typicalRateLbNPer1000SqFt: { min: 0.5, max: 1 }
+        },
+        {
+          season: 'Early summer',
+          focus: 'Sustained warm-season growth',
+          guidance: 'Use a slow-release product to support growth through heat while avoiding surge growth.',
+          npkExamples: [ '24-2-11 slow-release', '15-0-15 slow-release' ],
+          typicalRateLbNPer1000SqFt: { min: 0.5, max: 0.75 }
+        },
+        {
+          season: 'Late summer (if needed)',
+          focus: 'Optional light feeding',
+          guidance: 'Light feeding maintains color but avoid fertilizing during extreme heat or drought stress.',
+          npkExamples: [ 'low/medium N slow-release' ],
+          typicalRateLbNPer1000SqFt: { min: 0.25, max: 0.5 }
+        }
+      ],
+      warnings: [],
+      avoid: [],
+      notes: [
+        'Always follow label directions and local regulations for any fertilizer product.',
+        'For precise N–P–K recommendations, a lab soil test is strongly recommended.',
+        'Fertilizer recommendations are tailored specifically to your lawn conditions.'
+      ],
+      productHints: [
+        {
+          category: 'slow_release_lawn_fertilizer',
+          description: 'Slow-release nitrogen fertilizer appropriate for your climate zone.'
+        },
+        {
+          category: 'starter_fertilizer_low_phosphorus',
+          description: 'Balanced starter fertilizer with low phosphorus where restricted.'
+        }
+      ],
+      certainty: 'high',
+      source: 'verified',
+      upgradeHint: null
+    },
+    amendments: {
+      recommended: [ 'compost' ],
+      avoid: [
+        'lime',
+        'sulfur',
+        'gypsum',
+        'sand_topdressing',
+        'imported_topsoil'
+      ],
+      notes: [
+        'Compost improves soil structure, increases organic matter, boosts microbial life, enhances nutrient cycling, and improves moisture management in all soil types.',
+        'Never apply lime without a current soil pH test — pH can only be adjusted based on actual measurement.',
+        'Never apply sulfur unless pH is known to be too high — overdosing causes severe damage.',
+        'Gypsum is ONLY useful for sodicity or clay dispersion, not a general-purpose soil amendment.',
+        'Topdressing with sand creates texture layering unless the soil is already sand-based.',
+        'Imported topsoil often introduces weeds, inconsistent texture, and causes layering problems.',
+        'Amendment recommendations are tailored specifically to your lawn conditions.'
+      ],
+      certainty: 'high',
+      source: 'verified',
+      upgradeHint: null
+    }
+  },
+  metadata: {
+    tier: 'pro',
+    version: '1.0.0',
+    environment: 'development',
+    timestamp: '2026-01-04T18:18:30.685Z'
+  }
+}
