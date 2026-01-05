@@ -1,63 +1,148 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-import CarePlanTab from "./tabs/CarePlan";
+import AmendmentsTab from "./tabs/AmendmentsTab";
+import FertilizerTab from "./tabs/FertilizerTab";
 import GrassTab from "./tabs/GrassTab";
+import MaintenanceTab from "./tabs/MaintenanceTab";
+import NutrientsTab from "./tabs/NutrientsTab";
 import OverviewTab from "./tabs/OverviewTab";
 import SeasonalTab from "./tabs/SeasonalTab";
 import SoilHealthTab from "./tabs/SoilHealthTab";
 import WateringTab from "./tabs/WateringTab";
 
-const tabs = ["Overview", "Soil", "Grass & Turf", "Watering", "Care Plan", "Seasonal Timing"];
+// Future Pro-only tabs
+// import FertilizerTab from "./tabs/FertilizerTab";
+// import AmendmentsTab from "./tabs/AmendmentsTab";
 
 export default function RecommendationTabs({ data }) {
   const [active, setActive] = useState("Overview");
 
   const isPro = data?.metadata?.inference?.tier === "pro";
+  const hasNearbySoilProfile = Boolean(
+    data?.pedonAvailability?.available?.available
+  );
 
-  const isHighDataAvailable =
-  Boolean(data?.pedonAvailability?.available?.available);
+  const recommendations = data?.recommendations ?? {};
 
+  const tabs = useMemo(() => {
+    return [
+      {
+        key: "Overview",
+        label: "Overview",
+        render: () => (
+          <OverviewTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+        ),
+      },
+      {
+        key: "Soil",
+        label: "Soil",
+        render: () => (
+          <SoilHealthTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+        ),
+      },
+      {
+        key: "Grass & Turf",
+        label: "Grass & Turf",
+        render: () => (
+          <GrassTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+        ),
+      },
+      {
+        key: "Watering",
+        label: "Watering",
+        render: () => (
+          <WateringTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+        ),
+      },
+      {
+        key: "Maintenance",
+        label: "Maintenance",
+        render: () => (
+          <MaintenanceTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+        ),
+      },
+      {
+        key: "Seasonal Timing",
+        label: "Seasonal Timing",
+        render: () => (
+          <SeasonalTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+        ),
+      },
+      {
+        key: "Nutrients",
+        label: "Nutrients",
+        render: () => (
+          <NutrientsTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+        ),
+      },
 
-  const renderTab = () => {
-    switch (active) {
-      case "Grass & Turf": return <GrassTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
-      case "Soil" : return  <SoilHealthTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
-      case "Watering" : return <WateringTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
-      case "Care Plan": return <CarePlanTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
-      case "Seasonal Timing": return <SeasonalTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
-      default: return <OverviewTab data={data} isPro={isPro} hasNearbySoilProfile={isHighDataAvailable} />;
-    }
-  };
+      {
+        key: "Fertilizer",
+        label: "Fertilizer",
+        locked: !isPro,
+        render: () =>
+          isPro && recommendations.fertilizer ? (
+            <View>
+              <FertilizerTab data={data}/>
+            </View>
+          ) : null,
+      },
+      {
+        key: "Amendments",
+        label: "Amendments",
+        locked: !isPro,
+        render: () =>
+          isPro && recommendations.amendments ? (
+            <View>
+              <AmendmentsTab data={data} />
+            </View>
+          ) : null,
+      },
+    ];
+  }, [data, isPro, hasNearbySoilProfile]);
+
+  const activeTab =
+    tabs.find((t) => t.key === active && !t.locked) ??
+    tabs.find((t) => !t.locked) ??
+    tabs[0];
 
   return (
     <View style={styles.wrapper}>
-      
       {/* LEFT TAB COLUMN */}
       <View style={styles.tabColumn}>
         {tabs.map((tab) => {
-          const isActive = active === tab;
+          const isActive = activeTab.key === tab.key;
+          const isLocked = Boolean(tab.locked);
 
           return (
             <Pressable
-              key={tab}
-              onPress={() => setActive(tab)}
+              key={tab.key}
+              disabled={isLocked}
+              onPress={() => !isLocked && setActive(tab.key)}
               style={[
                 styles.tabButton,
                 isActive && styles.activeTabButton,
+                isLocked && styles.lockedTabButton,
               ]}
             >
-              {isActive && <View style={styles.activeIndicator} />}
+              {isActive && !isLocked && (
+                <View style={styles.activeIndicator} />
+              )}
 
               <Text
                 style={[
                   styles.tabText,
-                  isActive ? styles.activeTabText : styles.inactiveTabText,
+                  isLocked
+                    ? styles.lockedTabText
+                    : isActive
+                    ? styles.activeTabText
+                    : styles.inactiveTabText,
                 ]}
               >
-                {tab}
+                {tab.label} {isLocked ? "🔒" : ""}
               </Text>
             </Pressable>
           );
@@ -65,10 +150,7 @@ export default function RecommendationTabs({ data }) {
       </View>
 
       {/* RIGHT CONTENT */}
-      <View style={styles.content}>
-        {renderTab()}
-      </View>
-
+      <View style={styles.content}>{activeTab.render()}</View>
     </View>
   );
 }
@@ -86,7 +168,7 @@ const styles = StyleSheet.create({
 
   /* LEFT NAV */
   tabColumn: {
-    width: 160,
+    width: 180,
     paddingTop: theme.spacing.lg,
     paddingLeft: theme.spacing.xl,
     paddingRight: theme.spacing.lg,
@@ -99,8 +181,8 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.xs,
   },
 
-  activeTabButton: {
-    opacity: 1,
+  lockedTabButton: {
+    opacity: 0.4,
   },
 
   tabText: {
@@ -113,6 +195,10 @@ const styles = StyleSheet.create({
   },
 
   inactiveTabText: {
+    color: theme.colors.textSecondary,
+  },
+
+  lockedTabText: {
     color: theme.colors.textSecondary,
   },
 

@@ -4,36 +4,22 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
 
-import {
-  deriveGrassGuidance,
-  interpretGrass,
-} from "../helpers/grassInterpretation";
-
-export default function GrassTab({ data, isPro, hasNearbySoilProfile }) {
+export default function GrassTab({ data, isPro }) {
   const grass = data?.recommendations?.grass;
-  const soilFactors = data?.scores?.soil?.factors;
-
-  const interp = interpretGrass(
-    grass,
-    soilFactors,
-    isPro,
-    hasNearbySoilProfile
-  );
-
-  const guidance = deriveGrassGuidance(interp);
+  if (!grass) return null;
 
   return (
     <View style={{ gap: spacing.xl }}>
       {/* INTRO */}
       <Text muted>
-        You most likely have one of the common warm-season grasses listed below.
-        The guidance here explains how to care for turf on your soil — not just
-        which grass types are common.
+        Based on climate and soil behavior, lawns in your area are most commonly
+        one of the grass types below. Guidance focuses on how turf behaves on
+        your soil — not just species names.
       </Text>
 
       {/* COMMON GRASSES */}
       <ReportSection title="Common Turf Types in Similar Conditions">
-        {guidance.commonGrasses.map((g) => (
+        {grass.common.map((g) => (
           <Text key={g} muted>
             • {formatGrassName(g)}
           </Text>
@@ -41,33 +27,32 @@ export default function GrassTab({ data, isPro, hasNearbySoilProfile }) {
       </ReportSection>
 
       {/* CARE PROFILES */}
-      <ReportSection title="How to Manage Turf on This Soil">
-        {guidance.careProfiles.map((p) => (
+      <ReportSection title="Turf Care Guidance">
+        {grass.careProfiles.map((p) => (
           <View key={p.grass} style={{ marginBottom: spacing.md }}>
             <Text style={{ fontWeight: "600" }}>
-              {formatGrassName(p.grass)}
+              {p.displayName}
             </Text>
 
             <Text muted>{p.careSummary}</Text>
 
             <Text muted>
-              • Maintain a mowing height of at least{" "}
-              {p.mowing.baseHeightInches} inches.
+              • Mowing height: {p.mowing.baseHeightInches} inches
             </Text>
 
             <Text muted>
-              • Increase mowing height by {p.mowing.heatAdjustmentInches} inch
-              during peak heat.
+              • Increase mowing height by{" "}
+              {p.mowing.heatAdjustmentInches} inch during peak heat
             </Text>
 
-            <Text muted>• {p.wateringNote}</Text>
+            <Text muted>• {p.watering.note}</Text>
           </View>
         ))}
       </ReportSection>
 
       {/* NEW TURF */}
-      <ReportSection title="If Your Turf Is Less Than One Year Old">
-        {guidance.newTurfGuidance.map((g, i) => (
+      <ReportSection title="If Your Turf Is Newly Installed">
+        {grass.newTurfGuidance.map((g, i) => (
           <Text key={i} muted>
             • {g}
           </Text>
@@ -75,11 +60,35 @@ export default function GrassTab({ data, isPro, hasNearbySoilProfile }) {
       </ReportSection>
 
       {/* AVOID */}
-      {guidance.avoid.length > 0 && (
+      {grass.avoid?.length > 0 && (
         <ReportSection title="Grasses to Avoid on This Soil">
-          {guidance.avoid.map((a) => (
+          {grass.avoid.map((a) => (
             <Text key={a.grass} muted>
-              • {formatGrassName(a.grass)} — {a.reason}
+              • {a.displayName} — {a.reason}
+            </Text>
+          ))}
+        </ReportSection>
+      )}
+
+      {/* NOTES */}
+      {grass.notes?.length > 0 && (
+        <ReportSection title="Additional Context">
+          {grass.notes.map((n, i) => (
+            <Text key={i} muted>
+              • {n}
+            </Text>
+          ))}
+        </ReportSection>
+      )}
+
+      {/* FREE → PRO UPGRADE */}
+      {!isPro && grass.upgradeHint && (
+        <ReportSection title="Upgrade for Higher Confidence">
+          <Text muted>{grass.upgradeHint.message}</Text>
+
+          {grass.upgradeHint.unlocks.map((u, i) => (
+            <Text key={i} muted>
+              • {u}
             </Text>
           ))}
         </ReportSection>

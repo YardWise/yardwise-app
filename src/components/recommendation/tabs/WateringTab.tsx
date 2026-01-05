@@ -3,57 +3,129 @@ import { View } from "react-native";
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
+import { resolveWateringCopy } from "../helpers/resolveWateringCopy";
+import { capitalizeFirst } from "../helpers/textFormat";
 
-export default function WateringTab({ data }) {
-  const watering = data?.recommendations?.watering ?? {};
+export default function WateringTab({ data, isPro }) {
+  const watering = data?.recommendations?.watering;
+  if (!watering) return null;
+
+  const {
+    recommended,
+    avoid,
+    notes,
+    schedule,
+  } = resolveWateringCopy({ watering, isPro });
 
   return (
-    <View style={{ gap: spacing.xl }}>
-
+    <View style={{ gap: spacing.xxl }}>
       {/* INTRO */}
       <Text muted>
-        Proper watering supports root depth, disease resistance, and long-term
-        turf health. The guidance below reflects how water moves through your
-        soil and how your lawn responds to moisture over time.
+        These watering instructions are tailored to how your soil and turf
+        handle moisture, with the goal of improving root strength and long-term
+        lawn resilience.
       </Text>
 
-      {/* RECOMMENDED */}
-      <ReportSection title="Recommended Watering Practices">
-        {watering?.recommended?.length ? (
-          watering.recommended.map((item, idx) => (
-            <Text key={idx} muted>
-              - {item}
-            </Text>
-          ))
-        ) : (
-          <Text muted>No watering recommendations available.</Text>
-        )}
-      </ReportSection>
+      {/* STRATEGY */}
+      {watering.strategy && (
+        <ReportSection title="Watering Strategy">
+          <Text>
+            <Text style={{ fontWeight: "600" }}>
+              {capitalizeFirst(formatStrategy(watering.strategy))}
+            </Text>{" "}
+            watering is recommended for your lawn.
+          </Text>
+        </ReportSection>
+      )}
 
-      {/* AVOID */}
-      <ReportSection title="Watering Practices to Avoid">
-        {watering?.avoid?.length ? (
-          watering.avoid.map((item, idx) => (
+      {/* WHAT TO DO */}
+      {recommended.length > 0 && (
+        <ReportSection title="What To Do">
+          {recommended.map((item, idx) => (
             <Text key={idx} muted>
-              - {item}
-            </Text>
-          ))
-        ) : (
-          <Text muted>No watering cautions available.</Text>
-        )}
-      </ReportSection>
-
-      {/* NOTES */}
-      {watering?.notes?.length > 0 && (
-        <ReportSection title="Additional Notes">
-          {watering.notes.map((note, idx) => (
-            <Text key={idx} muted>
-              - {note}
+              • {capitalizeFirst(item)}
             </Text>
           ))}
         </ReportSection>
       )}
 
+      {/* WHAT TO AVOID */}
+      {avoid.length > 0 && (
+        <ReportSection title="What To Avoid">
+          {avoid.map((item, idx) => (
+            <Text key={idx} muted>
+              • {capitalizeFirst(item)}
+            </Text>
+          ))}
+        </ReportSection>
+      )}
+
+      {/* WEEKLY SCHEDULE (PRO ONLY, DATA-GATED) */}
+      {schedule && (
+        <ReportSection title="Suggested Weekly Schedule">
+          <Text muted>
+            Aim for {schedule.frequencyPerWeek} watering days per week,
+            totaling about {schedule.depthInchesPerWeek} inch of water.
+          </Text>
+
+          <View style={{ marginTop: spacing.sm }}>
+            {schedule.daily.map((d, idx) => (
+              <Text key={idx} muted>
+                • {formatDay(d.dayIndex)}: {d.cycles} cycle
+                {d.cycles > 1 ? "s" : ""} at {d.depthInchesPerCycle} inch
+                {d.depthInchesPerCycle > 1 ? "es" : ""} per cycle
+              </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {/* ADDITIONAL CONTEXT (PRO ONLY, DATA-GATED) */}
+      {notes.length > 0 && (
+        <ReportSection title="Additional Context">
+          {notes.map((note, idx) => (
+            <Text key={idx} muted>
+              — {capitalizeFirst(note)}
+            </Text>
+          ))}
+        </ReportSection>
+      )}
+
+      {/* FREE → PRO UPGRADE */}
+      {!isPro && watering.upgradeHint && (
+        <ReportSection title="Upgrade for Smarter Watering">
+          <Text muted>
+            {capitalizeFirst(watering.upgradeHint.message)}
+          </Text>
+
+          <View style={{ marginTop: spacing.xs }}>
+            {watering.upgradeHint.unlocks.map((u, idx) => (
+              <Text key={idx} muted>
+                • {capitalizeFirst(u)}
+              </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )}
     </View>
   );
+}
+
+/* ---------------- Helpers ---------------- */
+
+function formatStrategy(value: string) {
+  return value.replace(/_/g, ", ");
+}
+
+function formatDay(index: number) {
+  const days = [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ];
+  return days[index] ?? "Scheduled Day";
 }
