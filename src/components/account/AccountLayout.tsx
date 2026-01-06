@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { AccountAddress } from "./AccountAddress";
 import { AccountHeader } from "./AccountHeader";
 import { AccountPlanCard } from "./AccountPlanCard";
+import { AccountProCreditsCard } from "./AccountProCreditsCard";
 import { AccountProviders } from "./AccountProviders";
 import { AccountReports } from "./AccountReports";
 import { AccountSecurity } from "./AccountSecurity";
@@ -15,6 +16,7 @@ export interface AccountLayoutProps {
   providers: AccountProvider[];
 
   plan: "Free" | "Pro";
+  proCredits?: number | null;
 
   addressCount: number;
   reportCount: number;
@@ -34,6 +36,7 @@ export function AccountLayout({
   email,
   providers,
   plan,
+  proCredits,
   addressCount,
   reportCount,
 
@@ -51,7 +54,7 @@ export function AccountLayout({
     <View style={styles.container}>
       <AccountHeader email={email} providers={providers} />
 
-      <AccountPlanCard plan={plan} onUpgrade={onUpgrade} />
+      <AccountProCreditsCard proCredits={proCredits} />
 
       <AccountAddress
         count={addressCount}
@@ -61,6 +64,11 @@ export function AccountLayout({
       <AccountReports
         count={reportCount}
         onView={onViewReports}
+      />
+
+      <AccountPlanCard 
+        plan={plan} 
+        onUpgrade={onUpgrade} 
       />
 
       <AccountProviders

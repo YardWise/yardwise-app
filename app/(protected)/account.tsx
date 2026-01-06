@@ -25,9 +25,15 @@ export default function AccountPage() {
   const [summary, setSummary] = useState<AccountSummary | null>(null);
 
   const plan: "Free" | "Pro" =
-    summary?.subscription?.plan === "pro" ? "Pro" : "Free";
+    summary?.entitlement?.plan === "pro" ? "Pro" : "Free";
 
-  const subscriptionDetails = summary?.subscription?.details;
+  const subscriptionDetails = summary?.entitlement?.subscription?.details;
+
+  const proCredits = summary?.entitlement?.proCredits;
+
+  console.log("Account Page Summary: ", summary);
+
+  console.log("ProCredits: ", proCredits);
 
   /* ------------------ LOADERS ------------------ */
 
@@ -57,6 +63,9 @@ export default function AccountPage() {
   async function refreshSummary() {
     try {
       const data = await getAccountSummary();
+
+      // console.log("Account Summary(): ", data);
+
       setSummary(data);
     } catch {
       // fail closed
@@ -66,18 +75,25 @@ export default function AccountPage() {
   /* ------------------ SUBSCRIPTION PATCHER ------------------ */
 
   function patchSubscription(
-    patch: Partial<AccountSummary["subscription"]["details"]>
+    patch: Partial<
+      NonNullable<
+        Extract<AccountSummary["entitlement"], { plan: "pro" }>["subscription"]
+      >["details"]
+    >
   ) {
     setSummary((prev) => {
-      if (!prev?.subscription?.details) return prev;
+      if (!prev?.entitlement?.subscription?.details) return prev;
 
       return {
         ...prev,
-        subscription: {
-          ...prev.subscription,
-          details: {
-            ...prev.subscription.details,
-            ...patch,
+        entitlement: {
+          ...prev.entitlement,
+          subscription: {
+            ...prev.entitlement.subscription!,
+            details: {
+              ...prev.entitlement.subscription!.details,
+              ...patch,
+            },
           },
         },
       };
@@ -120,7 +136,7 @@ export default function AccountPage() {
 
   return (
     <Screen>
-      {plan === "Pro" && subscriptionDetails ? (
+      {summary?.entitlement?.plan === "pro" && subscriptionDetails ? (
         <ProAccountLayout
           email={user?.email ?? null}
           subscriptionStartedAt={subscriptionDetails.startedAt}
@@ -146,6 +162,7 @@ export default function AccountPage() {
           reportCount={summary?.counts?.reports ?? 0}
           providers={loadingProviders ? [] : providers}
           plan={plan}
+          proCredits={proCredits ?? undefined}
           onUpgrade={() => router.push("/pricing")}
           onManageAddresses={() => router.push("/account/addresses")}
           onViewReports={() => router.push("/account/reports")}

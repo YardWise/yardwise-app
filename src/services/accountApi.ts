@@ -63,21 +63,30 @@ export async function getAccountEntitlement() {
 
 
 export type AccountSummary = {
-  subscription:
+  entitlement:
     | {
         plan: "pro";
-        source: "subscription" | null;
-        details: {
-          startedAt: string;
-          currentPeriodEnd: string | null;
-          status: "active" | "trialing" | "past_due" | "canceled";
-          cancelAtPeriodEnd: boolean;
+        source: "subscription";
+        subscription: {
+          active: true;
+          details: {
+            startedAt: string;
+            currentPeriodEnd: string | null;
+            status: "active" | "trialing" | "past_due" | "canceled";
+            cancelAtPeriodEnd: boolean;
+          };
         };
+        canGenerateProReport: boolean;      
+        remainingProReports: number | null; 
+        proCredits: number | null;           
       }
     | {
         plan: "free";
-        source: "purchase" | null;
-        details?: never;
+        source: null;
+        subscription: null;
+        canGenerateProReport: false;
+        remainingProReports: 0;
+        proCredits: 0;
       };
   counts: {
     addresses: number;
@@ -97,7 +106,7 @@ export async function getAccountSummary(): Promise<AccountSummary> {
     },
   });
 
-  // console.log("Fetched account summary:", res.data);
+  console.log("Fetched account summary:", res.data);
 
   return res.data;
 }

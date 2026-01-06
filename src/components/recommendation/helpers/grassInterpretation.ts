@@ -90,7 +90,6 @@ export function interpretGrass(
   const strongCandidates: GrassKey[] = [];
   const conditionalCandidates: GrassKey[] = [];
 
-  // Simple v1 rules (you can expand later)
   for (const g of likely) {
     const key = String(g);
 
