@@ -25,7 +25,7 @@ export default function Footer() {
           {/* COLUMN 1 — BRAND */}
           <View style={[styles.column, styles.brandColumn]}>
             <Image
-              source={require("../../../assets/images/layout/yardwise-owl-trans.png")}
+              source={require("../../../assets/images/layout/YardWise-logo-inverse.png")}
               style={styles.logoImage}
               resizeMode="contain"
             />
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   },
 
   tagline: {
-    fontSize: 14,
+    fontSize: 16,
     color: "white",
     opacity: 0.7,
     maxWidth: 260,
@@ -198,8 +198,8 @@ const styles = StyleSheet.create({
   },
 
   logoImage: {
-    width: 80,
-    height: 104, // taller than wide — matches owl proportions
+    width: 125,
+    height: 125, // taller than wide — matches owl proportions
     marginBottom: 16,
   },
 
