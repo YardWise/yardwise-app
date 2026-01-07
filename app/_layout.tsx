@@ -5,14 +5,24 @@ import {
   Inter_900Black,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { Slot } from "expo-router";
+import { Slot, usePathname } from "expo-router";
 import { useEffect } from "react";
-import { Dimensions, Platform, ScrollView, StyleSheet, View } from "react-native";
+import {
+  Dimensions,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  View,
+} from "react-native";
 import { AuthProvider } from "../src/auth/AuthContext";
 import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
 import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteHack";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
+import {
+  initAnalytics,
+  trackPageView,
+} from "../src/services/analytics";
 
 const NAVBAR_HEIGHT = 80;
 const SCREEN_HEIGHT = Dimensions.get("window").height;
@@ -25,6 +35,25 @@ export default function RootLayout() {
     "Avenir-Light": Inter_300Light,
   });
 
+  const pathname = usePathname();
+
+  useEffect(() => {
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
+    trackPageView(pathname);
+  }, [pathname]);
+
+  // ✅ GLOBAL TITLE (browser only)
+  useEffect(() => {
+    if (Platform.OS === "web") {
+      document.title =
+        "YardWise";
+    }
+  }, []);
+
+  // Existing Google Maps logic (unchanged)
   useEffect(() => {
     if (Platform.OS === "web") {
       const key = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
@@ -49,7 +78,6 @@ export default function RootLayout() {
         document.head.appendChild(script);
       }
     }
-    
   }, []);
 
   if (!loaded) return null;
@@ -82,7 +110,6 @@ const styles = StyleSheet.create({
 
   scrollContent: {
     paddingTop: NAVBAR_HEIGHT,
-    // zIndex: "undefined"
     minHeight: SCREEN_HEIGHT,
   },
 
