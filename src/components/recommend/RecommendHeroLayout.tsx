@@ -1,28 +1,47 @@
-import { useRef } from "react";
-import { StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 import { ClippedImage } from "../UI/ClippedImage";
 import RecommendHeroContent from "./RecommendHeroContent";
 import WhatHappensNext from "./WhatHappensNext";
 
+const OWL_IMAGE_DESKTOP = require("../../../assets/images/recommend/yardwise-owl-rec-v2.png");
+const OWL_IMAGE_MOBILE = require("../../../assets/images/recommend/yardwise-owl-searching-rec.png");
 
 
 export default function RecommendHeroLayout() {
- 
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
+  const isWeb = Platform.OS === "web";
+
+  const imageSource = isMobile ? OWL_IMAGE_MOBILE : OWL_IMAGE_DESKTOP;
+
+  const webClip =
+    isWeb && !isMobile
+      ? ({
+          clipPath:
+            "polygon(50% 0%, 78% 8%, 100% 35%, 92% 72%, 60% 100%, 22% 92%, 0% 60%, 8% 22%)",
+        } as any)
+      : null;
+
   return (
     <View style={styles.container}>
-      <View style={styles.grid}>
-        {/* LEFT COLUMN */}
-        <View style={styles.leftColumn}>
+      <View style={[styles.grid, isMobile && styles.gridMobile]}>
+        {/* LEFT */}
+        <View style={[styles.leftColumn, isMobile && styles.leftColumnMobile]}>
           <RecommendHeroContent />
-
           <WhatHappensNext />
         </View>
 
-        {/* RIGHT COLUMN */}
-        <View style={styles.rightColumn}>
+        {/* RIGHT */}
+        <View
+          style={[
+            styles.rightColumn,
+            isMobile && styles.rightColumnMobile,
+          ]}
+        >
           <View style={styles.imageWrapper}>
             <ClippedImage
-              source={require("../../../assets/images/recommend/yardwise-owl-rec-v2.png")}
+              source={imageSource}
+              style={webClip}   // ✅ null on mobile
             />
           </View>
         </View>
@@ -34,32 +53,48 @@ export default function RecommendHeroLayout() {
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    paddingTop: 100,
-    paddingHorizontal: 24,
+    alignItems: "center",
   },
+
   grid: {
     maxWidth: 1100,
     width: "100%",
-    alignSelf: "center",
     flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: 48,
-    alignItems: "flex-start",
-    flexWrap: "wrap",
   },
+
+  gridMobile: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 32,
+  },
+
   leftColumn: {
     width: 520,
-    alignItems: "flex-start",
-    position: "relative",
-    zIndex: "1",
   },
+
+  leftColumnMobile: {
+    width: "100%",
+  },
+
   rightColumn: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    height: "100%"
   },
+
+  // ✅ MOBILE FIX (mirrors AboutHero)
+  rightColumnMobile: {
+    width: "100%",
+    alignItems: "center",
+  },
+
   imageWrapper: {
     width: 520,
-    // maxHeight: 500,
+    maxWidth: "100%",
   },
 });
+
+

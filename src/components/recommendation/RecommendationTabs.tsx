@@ -18,6 +18,9 @@ import WateringTab from "./tabs/WateringTab";
 // import AmendmentsTab from "./tabs/AmendmentsTab";
 
 export default function RecommendationTabs({ data }) {
+
+  console.log("From [id].tsx", data);
+
   const [active, setActive] = useState("Overview");
 
   const isPro = data?.metadata?.inference?.tier === "pro";

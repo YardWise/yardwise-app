@@ -1,14 +1,25 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import NewsGrid from "./NewsGrid";
 import NewsHero from "./NewsHero";
 import NewsPagination from "./NewsPagination";
 import NewsToolbar from "./NewsToolbar";
 
 export default function NewsLayout() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
     <View style={styles.container}>
-      <View style={styles.innerWrapper}>
+      <View
+        style={[
+          styles.innerWrapper,
+          {
+            maxWidth: 1100,
+            paddingHorizontal: isMobile ? 16 : 0,
+          },
+        ]}
+      >
         <NewsHero />
         <NewsToolbar />
         <NewsGrid />
@@ -24,7 +35,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   innerWrapper: {
-    width: 1100,
+    width: "100%",
     alignItems: "flex-start",
   },
 });

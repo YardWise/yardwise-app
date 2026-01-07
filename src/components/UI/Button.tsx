@@ -1,7 +1,7 @@
 import React from "react";
 import { ActivityIndicator, StyleSheet, TouchableOpacity } from "react-native";
 import { theme } from "../../theme";
-import { Text } from "./Text"; // <-- make sure this is imported
+import { Text } from "./Text";
 
 type Props = {
   title: string;
@@ -10,7 +10,12 @@ type Props = {
   disabled?: boolean;
 };
 
-export const Button: React.FC<Props> = ({ title, onPress, loading, disabled }) => {
+export const Button: React.FC<Props> = ({
+  title,
+  onPress,
+  loading,
+  disabled,
+}) => {
   const isDisabled = disabled || loading;
 
   return (
@@ -23,7 +28,7 @@ export const Button: React.FC<Props> = ({ title, onPress, loading, disabled }) =
       {loading ? (
         <ActivityIndicator color={theme.colors.textWhite} />
       ) : (
-        <Text variant="button">
+        <Text variant="button" style={styles.label}>
           {title}
         </Text>
       )}
@@ -37,8 +42,16 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.md,
     paddingHorizontal: theme.spacing.lg,
     alignItems: "center",
+
+    // ✅ KEY FIX — ensures true vertical centering
+    justifyContent: "center",
+
     backgroundColor: theme.colors.moss,
-    color: theme.colors.textWhite
+  },
+
+  label: {
+    // ✅ Optical centering fix (safe, scoped to Button only)
+    lineHeight: 20,
   },
 
   disabled: {

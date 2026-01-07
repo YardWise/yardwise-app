@@ -1,21 +1,35 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import {
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
 export default function SoilInsightsSection() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
     <View style={styles.sectionWrapper}>
-
-      {/* Layout Row */}
-      <View style={styles.row}>
-
-        {/* LEFT: Large Mockup Placeholder */}
-        <View style={styles.mockupContainer}>
+      <View
+        style={[
+          styles.row,
+          isMobile && styles.rowMobile,
+        ]}
+      >
+        {/* Mockup */}
+        <View
+          style={[
+            styles.mockupContainer,
+            isMobile && styles.mockupContainerMobile,
+          ]}
+        >
           <View style={styles.mockupBlock} />
         </View>
 
-        {/* RIGHT: Text */}
+        {/* Text */}
         <View style={styles.textContainer}>
           <Text variant="caption" style={styles.eyebrow}>
             02 — PRODUCT
@@ -41,20 +55,24 @@ export default function SoilInsightsSection() {
             Your soil is unique. Your lawn care plan should be too.
           </Text>
         </View>
-
       </View>
     </View>
   );
 }
 
+/* ───────────────────────────────────────────────
+   Styles
+─────────────────────────────────────────────── */
+
 const styles = StyleSheet.create({
   sectionWrapper: {
+    width: "100%",
     paddingVertical: 120,
     paddingHorizontal: theme.spacing.xl,
     backgroundColor: theme.colors.bg,
-    width: "100%",
   },
 
+  /* Desktop / tablet row */
   row: {
     maxWidth: 1200,
     width: "100%",
@@ -65,10 +83,21 @@ const styles = StyleSheet.create({
     gap: 48,
   },
 
-  /* LEFT: Big mockup */
+  /* Mobile stack */
+  rowMobile: {
+    flexDirection: "column",
+    gap: 32,
+  },
+
+  /* Mockup */
   mockupContainer: {
     flex: 1,
   },
+
+  mockupContainerMobile: {
+    width: "100%",
+  },
+
   mockupBlock: {
     width: "100%",
     height: 320,
@@ -76,7 +105,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
 
-  /* RIGHT: Text */
+  /* Text */
   textContainer: {
     flex: 1,
   },

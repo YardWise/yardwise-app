@@ -1,46 +1,41 @@
-// components/home/HeroSection.tsx
-
-import React, { useRef } from "react";
-import { View } from "react-native";
+import React, { useRef, useState } from "react";
+import { View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { AddressAutocomplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
-
 interface HeroProps {
   address: string;
   setAddress: (v: string) => void;
-  onSubmit: () => void;
+  onSubmit: (address?: string) => void;
 }
 
-export default function HeroSection({ address, setAddress, onSubmit }: HeroProps) {
-  // Create the reference to the Autocomplete component
-  const autocompleteRef = useRef<{ getValue: () => string } | null>(null);
+export default function HeroSection({
+  address,
+  setAddress,
+  onSubmit,
+}: HeroProps) {
+  const autocompleteRef = useRef<{ getValue?: () => string } | null>(null);
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
+
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const handleButtonPress = () => {
-    // 1. Pull the value directly from the Google component ref
-    const webValue = autocompleteRef.current?.getValue();
-    
-    // 2. Fallback chain: value from component > value from React state > empty string
+    const webValue = autocompleteRef.current?.getValue?.();
     const finalAddress = webValue || address || "";
-    
-    console.log("Button pressed. Extracted Address:", finalAddress);
-    
-    // 3. Send the string to your onSubmit
     onSubmit(finalAddress);
-  }
-  
+  };
+
   return (
     <View
       style={{
         width: "100%",
-        // backgroundColor: "#FAF9F4", // Subtle lighter tint (Option A)
-        paddingTop: 100,
-        paddingBottom: 10,
+        paddingTop: isMobile ? 80 : 120,
+        paddingBottom: 32,
         paddingHorizontal: 24,
         position: "relative",
-        zIndex: "2",
       }}
     >
       <View
@@ -48,76 +43,114 @@ export default function HeroSection({ address, setAddress, onSubmit }: HeroProps
           maxWidth: 1100,
           width: "100%",
           alignSelf: "center",
-          flexDirection: "row",
-          justifyContent: "space-between",
+          flexDirection: isMobile ? "column" : "row",
           alignItems: "center",
-          gap: 48,
-          flexWrap: "wrap",
+          justifyContent: "space-between",
+          gap: isMobile ? 40 : 64,
+          position: "relative",
         }}
       >
-        {/* LEFT SIDE — TEXT */}
-        <View style={{ flex: 1, minWidth: 320 }}>
-          <Text variant="h1" style={{ marginBottom: 16 }}>
+        {/* LEFT — COPY + INPUT */}
+        <View
+          style={{
+            flex: 1,
+            width: "100%",
+            maxWidth: isMobile ? "100%" : 560,
+            position: "relative",
+          }}
+        >
+          <Text
+            variant="h1"
+            style={{
+              marginBottom: 16,
+              textAlign: isMobile ? "center" : "left",
+            }}
+          >
             Know Your Soil.{"\n"}Grow Your Best Lawn.
           </Text>
 
-          <Text 
+          <Text
             style={{
-              marginBottom: 28,
+              marginBottom: 32,
               fontSize: 16,
               color: theme.colors.textSecondary,
+              textAlign: isMobile ? "center" : "left",
             }}
           >
             YardWise analyzes the soil beneath your home and delivers personalized
             lawn care recommendations.
           </Text>
 
-          {/* Address Input + CTA */}
+          {/* INPUT + CTA CONTAINER */}
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: "stretch",
               gap: 12,
+              position: "relative",
             }}
           >
-            {/* <RNTextInput
-              placeholder="Enter your address"
-              value={address}
-              onChangeText={setAddress}
-              onSubmitEditing={onSubmit}
+            {/* 🔥 INPUT LAYER (owns z-index) */}
+            <View
               style={{
                 flex: 1,
-                backgroundColor: "#FFFFFF",
-                borderRadius: 12,
-                paddingVertical: 14,
-                paddingHorizontal: 18,
-                borderColor: theme.colors.border,
-                borderWidth: 1,
-                fontSize: 16,
+                position: "relative",
+                zIndex: 50, // dropdown anchor
               }}
-            /> */}
-            <AddressAutocomplete
-              ref={autocompleteRef} // 👈 Connect the ref
-              address={address}
-              setAddress={setAddress}
-              onSubmit={onSubmit}
-            />
+            >
+              <AddressAutocomplete
+                ref={autocompleteRef}
+                address={address}
+                setAddress={setAddress}
+                onSubmit={onSubmit}
+                onDropdownOpen={setDropdownOpen}
+              />
+            </View>
 
-            <Button title="Check Your Soil" onPress={handleButtonPress}  />
+            {/* 🔥 CTA LAYER (explicitly BELOW on mobile) */}
+            <View
+              style={{
+                position: "relative",
+                zIndex: isMobile ? 1 : 10,
+                pointerEvents:
+                  dropdownOpen && isMobile ? "none" : "auto",
+                alignSelf: isMobile ? "stretch" : "center",
+              }}
+            >
+              <Button
+                title="Check Your Soil"
+                onPress={handleButtonPress}
+                fullWidth={isMobile}
+              />
+            </View>
           </View>
         </View>
 
-        {/* RIGHT SIDE — IMAGE / SOIL VISUAL */}
+        {/* RIGHT — ANIMATION */}
+        <View
+          style={{
+            flex: 1,
+            width: "100%",
+            maxWidth: isMobile ? 360 : 500,
+            alignItems: "center",
 
-        <View style={{ flex: 1, minWidth: 260 }}>
+            // 🔥 REMOVE FROM STACKING CONTEST
+            position: "relative",
+            zIndex: -1,
+
+            // 🔒 never intercept interactions
+            pointerEvents: "none",
+          }}
+        >
           <video
             autoPlay
             loop
             muted
             playsInline
             style={{
-              width: 500,
-              maxWidth: "100%",
+              width: "100%",
+              maxWidth: 480,
+              borderRadius: 16,
             }}
           >
             <source
@@ -126,14 +159,15 @@ export default function HeroSection({ address, setAddress, onSubmit }: HeroProps
             />
           </video>
         </View>
+
       </View>
 
-      {/* ---- CLEAN SEPARATOR (Option C) ---- */}
+      {/* SEPARATOR */}
       <View
         style={{
           width: "100%",
           alignItems: "center",
-          marginTop: 80,
+          marginTop: isMobile ? 48 : 80,
         }}
       >
         <View

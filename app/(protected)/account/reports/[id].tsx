@@ -18,13 +18,42 @@ import {
   getAccountReportById,
 } from "../../../../src/services/accountApi";
 
-type ReportDoc = {
+/* ---------------------------------------------------
+ * Types
+ * -------------------------------------------------- */
+export type ReportDoc = {
   _id: string;
+  userId: string;
   createdAt?: string;
-  reportType?: "free" | "pro";
-  data: any;
+
+  // How the report was generated
+  reportType: "free" | "pro";
+
+  // Entitlement (authoritative)
+  proUnlocked: boolean;
+
+  addressKey?: string;
+
+  // Engine output
+  data: {
+    query?: any;
+    geocode?: any;
+    scores?: any;
+    recommendations?: any;
+    metadata?: {
+      inference?: {
+        tier?: "free" | "pro";
+        [key: string]: any;
+      };
+      [key: string]: any;
+    };
+    [key: string]: any;
+  };
 };
 
+/* ---------------------------------------------------
+ * Export handler
+ * -------------------------------------------------- */
 async function handleExport(reportId: string) {
   try {
     const blob = await exportAccountReport(reportId);
@@ -41,10 +70,7 @@ async function handleExport(reportId: string) {
 
       window.URL.revokeObjectURL(url);
     } else {
-      Alert.alert(
-        "Export ready",
-        "PDF export is available on web for now."
-      );
+      Alert.alert("Export ready", "PDF export is available on web for now.");
     }
   } catch (err: any) {
     if (err.response?.status === 403) {
@@ -59,10 +85,16 @@ async function handleExport(reportId: string) {
   }
 }
 
+/* ---------------------------------------------------
+ * Page
+ * -------------------------------------------------- */
 export default function ReportDetailPage() {
   const router = useRouter();
   const params = useLocalSearchParams();
 
+  /* ------------------------------------
+   * Resolve reportId safely
+   * ---------------------------------- */
   const reportId = useMemo(() => {
     if (typeof params.id === "string") return params.id;
     if (Array.isArray(params.id)) return params.id[0];
@@ -72,8 +104,11 @@ export default function ReportDetailPage() {
   const [report, setReport] = useState<ReportDoc | null>(null);
   const [loading, setLoading] = useState(true);
 
+  /* ------------------------------------
+   * Load report
+   * ---------------------------------- */
   useEffect(() => {
-    if (!reportId) return;
+    if (typeof reportId !== "string") return;
 
     let isMounted = true;
     setLoading(true);
@@ -82,16 +117,12 @@ export default function ReportDetailPage() {
     async function load() {
       try {
         const res = await getAccountReportById(reportId);
-        if (isMounted) {
-          setReport(res);
-        }
+        if (isMounted) setReport(res);
       } catch (err) {
         console.error("[account/reports/:id] load failed", err);
         Alert.alert("Error", "Unable to load report.");
       } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
+        if (isMounted) setLoading(false);
       }
     }
 
@@ -100,6 +131,29 @@ export default function ReportDetailPage() {
       isMounted = false;
     };
   }, [reportId]);
+
+  /* ------------------------------------
+   * Entitlement + inference normalization
+   * ---------------------------------- */
+  const isPro = report?.proUnlocked === true;
+
+  const patchedData = useMemo(() => {
+    if (!report?.data) return report?.data;
+
+    const existingMetadata = report.data.metadata ?? {};
+    const existingInference = existingMetadata.inference ?? {};
+
+    return {
+      ...report.data,
+      metadata: {
+        ...existingMetadata,
+        inference: {
+          ...existingInference,
+          tier: isPro ? "pro" : "free",
+        },
+      },
+    };
+  }, [report, isPro]);
 
   /* ------------------------------------
    * Guard states
@@ -123,8 +177,6 @@ export default function ReportDetailPage() {
       </Screen>
     );
   }
-
-  const isPro = report.reportType === "pro";
 
   /* ------------------------------------
    * Render
@@ -156,7 +208,7 @@ export default function ReportDetailPage() {
           </View>
 
           {/* Report content */}
-          <RecommendationTabs data={report.data} />
+          <RecommendationTabs data={patchedData} />
 
           {/* Export */}
           <View style={styles.exportContainer}>
@@ -192,8 +244,8 @@ export default function ReportDetailPage() {
 }
 
 /* ---------------------------------------------------
- * Styles (mobile-ready, account-consistent)
- * --------------------------------------------------- */
+ * Styles
+ * -------------------------------------------------- */
 const styles = StyleSheet.create({
   page: {
     paddingBottom: 32,

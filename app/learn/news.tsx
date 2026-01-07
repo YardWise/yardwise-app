@@ -1,16 +1,28 @@
 import React from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, useWindowDimensions, View } from "react-native";
 import NavBar from "../../src/components/Layout/Navbar";
 import Screen from "../../src/components/Layout/Screen";
 import NewsLayout from "../../src/components/news/NewsLayout";
 
 export default function NewsScreen() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
     <>
       <NavBar />
+
       <Screen>
-        <ScrollView contentContainerStyle={{ padding: 80 }}>
-          <NewsLayout />
+        <ScrollView
+          contentContainerStyle={{
+            paddingHorizontal: isMobile ? 16 : 64,
+            paddingVertical: isMobile ? 24 : 80,
+            alignItems: "center",
+          }}
+        >
+          <View style={{ width: "100%", maxWidth: 1100 }}>
+            <NewsLayout />
+          </View>
         </ScrollView>
       </Screen>
     </>

@@ -1,10 +1,21 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
-import { Text } from "../UI/Text"; // ← your existing Text component
+import { StyleSheet, View, useWindowDimensions } from "react-native";
+import { Text } from "../UI/Text";
 
 export default function ArticleHero() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={[
+        styles.wrapper,
+        {
+          marginTop: isMobile ? 40 : 80,
+          marginBottom: isMobile ? 32 : 48,
+        },
+      ]}
+    >
       <Text variant="h1">Articles</Text>
       <Text variant="body" style={styles.subtitle}>
         Clear explanations about soil, lawns, and the data behind YardWise.
@@ -15,8 +26,6 @@ export default function ArticleHero() {
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginTop: 80,
-    marginBottom: 48,
     maxWidth: 720,
   },
   subtitle: {

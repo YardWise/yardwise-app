@@ -23,7 +23,6 @@ import {
   initAnalytics,
   trackPageView,
 } from "../src/services/analytics";
-
 const NAVBAR_HEIGHT = 80;
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 

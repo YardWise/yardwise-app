@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { Href, router } from "expo-router";
 import React from "react";
 import {
   Image,
@@ -12,6 +12,10 @@ import {
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
+/* ───────────────────────────────────────────────
+   Component
+─────────────────────────────────────────────── */
+
 export default function Footer() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
@@ -20,9 +24,13 @@ export default function Footer() {
     <View style={styles.shadowTopWrapper}>
       {/* MAIN FOOTER */}
       <View style={styles.footer}>
-        <View style={[styles.inner, isDesktop && styles.innerDesktop]}>
-
-          {/* COLUMN 1 — BRAND */}
+        <View
+          style={[
+            styles.inner,
+            isDesktop ? styles.innerDesktop : styles.innerMobile,
+          ]}
+        >
+          {/* BRAND */}
           <View style={[styles.column, styles.brandColumn]}>
             <Image
               source={require("../../../assets/images/layout/YardWise-logo-inverse.png")}
@@ -35,22 +43,13 @@ export default function Footer() {
             </Text>
 
             <View style={styles.socialRow}>
-              <SocialIcon
-                name="logo-linkedin"
-                href="https://linkedin.com"
-              />
-              <SocialIcon
-                name="logo-instagram"
-                href="https://instagram.com"
-              />
-              <SocialIcon
-                name="logo-facebook"
-                href="https://facebook.com"
-              />
+              <SocialIcon name="logo-linkedin" href="https://linkedin.com" />
+              <SocialIcon name="logo-instagram" href="https://instagram.com" />
+              <SocialIcon name="logo-facebook" href="https://facebook.com" />
             </View>
           </View>
 
-          {/* COLUMN 2 */}
+          {/* PRODUCT */}
           <View style={styles.column}>
             <Text style={styles.columnTitle}>Product</Text>
             <FooterLink label="Features" href="/#features" />
@@ -58,7 +57,7 @@ export default function Footer() {
             <FooterLink label="FAQ" href="/faqs" />
           </View>
 
-          {/* COLUMN 3 */}
+          {/* COMPANY */}
           <View style={styles.column}>
             <Text style={styles.columnTitle}>Company</Text>
             <FooterLink label="About" href="/about" />
@@ -66,19 +65,24 @@ export default function Footer() {
             <FooterLink label="Careers" href="/careers" />
           </View>
 
-          {/* COLUMN 4 */}
+          {/* LEGAL */}
           <View style={styles.column}>
             <Text style={styles.columnTitle}>Legal</Text>
             <FooterLink label="Privacy Policy" href="/privacy-policy" />
             <FooterLink label="Terms of Service" href="/terms-of-service" />
           </View>
-
         </View>
       </View>
 
       {/* LEGAL BAR */}
       <View style={styles.legalBar}>
-        <View style={[styles.inner, styles.legalInner]}>
+        <View
+          style={[
+            styles.inner,
+            styles.legalInner,
+            !isDesktop && styles.legalInnerMobile,
+          ]}
+        >
           <Text style={styles.legalText}>
             © {new Date().getFullYear()} YardWise. All rights reserved.
           </Text>
@@ -93,9 +97,11 @@ export default function Footer() {
   );
 }
 
-/* -------------------------------- LINKS -------------------------------- */
+/* ───────────────────────────────────────────────
+   Subcomponents
+─────────────────────────────────────────────── */
 
-function FooterLink({ label, href }: { label: string; href: string }) {
+function FooterLink({ label, href }: { label: string; href: Href }) {
   return (
     <TouchableOpacity onPress={() => router.push(href)}>
       <Text style={styles.link}>{label}</Text>
@@ -103,7 +109,7 @@ function FooterLink({ label, href }: { label: string; href: string }) {
   );
 }
 
-function FooterLinkSmall({ label, href }: { label: string; href: string }) {
+function FooterLinkSmall({ label, href }: { label: string; href: Href }) {
   return (
     <TouchableOpacity onPress={() => router.push(href)}>
       <Text style={styles.legalLink}>{label}</Text>
@@ -115,7 +121,7 @@ function SocialIcon({
   name,
   href,
 }: {
-  name: any;
+  name: keyof typeof Ionicons.glyphMap;
   href: string;
 }) {
   return (
@@ -134,7 +140,9 @@ function SocialIcon({
   );
 }
 
-/* -------------------------------- STYLES -------------------------------- */
+/* ───────────────────────────────────────────────
+   Styles
+─────────────────────────────────────────────── */
 
 const styles = StyleSheet.create({
   shadowTopWrapper: {
@@ -152,7 +160,6 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.deepForest,
   },
 
-  /* GLOBAL INNER WRAPPER */
   inner: {
     width: "100%",
     maxWidth: 1100,
@@ -166,20 +173,26 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
 
+  innerMobile: {
+    flexDirection: "column",
+    gap: 36,
+  },
+
   column: {
     alignItems: "flex-start",
-    marginBottom: 40,
   },
 
   brandColumn: {
-    alignItems: "flex-start",
+    maxWidth: 300,
   },
 
+  /* Stronger column titles */
   columnTitle: {
     fontSize: 16,
+    fontFamily: "Avenir-Demi",
     color: "white",
-    marginBottom: 10,
-    opacity: 0.9,
+    marginBottom: 12,
+    letterSpacing: 0.3,
   },
 
   link: {
@@ -195,11 +208,12 @@ const styles = StyleSheet.create({
     opacity: 0.7,
     maxWidth: 260,
     lineHeight: 20,
+    marginBottom: 8,
   },
 
   logoImage: {
     width: 125,
-    height: 125, // taller than wide — matches owl proportions
+    height: 125,
     marginBottom: 16,
   },
 
@@ -226,6 +240,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+  },
+
+  legalInnerMobile: {
+    flexDirection: "column",
+    gap: 10,
+    alignItems: "flex-start",
   },
 
   legalText: {

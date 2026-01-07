@@ -1,99 +1,133 @@
 import React from "react";
-import { Image, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { theme } from "../../theme";
 import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
 import FlowArrow from "./FlowArrow";
 
+/* ───────────────────────────────────────────────
+   Component
+─────────────────────────────────────────────── */
+
 export default function HowItWorksHero() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
-    <View style={ styles.wrapper }>
-      {/* TOP ROW — TITLE */}
+    <View style={styles.wrapper}>
+      {/* TITLE */}
       <View style={styles.headerRow}>
         <Text variant="h1" style={styles.heading}>
           How YardWise Works
         </Text>
       </View>
 
-      {/* BOTTOM ROW — STEPS */}
-      <View style={styles.stepsRow}>
+      {/* STEPS */}
+      <View
+        style={[
+          styles.stepsRow,
+          isMobile && styles.stepsRowMobile,
+        ]}
+      >
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-1.transparent.png")}
           title="Locate Your Soil"
           desc="We match your address to nationally maintained soil and environmental datasets."
+          isMobile={isMobile}
+          showArrow
         />
-
-        <FlowArrow />
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-2-transparent.png")}
           title="Analyze Soil Conditions"
           desc="YardWise evaluates texture, drainage, horizons, organic matter, and climate context."
+          isMobile={isMobile}
+          showArrow
         />
-
-        <FlowArrow />
 
         <Step
-          imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-3-transparent.png")  }
+          imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-3-transparent.png")}
           title="Build Your Soil Profile"
           desc="Raw data is translated into a clear soil profile that explains what your lawn can support."
+          isMobile={isMobile}
+          showArrow
         />
-
-        <FlowArrow />
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-4-transparent.png")}
           title="Tailored Lawn Guidance"
           desc="Recommendations are generated only when they fit your soil — never generic advice."
+          isMobile={isMobile}
         />
       </View>
     </View>
   );
 }
 
+/* ───────────────────────────────────────────────
+   Step
+─────────────────────────────────────────────── */
+
+type StepProps = {
+  imageSource: number;
+  title: string;
+  desc: string;
+  isMobile: boolean;
+  showArrow?: boolean;
+};
+
 function Step({
   imageSource,
   title,
   desc,
-}: {
-  imageSource: any;
-  title: string;
-  desc: string;
-}) {
+  isMobile,
+  showArrow,
+}: StepProps) {
   return (
-    <View style={styles.step}>
-      {/* IMAGE PLACEHOLDER */}
-      <View style={styles.imageWrapper}>
-        {imageSource && (
+    <View style={styles.stepWrapper}>
+      <View
+        style={[
+          styles.step,
+          isMobile && styles.stepMobile,
+        ]}
+      >
+        <View style={styles.imageWrapper}>
           <Image
             source={imageSource}
             style={styles.stepImage}
             resizeMode="contain"
           />
-        )}
+        </View>
+
+        <Text variant="h3" style={styles.stepTitle}>
+          {title}
+        </Text>
+
+        <Text style={styles.stepDesc}>{desc}</Text>
       </View>
 
-      <Text variant="h3" style={styles.stepTitle}>
-        {title}
-      </Text>
-
-      <Text style={styles.stepDesc}>{desc}</Text>
+      {/* Decorative arrow (desktop only) */}
+      {!isMobile && showArrow && <FlowArrow />}
     </View>
   );
 }
 
-const styles = {
+/* ───────────────────────────────────────────────
+   Styles
+─────────────────────────────────────────────── */
+
+const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
-    paddingTop: 130, // breathing room from navbar
+    paddingTop: 130,
     paddingBottom: 80,
     paddingHorizontal: 24,
     backgroundColor: colors.sageGreen,
-    overflow: "visible",
-    shadowColor: colors.deepForest,
-    shadowOffset: { width: 0, height: -2 },
-    // shadowOpacity: 0.05,
-    // shadowRadius: 10,
     zIndex: 2,
   },
 
@@ -107,30 +141,44 @@ const styles = {
     color: theme.colors.textPrimary,
   },
 
+  /* Desktop row */
   stepsRow: {
     width: "100%",
     maxWidth: 1100,
     alignSelf: "center",
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+
+  /* Mobile stack */
+  stepsRowMobile: {
+    flexDirection: "column",
     alignItems: "center",
-    gap: 5,
-    flexWrap: "wrap",
+    gap: 48,
+  },
+
+  /* Step wrapper anchors arrow */
+  stepWrapper: {
+    position: "relative",
   },
 
   step: {
-    flex: 1,
-    minWidth: 200,
-    maxWidth: 200,
+    width: 200,
+    alignItems: "center",
+  },
+
+  stepMobile: {
+    width: "100%",
+    maxWidth: 360,
   },
 
   imageWrapper: {
     width: "100%",
     height: 200,
     marginBottom: 20,
-    alignItems: "flex-start",
     justifyContent: "center",
-    
+    alignItems: "center",
   },
 
   stepImage: {
@@ -142,21 +190,13 @@ const styles = {
     minHeight: 48,
     marginBottom: 8,
     color: theme.colors.textPrimary,
-    display: "flex",
-    alignItems: "center"
+    textAlign: "center",
   },
 
   stepDesc: {
     fontSize: 16,
     lineHeight: 22,
     color: theme.colors.textSecondary,
+    textAlign: "center",
   },
-  shadow: {
-    width: "100%",
-    shadowColor: colors.deepForest,
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    zIndex: 2,
-  }
-};
+});

@@ -30,6 +30,12 @@ export function installGoogleAutocompleteHack() {
 
       const style = document.createElement("style");
       style.textContent = `
+        /* Ensure the host participates in stacking contexts */
+        :host {
+          position: relative !important;
+          z-index: 999999 !important;
+        }
+
         /* Remove Google focus ring */
         .focus-ring {
           display: none !important;
@@ -45,11 +51,15 @@ export function installGoogleAutocompleteHack() {
         /* Remove widget chrome */
         .widget-container {
           border: none !important;
+          box-shadow: none !important;
+          position: relative !important;
+          z-index: 999999 !important;
         }
 
-        /* Dropdown z-index */
+        /* Dropdown MUST be positioned for z-index to apply */
         ul {
-          z-index: 9999 !important;
+          position: relative !important;
+          z-index: 9999999 !important;
         }
 
         /* Input text */

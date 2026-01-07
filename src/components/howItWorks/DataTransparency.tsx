@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -14,54 +14,58 @@ export default function DataTransparencySection() {
       {/* Body */}
       <Text style={styles.body}>
         YardWise doesn’t rely on assumptions or generic lawn advice.{"\n"}
-        Every recommendation starts with publicly available soil,
-        environmental, and geographic data. These are the same sources
-        used by researchers, agronomists, and land planners.
+        Every recommendation starts with publicly available soil, land, and
+        environmental data tied to your address — the same kinds of records
+        used by universities and public agencies.
       </Text>
 
       {/* Pillars */}
       <View style={styles.pillarsRow}>
         <Pillar
-          title="Data sources"
+          title="Where the data comes from"
           items={[
-            "National soil surveys (SSURGO)",
-            "Environmental datasets",
-            "Geographic and climate records",
+            "Nationwide soil and land records",
+            "Environmental and climate data",
+            "Geographic information tied to your location",
           ]}
         />
 
         <Pillar
           title="How it’s used"
           items={[
-            "Address → soil mapping",
-            "Soil properties analyzed in context",
-            "Signals translated into practical guidance",
+            "Your address is matched to the soil beneath it",
+            "Soil characteristics are evaluated in context",
+            "Signals are translated into clear, practical guidance",
           ]}
         />
 
         <Pillar
           title="What it’s not"
           items={[
-            "No soil kits",
-            "No upsells",
-            "No paid placements",
+            "No soil test kits",
+            "No product upsells",
+            "No paid recommendations",
           ]}
         />
       </View>
 
-      {/* Optional closing line */}
+      {/* Closing */}
       <Text style={styles.closing}>
-        The goal isn’t to sell products. It’s to help you make informed decisions.
+        The goal isn’t to sell you something — it’s to help you make informed
+        decisions about your lawn.
       </Text>
 
-      {/* MINIMAL SEPARATOR */}
+      {/* Minimal separator */}
       <View style={styles.separatorWrapper}>
         <View style={styles.separator} />
       </View>
-      
     </View>
   );
 }
+
+/* ───────────────────────────────────────────────
+   Pillar
+─────────────────────────────────────────────── */
 
 function Pillar({
   title,
@@ -85,13 +89,16 @@ function Pillar({
   );
 }
 
-const styles = {
+/* ───────────────────────────────────────────────
+   Styles
+─────────────────────────────────────────────── */
+
+const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
     maxWidth: 900,
     alignSelf: "center",
     paddingTop: 120,
-    // paddingBottom: 120,
     paddingHorizontal: 24,
     backgroundColor: theme.colors.canvasIvory,
   },
@@ -113,16 +120,13 @@ const styles = {
 
   pillarsRow: {
     flexDirection: "row",
-    ustifyContent: "center",
+    justifyContent: "center", // ✅ fixed typo
     gap: 20,
     flexWrap: "wrap",
-    alignSelf: "self-end",
   },
 
   pillar: {
-    flex: 1,
     width: 240,
-    
   },
 
   pillarTitle: {
@@ -155,4 +159,4 @@ const styles = {
     backgroundColor: theme.colors.moss,
     opacity: 0.25,
   },
-};
+});

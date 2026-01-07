@@ -1,86 +1,127 @@
 import React from "react";
-import { Image, StyleSheet, View } from "react-native";
+import {
+  Image,
+  Platform,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
+const OWL_IMAGE = require("../../../assets/images/about/yardwise-owl-searching.png");
+
 export default function AboutHeader() {
+  const { width } = useWindowDimensions();
+
+  const isMobile = Platform.OS === "web" ? width < 900 : width < 768;
+  const isWeb = Platform.OS === "web";
+
+  const webClip =
+    isWeb && !isMobile
+      ? ({
+          clipPath:
+            "polygon(50% 0%, 78% 8%, 100% 35%, 92% 72%, 60% 100%, 22% 92%, 0% 60%, 8% 22%)",
+        } as any)
+      : null;
 
   return (
     <View style={styles.section}>
-      
-      {/* CONTAINER (maxWidth like homepage) */}
       <View style={styles.container}>
-
-        {/* TWO COLUMN LAYOUT */}
-        <View style={styles.row}>
-
+        <View style={[styles.row, isMobile && styles.rowMobile]}>
           {/* LEFT COLUMN */}
-          <View style={styles.leftColumn}>
+          <View style={[styles.leftColumn, isMobile && styles.leftColumnMobile]}>
             <Text variant="h2" style={styles.title}>
               Our Mission
             </Text>
 
             <Text style={styles.description}>
-              To help homeowners make better decisions by giving them clear, honest information about their soil.
+              To help homeowners make better decisions by giving them clear,
+              honest information about their soil.
             </Text>
 
             <Text style={styles.description}>
-             We believe good outcomes don’t come from pressure, guesswork, or generic advice, they come from understanding. YardWise exists to translate real environmental data into guidance people can trust, so lawns are built thoughtfully, sustainably, and over time.
+              We believe good outcomes don’t come from pressure, guesswork, or
+              generic advice — they come from understanding. YardWise exists to
+              translate real environmental data into guidance people can trust,
+              so lawns are built thoughtfully, sustainably, and over time.
             </Text>
           </View>
 
           {/* RIGHT COLUMN */}
-          <View style={styles.rightColumn}>
-              <Image
-                source={require("../../../assets/images/about/yardwise-owl-searching.png")}
-                style={styles.aboutImage}
-                resizeMode="contain"
-              />
+          <View
+            style={[
+              styles.rightColumn,
+              isMobile && styles.rightColumnMobile,
+            ]}
+          >
+            <Image
+              source={OWL_IMAGE}
+              resizeMode="contain"
+              style={[styles.aboutImage, webClip]} 
+            />
           </View>
-
         </View>
 
-        {/* MINIMAL SEPARATOR */}
+        {/* SEPARATOR */}
         <View style={styles.separatorWrapper}>
           <View style={styles.separator} />
         </View>
-
       </View>
     </View>
   );
 }
-
 const styles = StyleSheet.create({
   section: {
     paddingTop: 120,
     paddingBottom: 60,
-    backgroundColor: theme.colors.bg, // use your bg token
+    backgroundColor: theme.colors.bg,
     width: "100%",
   },
 
   container: {
     width: "100%",
-    maxWidth: 1100, // same width as homepage container
+    maxWidth: 1100,
     alignSelf: "center",
     paddingHorizontal: theme.spacing.xl,
-    borderTopColor: theme.colors.neutralGrey,
   },
 
+  // Desktop row
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    gap: theme.spacing.xl,
+  },
+
+  // Mobile stack
+  rowMobile: {
+    flexDirection: "column",
+    alignItems: "stretch", // ✅ important: children can take full width
   },
 
   leftColumn: {
     flex: 1,
-    maxWidth: 560, // a bit wider so copy breathes
+    maxWidth: 560,
     paddingBottom: theme.spacing.xl,
+  },
+
+  // ✅ Mobile: force full width, remove maxWidth constraint
+  leftColumnMobile: {
+    width: "100%",
+    maxWidth: undefined,
+    paddingBottom: theme.spacing.lg,
   },
 
   rightColumn: {
     flex: 1,
     alignItems: "flex-end",
+  },
+
+  // ✅ Mobile: force full width and center image
+  rightColumnMobile: {
+    width: "100%",
+    alignItems: "center",
   },
 
   title: {
@@ -90,14 +131,15 @@ const styles = StyleSheet.create({
   description: {
     maxWidth: 560,
     lineHeight: 24,
-    marginBottom: theme.spacing.sm, // give each statement its own space
+    marginBottom: theme.spacing.sm,
+    color: theme.colors.textSecondary,
   },
 
-  visualPlaceholder: {
-    width: 260,
-    height: 180,
-    backgroundColor: "#b7d1ad",
-    borderRadius: 16,
+  aboutImage: {
+    width: "100%",
+    height: 320, // ✅ slightly smaller for mobile friendliness
+    borderRadius: 30,
+    transform: [{ scale: 0.985 }],
   },
 
   separatorWrapper: {
@@ -111,13 +153,5 @@ const styles = StyleSheet.create({
     height: 2,
     backgroundColor: theme.colors.moss,
     opacity: 0.25,
-  },
-  aboutImage: {
-    width: "100%",
-    height: 400,
-    borderRadius: 16,
-    clipPath: "polygon(50% 0%, 78% 8%, 100% 35%, 92% 72%, 60% 100%, 22% 92%, 0% 60%, 8% 22%)",
-    transform: [{ scale: 0.985 }],
-    // backgroundColor: theme.colors.soilDark + "10",
   },
 });

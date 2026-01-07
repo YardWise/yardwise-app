@@ -1,14 +1,20 @@
 import React from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 
 export default function NewsToolbar() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
     <View style={styles.wrapper}>
       <TextInput
         placeholder="Search news"
         placeholderTextColor={theme.colors.moss}
-        style={styles.input}
+        style={[
+          styles.input,
+          { width: isMobile ? "100%" : 320 },
+        ]}
       />
     </View>
   );
@@ -20,7 +26,6 @@ const styles = StyleSheet.create({
     marginBottom: 40,
   },
   input: {
-    width: 320,
     padding: 12,
     borderRadius: 10,
     borderWidth: 1,

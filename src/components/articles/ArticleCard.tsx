@@ -23,8 +23,6 @@ export default function ArticleCard({ article }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    flexBasis: "23%",
-    minWidth: 240,
     backgroundColor: theme.colors.canvasIvory,
     borderRadius: 14,
     padding: 16,
