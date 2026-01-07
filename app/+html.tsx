@@ -1,47 +1,49 @@
-import { Head, Html, Main, NextScript } from "expo-router/html";
+import { ScrollViewStyleReset } from "expo-router/html";
 
-export default function RootHtml() {
+export default function Root({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-    <Html lang="en">
-      <Head>
-        {/* ---------- TITLE (THIS NOW WORKS) ---------- */}
-        <title>YardWise — Helping homeowners understand their soil</title>
-
-        {/* ---------- BASIC META ---------- */}
+    <html lang="en">
+      <head>
+        {/* BASIC META */}
         <meta charSet="utf-8" />
-        <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta
           name="viewport"
-          content="width=device-width, initial-scale=1, shrink-to-fit=no"
+          content="width=device-width, initial-scale=1"
         />
 
-        {/* ---------- SEO ---------- */}
+        {/* TITLE */}
+        {/* <title>YardWise — Helping homeowners understand their soil</title> */}
+
+        {/* DESCRIPTION */}
         <meta
           name="description"
           content="YardWise helps homeowners understand their soil, grass, and lawn conditions using real environmental data and personalized recommendations."
         />
 
-        {/* ---------- THEME ---------- */}
+        {/* THEME */}
         <meta name="theme-color" content="#F9F7F2" />
 
-        {/* ---------- FAVICONS ---------- */}
+        {/* FAVICONS */}
         <link rel="icon" href="/favicon.ico" />
-        <link rel="shortcut icon" href="/favicon.ico" />
         <link
           rel="icon"
           type="image/png"
           sizes="96x96"
-          href="/icons/favicon-96x96.png"
+          href="/favicon-96x96.png"
         />
         <link
           rel="apple-touch-icon"
-          href="/icons/apple-touch-icon.png"
+          href="/apple-touch-icon.png"
         />
 
-        {/* ---------- PWA ---------- */}
-        <link rel="manifest" href="/icons/site.webmanifest" />
+        {/* PWA */}
+        <link rel="manifest" href="/site.webmanifest" />
 
-        {/* ---------- OPEN GRAPH ---------- */}
+        {/* SOCIAL */}
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="YardWise" />
         <meta
@@ -54,11 +56,10 @@ export default function RootHtml() {
         />
         <meta
           property="og:image"
-          content="/icons/web-app-manifest-512x512.png"
+          content="/yardwise-owl-hp/web-app-manifest-512x512.png"
         />
         <meta property="og:url" content="https://getyardwise.com" />
 
-        {/* ---------- TWITTER ---------- */}
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="YardWise" />
         <meta
@@ -67,13 +68,13 @@ export default function RootHtml() {
         />
         <meta
           name="twitter:image"
-          content="/icons/web-app-manifest-512x512.png"
+          content="/yardwise-owl-hp/web-app-manifest-512x512.png"
         />
 
-        {/* ---------- EXPO RESET ---------- */}
-        {/* <ScrollViewStyleReset /> */}
+        {/* EXPO RESET */}
+        <ScrollViewStyleReset />
 
-        {/* ---------- BACKGROUND SAFETY ---------- */}
+        {/* BACKGROUND */}
         <style>{`
           html, body {
             margin: 0;
@@ -81,12 +82,9 @@ export default function RootHtml() {
             background-color: #F9F7F2;
           }
         `}</style>
-      </Head>
+      </head>
 
-      <body>
-        <Main />
-        <NextScript />
-      </body>
-    </Html>
+      <body>{children}</body>
+    </html>
   );
 }
