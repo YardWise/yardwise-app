@@ -120,7 +120,7 @@ export default function NavBar() {
           <Link href="/" style={styles.logoRow}>
               <View>
                 <Image
-                  source={require("../../../assets/images/about/yardwise-owl.png")}
+                  source={require("../../../assets/images/layout/yardwise-owl-trans.png")}
                   style={styles.logoImage}
                   resizeMode="contain"
                 />

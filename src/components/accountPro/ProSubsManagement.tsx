@@ -1,10 +1,9 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import {
   cancelSubscription,
   resumeSubscription,
 } from "../../services/accountApi";
 import { theme } from "../../theme";
-import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
 type ProSubscriptionManagementProps = {
@@ -12,6 +11,12 @@ type ProSubscriptionManagementProps = {
   currentPeriodEnd?: string | null;
   status: "active" | "trialing" | "past_due" | "canceled";
   cancelAtPeriodEnd?: boolean;
+
+  // NEW
+  monthlyLimit: number;
+  usedThisMonth: number;
+  remainingThisMonth: number;
+
   onCancel?: () => void;
   onResume?: () => void;
 };
@@ -37,11 +42,15 @@ export function ProSubscriptionManagement({
   currentPeriodEnd,
   status,
   cancelAtPeriodEnd = false,
+  monthlyLimit,
+  usedThisMonth,
+  remainingThisMonth,
   onCancel,
   onResume,
 }: ProSubscriptionManagementProps) {
   const startedDate = parseDate(startedAt);
   const periodEndDate = parseDate(currentPeriodEnd);
+  
 
   let renewalLabel: string | null = null;
 
@@ -84,31 +93,52 @@ export function ProSubscriptionManagement({
         )}
       </View>
 
-      {/* Benefits */}
-      <View style={styles.benefitsRow}>
-        <View style={styles.benefit}>
-          <Text variant="small">Unlimited reports</Text>
-        </View>
-        <View style={styles.benefit}>
-          <Text variant="small">Full history</Text>
-        </View>
-        <View style={styles.benefit}>
-          <Text variant="small">Priority processing</Text>
-        </View>
+      {/* Usage / Limits */}
+      <View style={styles.usage}>
+        <Text>
+          Pro subscriptions include up to{" "}
+          <Text bold>{monthlyLimit}</Text>{" "}
+          Pro report{monthlyLimit !== 1 ? "s" : ""} per month.
+        </Text>
+
+        {remainingThisMonth > 0 ? (
+          <Text muted>
+            You have{" "}
+            <Text bold>{remainingThisMonth}</Text>{" "}
+            Pro report{remainingThisMonth !== 1 ? "s" : ""} remaining this month.
+          </Text>
+        ) : (
+          <Text muted>
+            You’ve used all{" "}
+            <Text bold>{monthlyLimit}</Text>{" "}
+            Pro report{monthlyLimit !== 1 ? "s" : ""} for this month. Free reports are
+            still available.
+          </Text>
+        )}
       </View>
 
       {/* Actions */}
       <View style={styles.actions}>
         {cancelAtPeriodEnd ? (
-          <Button
-            title="Resume subscription"
+          <Pressable
             onPress={handleResume}
-          />
+            style={({ pressed }) => [
+              styles.button,
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <Text variant="button">Resume subscription</Text>
+          </Pressable>
         ) : (
-          <Button
-            title="Cancel subscription"
+          <Pressable
             onPress={handleCancel}
-          />
+            style={({ pressed }) => [
+              styles.button,
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <Text variant="button">Cancel subscription</Text>
+          </Pressable>
         )}
       </View>
     </View>
@@ -132,20 +162,18 @@ const styles = StyleSheet.create({
     gap: 24,
     flexWrap: "wrap",
   },
-  benefitsRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 12,
-  },
-  benefit: {
-    flex: 1,
-    paddingVertical: 12,
-    borderRadius: 12,
-    backgroundColor: theme.colors.softSurface,
-    alignItems: "center",
+  usage: {
+    gap: 6,
   },
   actions: {
     marginTop: 8,
     alignItems: "flex-start",
+  },
+  button: {
+    alignSelf: "flex-start",
+    backgroundColor: theme.colors.deepForest,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 999,
   },
 });

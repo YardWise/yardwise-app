@@ -1,70 +1,76 @@
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState, } from "react";
 import {
-  ActivityIndicator,
   Alert,
-  FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 
-import Screen from "../../../src/components/Layout/Screen";
 import {
   deleteAccountAddress,
   getAccountAddresses,
 } from "../../../src/services/accountApi";
 
+import { theme } from "../../../src/theme";
+
+
 type AddressDoc = {
   _id: string;
   address: string;
   zip?: string;
+  label?: string | null;
   createdAt?: string;
 };
 
 export default function AddressesPage() {
   const router = useRouter();
-
   const [addresses, setAddresses] = useState<AddressDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const loadAddresses = useCallback(async () => {
+  useEffect(() => {
+    loadAddresses();
+  }, []);
+
+  async function loadAddresses() {
     try {
       const res = await getAccountAddresses();
-      setAddresses(res.addresses ?? []);
+      setAddresses(res.addresses || []);
     } catch (err) {
-      console.error("[addresses] load failed", err);
-      Alert.alert("Error", "Unable to load saved addresses.");
+      console.error("Failed to load addresses", err);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }
 
-  useEffect(() => {
-    loadAddresses();
-  }, [loadAddresses]);
+  function handleAnalyze(address: AddressDoc) {
+    router.push({
+      pathname: "/recommendation",
+      params: { address: address.address }, // ✅ FIX
+    });
+  }
 
-  const handleDelete = (addr: AddressDoc) => {
+  function handleDelete(address: AddressDoc) {
     Alert.alert(
-      "Delete address?",
-      "This will remove the address from your account.",
+      "Delete address",
+      "Are you sure you want to remove this address?",
       [
         { text: "Cancel", style: "cancel" },
         {
           text: "Delete",
           style: "destructive",
           onPress: async () => {
+            setDeletingId(address._id);
             try {
-              setDeletingId(addr._id);
-              await deleteAccountAddress(addr._id);
+              await deleteAccountAddress(address._id);
               setAddresses((prev) =>
-                prev.filter((a) => a._id !== addr._id)
+                prev.filter((a) => a._id !== address._id)
               );
             } catch (err) {
-              console.error("[addresses] delete failed", err);
-              Alert.alert("Error", "Failed to delete address.");
+              console.error("Failed to delete address", err);
             } finally {
               setDeletingId(null);
             }
@@ -72,151 +78,209 @@ export default function AddressesPage() {
         },
       ]
     );
-  };
-
-  const handleAnalyzeAgain = (addr: AddressDoc) => {
-    router.push(`/?address=${encodeURIComponent(addr.address)}`);
-  };
+  }
 
   return (
-    <Screen>
+    <View style={styles.page}>
       <View style={styles.container}>
-        <Text style={styles.title}>Saved Addresses</Text>
+        {/* Back */}
+        <Pressable
+          onPress={() => router.push("/account")}
+          style={({ pressed }) => [
+            styles.backButton,
+            pressed && { opacity: 0.7 },
+          ]}
+        >
+          <Text style={styles.backButtonText}>← Back to account</Text>
+        </Pressable>
 
+        {/* Content */}
         {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator />
-          </View>
+          <Text style={styles.muted}>Loading addresses…</Text>
         ) : addresses.length === 0 ? (
-          <EmptyState onAnalyze={() => router.push("/")} />
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyTitle}>No saved addresses</Text>
+            <Text style={styles.emptyDescription}>
+              Add an address to generate and save lawn reports.
+            </Text>
+
+            <Pressable
+              onPress={() => router.push("/")}
+              style={({ pressed }) => [
+                styles.buttonPrimary,
+                pressed && { opacity: 0.8 },
+              ]}
+            >
+              <Text style={styles.buttonText}>Analyze your first lawn</Text>
+            </Pressable>
+          </View>
         ) : (
-          <FlatList
-            data={addresses}
-            keyExtractor={(item) => item._id}
-            contentContainerStyle={styles.list}
-            renderItem={({ item }) => (
-              <AddressCard
-                address={item}
-                deleting={deletingId === item._id}
-                onDelete={() => handleDelete(item)}
-                onAnalyze={() => handleAnalyzeAgain(item)}
-              />
-            )}
-          />
+          <View style={styles.listContainer}>
+            <ScrollView
+              showsVerticalScrollIndicator
+              contentContainerStyle={styles.listContent}
+            >
+              {addresses.map((address) => {
+                const deleting = deletingId === address._id;
+
+                return (
+                  <View key={address._id} style={styles.card}>
+                    {/* ✅ FIXED TITLE */}
+                    <Text style={styles.cardTitle}>
+                      {address.address}
+                    </Text>
+
+                    {/* ✅ FIXED SUBTITLE */}
+                    {address.zip && (
+                      <Text style={styles.cardSubtitle}>
+                        ZIP {address.zip}
+                      </Text>
+                    )}
+
+                    <View style={styles.actions}>
+                      <Pressable
+                        onPress={() => handleAnalyze(address)}
+                        style={({ pressed }) => [
+                          styles.buttonPrimary,
+                          pressed && { opacity: 0.8 },
+                        ]}
+                      >
+                        <Text style={styles.buttonText}>Analyze again</Text>
+                      </Pressable>
+
+                      <Pressable
+                        onPress={() => handleDelete(address)}
+                        disabled={deleting}
+                        style={({ pressed }) => [
+                          styles.buttonDanger,
+                          pressed && { opacity: 0.8 },
+                          deleting && { opacity: 0.5 },
+                        ]}
+                      >
+                        <Text style={styles.buttonDangerText}>
+                          {deleting ? "Deleting…" : "Delete"}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                );
+              })}
+            </ScrollView>
+          </View>
         )}
       </View>
-    </Screen>
-  );
-}
-
-function AddressCard({
-  address,
-  deleting,
-  onDelete,
-  onAnalyze,
-}: {
-  address: AddressDoc;
-  deleting: boolean;
-  onDelete: () => void;
-  onAnalyze: () => void;
-}) {
-  return (
-    <View style={styles.card}>
-      <Text style={styles.addressText}>{address.address}</Text>
-
-      <View style={styles.actions}>
-        <Pressable onPress={onAnalyze}>
-          <Text style={styles.actionPrimary}>Analyze again</Text>
-        </Pressable>
-
-        <Pressable onPress={onDelete} disabled={deleting}>
-          <Text style={styles.actionDanger}>
-            {deleting ? "Deleting…" : "Delete"}
-          </Text>
-        </Pressable>
-      </View>
     </View>
   );
 }
 
-function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
-  return (
-    <View style={styles.empty}>
-      <Text style={styles.emptyText}>
-        You haven’t saved any addresses yet.
-      </Text>
-
-      <Pressable onPress={onAnalyze}>
-        <Text style={styles.actionPrimary}>
-          Analyze your first lawn
-        </Text>
-      </Pressable>
-    </View>
-  );
-}
-
+/* ---------------------------------------------------
+ * Styles (UNCHANGED)
+ * --------------------------------------------------- */
 const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    backgroundColor: theme.colors.canvas,
+  },
+
   container: {
-    padding: 16,
+    width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 40,
   },
 
-  title: {
-    fontSize: 20,
+  backButton: {
+    marginBottom: 16,
+    alignSelf: "flex-start",
+  },
+
+  backButtonText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: theme.colors.deepForest,
+  },
+
+  muted: {
+    color: theme.colors.muted,
+  },
+
+  emptyState: {
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 24,
+  },
+
+  emptyTitle: {
+    fontSize: 16,
     fontWeight: "600",
-    marginBottom: 12,
+    marginBottom: 6,
   },
 
-  center: {
-    paddingVertical: 40,
-    alignItems: "center",
+  emptyDescription: {
+    color: theme.colors.muted,
+    marginBottom: 16,
   },
 
-  list: {
-    paddingBottom: 24,
+  listContainer: {
+    maxHeight: 520,
+  },
+
+  listContent: {
+    gap: 16,
+    paddingBottom: 16,
   },
 
   card: {
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 12,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
 
-  addressText: {
-    fontSize: 16,
-    lineHeight: 22,
-    marginBottom: 10,
+  cardTitle: {
+    fontSize: 15,
+    fontWeight: "600",
+    marginBottom: 4,
+  },
+
+  cardSubtitle: {
+    color: theme.colors.muted,
+    marginBottom: 12,
   },
 
   actions: {
     flexDirection: "row",
-    gap: 16,
+    gap: 12,
   },
 
-  actionPrimary: {
+  buttonPrimary: {
+    backgroundColor: theme.colors.deepForest,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+
+  buttonDanger: {
+    backgroundColor: "#FEE2E2",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+
+  buttonText: {
+    color: "#fff",
     fontSize: 14,
     fontWeight: "500",
-    color: "#166534",
   },
 
-  actionDanger: {
+  buttonDangerText: {
+    color: "#7F1D1D",
     fontSize: 14,
     fontWeight: "500",
-    color: "#B91C1C",
-  },
-
-  empty: {
-    marginTop: 48,
-    alignItems: "center",
-    paddingHorizontal: 24,
-  },
-
-  emptyText: {
-    fontSize: 14,
-    color: "#6B7280",
-    marginBottom: 16,
-    textAlign: "center",
   },
 });

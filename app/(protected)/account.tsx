@@ -33,7 +33,14 @@ export default function AccountPage() {
 
   console.log("Account Page Summary: ", summary);
 
-  console.log("ProCredits: ", proCredits);
+
+  const monthlyLimit = summary?.entitlement?.usage?.limit;
+  const usedAmount = summary?.entitlement?.usage?.used;
+
+  const remainingThisMonth = Math.max(
+    (monthlyLimit ?? 0) - (usedAmount ?? 0),
+    0
+  )
 
   /* ------------------ LOADERS ------------------ */
 
@@ -139,21 +146,30 @@ export default function AccountPage() {
       {summary?.entitlement?.plan === "pro" && subscriptionDetails ? (
         <ProAccountLayout
           email={user?.email ?? null}
+          providers={loadingProviders ? [] : providers}
+          addressCount={summary?.counts?.addresses ?? 0}
+          reportCount={summary?.counts?.reports ?? 0}
           subscriptionStartedAt={subscriptionDetails.startedAt}
           subscriptionCurrentPeriodEnd={subscriptionDetails.currentPeriodEnd}
           subscriptionStatus={subscriptionDetails.status}
           subscriptionCancelAtPeriodEnd={subscriptionDetails.cancelAtPeriodEnd}
+
+          monthlyLimit={monthlyLimit ?? 0}
+          usedThisMonth={usedAmount ?? 0}
+          remainingThisMonth={remainingThisMonth}
+
           onCancelSubscription={handleCancelSubscription}
           onResumeSubscription={handleResumeSubscription}
-          onViewReports={() => router.push("/reports")}
-          onManageAddresses={() => router.push("/addresses")}
+          onViewReports={() => router.push("/account/reports")}
+          onManageAddresses={() => router.push("/account/addresses")}
+          onManageProviders={() => router.push("/account/connected")}
           onLogout={async () => {
             await logout();
             router.replace("/");
           }}
           onDeleteAccount={handleDeleteAccount}
-          onPrivacy={() => router.push("/privacy")}
-          onTerms={() => router.push("/terms")}
+          onPrivacy={() => router.push("/privacy-policy")}
+          onTerms={() => router.push("/terms-of-service")}
         />
       ) : (
         <AccountLayout

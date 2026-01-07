@@ -16,10 +16,31 @@ import {
   getAccountReports,
 } from "../../../src/services/accountApi";
 
+/* ---------------------------------------------------
+ * Helpers
+ * --------------------------------------------------- */
+function normalizeAddress(raw?: string) {
+  if (!raw) return "Unknown address";
+
+  const stripped = raw.replace(/^\d{5}\|/, "").trim();
+
+  return stripped
+    .split(" ")
+    .map((word) =>
+      word.length === 0
+        ? word
+        : word[0].toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join(" ");
+}
+
+/* ---------------------------------------------------
+ * Types
+ * --------------------------------------------------- */
 type ReportDoc = {
   _id: string;
   createdAt?: string;
-  address?: string;
+  addressKey?: string;
   isPro?: boolean;
 };
 
@@ -78,37 +99,104 @@ export default function ReportsPage() {
     router.push(`/account/reports/${report._id}`);
   };
 
+  const proReports = reports.filter((r) => r.isPro);
+  const freeReports = reports.filter((r) => !r.isPro);
+
   return (
     <Screen>
-      <View style={styles.container}>
-        <Text style={styles.title}>Saved Reports</Text>
+      <View style={styles.page}>
+        <View style={styles.container}>
+          {/* Back */}
+          <Pressable
+            onPress={() => router.push("/account")}
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <Text style={styles.backButtonText}>← Back to account</Text>
+          </Pressable>
 
-        {loading ? (
-          <View style={styles.center}>
-            <ActivityIndicator />
-          </View>
-        ) : reports.length === 0 ? (
-          <EmptyState onAnalyze={() => router.push("/")} />
-        ) : (
-          <FlatList
-            data={reports}
-            keyExtractor={(item) => item._id}
-            contentContainerStyle={styles.list}
-            renderItem={({ item }) => (
-              <ReportCard
-                report={item}
-                deleting={deletingId === item._id}
-                onView={() => handleView(item)}
-                onDelete={() => handleDelete(item)}
-              />
-            )}
-          />
-        )}
+          <Text style={styles.title}>Saved Reports</Text>
+
+          {loading ? (
+            <View style={styles.center}>
+              <ActivityIndicator />
+            </View>
+          ) : reports.length === 0 ? (
+            <EmptyState onAnalyze={() => router.push("/")} />
+          ) : (
+            <>
+              {proReports.length > 0 && (
+                <Section
+                  title="Pro Reports"
+                  reports={proReports}
+                  deletingId={deletingId}
+                  onView={handleView}
+                  onDelete={handleDelete}
+                />
+              )}
+
+              {freeReports.length > 0 && (
+                <Section
+                  title="Free Reports"
+                  reports={freeReports}
+                  deletingId={deletingId}
+                  onView={handleView}
+                  onDelete={handleDelete}
+                />
+              )}
+            </>
+          )}
+        </View>
       </View>
     </Screen>
   );
 }
 
+/* ---------------------------------------------------
+ * Section
+ * --------------------------------------------------- */
+function Section({
+  title,
+  reports,
+  deletingId,
+  onView,
+  onDelete,
+}: {
+  title: string;
+  reports: ReportDoc[];
+  deletingId: string | null;
+  onView: (report: ReportDoc) => void;
+  onDelete: (report: ReportDoc) => void;
+}) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+
+      <View style={styles.listContainer}>
+        <FlatList
+          data={reports}
+          keyExtractor={(item) => item._id}
+          showsVerticalScrollIndicator
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => (
+            <ReportCard
+              report={item}
+              deleting={deletingId === item._id}
+              onView={() => onView(item)}
+              onDelete={() => onDelete(item)}
+            />
+          )}
+        />
+      </View>
+    </View>
+  );
+}
+
+/* ---------------------------------------------------
+ * Card
+ * --------------------------------------------------- */
 function ReportCard({
   report,
   deleting,
@@ -120,10 +208,14 @@ function ReportCard({
   onView: () => void;
   onDelete: () => void;
 }) {
+  const titlePrefix = report.isPro
+    ? "Pro Report for Address:"
+    : "Free Report for Address:";
+
   return (
     <View style={styles.card}>
       <Text style={styles.reportTitle}>
-        {report.address || "Lawn analysis"}
+        {titlePrefix} {normalizeAddress(report.addressKey)}
       </Text>
 
       <Text style={styles.meta}>
@@ -148,6 +240,9 @@ function ReportCard({
   );
 }
 
+/* ---------------------------------------------------
+ * Empty
+ * --------------------------------------------------- */
 function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
   return (
     <View style={styles.empty}>
@@ -164,9 +259,32 @@ function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
   );
 }
 
+/* ---------------------------------------------------
+ * Styles (MOBILE SAFE)
+ * --------------------------------------------------- */
 const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+  },
+
   container: {
-    padding: 16,
+    width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 40,
+  },
+
+  backButton: {
+    marginBottom: 12,
+    alignSelf: "flex-start",
+  },
+
+  backButtonText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#166534",
   },
 
   title: {
@@ -175,13 +293,27 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 
-  center: {
-    paddingVertical: 40,
-    alignItems: "center",
+  section: {
+    marginBottom: 24,
+  },
+
+  sectionTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 8,
+  },
+
+  listContainer: {
+    maxHeight: 360,
   },
 
   list: {
-    paddingBottom: 24,
+    paddingBottom: 8,
+  },
+
+  center: {
+    paddingVertical: 40,
+    alignItems: "center",
   },
 
   card: {
@@ -194,7 +326,7 @@ const styles = StyleSheet.create({
   },
 
   reportTitle: {
-    fontSize: 16,
+    fontSize: 15,
     lineHeight: 22,
     marginBottom: 4,
   },

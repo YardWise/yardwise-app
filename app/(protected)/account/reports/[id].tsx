@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -60,19 +60,14 @@ async function handleExport(reportId: string) {
 }
 
 export default function ReportDetailPage() {
+  const router = useRouter();
   const params = useLocalSearchParams();
 
-  /**
-   * Normalize reportId safely.
-   * Expo Router params may be undefined or arrays on first render.
-   */
   const reportId = useMemo(() => {
     if (typeof params.id === "string") return params.id;
     if (Array.isArray(params.id)) return params.id[0];
     return null;
   }, [params.id]);
-
-  const hasReportId = reportId !== null;
 
   const [report, setReport] = useState<ReportDoc | null>(null);
   const [loading, setLoading] = useState(true);
@@ -101,16 +96,15 @@ export default function ReportDetailPage() {
     }
 
     load();
-
     return () => {
       isMounted = false;
     };
   }, [reportId]);
 
-  /**
-   * 1. Route param not ready yet
-   */
-  if (!hasReportId) {
+  /* ------------------------------------
+   * Guard states
+   * ---------------------------------- */
+  if (!reportId || loading) {
     return (
       <Screen>
         <View style={styles.center}>
@@ -120,22 +114,6 @@ export default function ReportDetailPage() {
     );
   }
 
-  /**
-   * 2. Actively loading
-   */
-  if (loading) {
-    return (
-      <Screen>
-        <View style={styles.center}>
-          <ActivityIndicator />
-        </View>
-      </Screen>
-    );
-  }
-
-  /**
-   * 3. Loaded but no report exists
-   */
   if (!report) {
     return (
       <Screen>
@@ -146,49 +124,98 @@ export default function ReportDetailPage() {
     );
   }
 
-  /**
-   * 4. Loaded and ready — render report
-   */
+  const isPro = report.reportType === "pro";
+
+  /* ------------------------------------
+   * Render
+   * ---------------------------------- */
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.container}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Lawn Report</Text>
-          <Text style={styles.meta}>
-            {report.createdAt
-              ? new Date(report.createdAt).toLocaleDateString()
-              : ""}
-            {report.reportType === "pro" ? " · Pro" : " · Free"}
-          </Text>
-        </View>
-        
-
-        {/* IMPORTANT: pass full persisted report data */}
-        <RecommendationTabs data={report.data} />
-        <View style={styles.exportContainer}>
+      <ScrollView contentContainerStyle={styles.page}>
+        <View style={styles.container}>
+          {/* Back */}
           <Pressable
-            style={styles.exportButton}
-            onPress={() => handleExport(report._id)}
+            onPress={() => router.push("/account/reports")}
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && { opacity: 0.7 },
+            ]}
           >
-            <Text style={styles.exportText}>Export PDF</Text>
+            <Text style={styles.backButtonText}>← Back to reports</Text>
           </Pressable>
-        </View>
 
+          {/* Header */}
+          <View style={styles.header}>
+            <Text style={styles.title}>Lawn Report</Text>
+            <Text style={styles.meta}>
+              {report.createdAt
+                ? new Date(report.createdAt).toLocaleDateString()
+                : ""}
+              {isPro ? " · Pro" : " · Free"}
+            </Text>
+          </View>
+
+          {/* Report content */}
+          <RecommendationTabs data={report.data} />
+
+          {/* Export */}
+          <View style={styles.exportContainer}>
+            <Pressable
+              onPress={() => handleExport(report._id)}
+              disabled={!isPro}
+              style={({ pressed }) => [
+                styles.exportButton,
+                !isPro && styles.exportButtonDisabled,
+                pressed && isPro && { opacity: 0.85 },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.exportText,
+                  !isPro && styles.exportTextDisabled,
+                ]}
+              >
+                Export PDF
+              </Text>
+            </Pressable>
+
+            {!isPro && (
+              <Text style={styles.exportHint}>
+                PDF export is available for Pro reports.
+              </Text>
+            )}
+          </View>
+        </View>
       </ScrollView>
     </Screen>
   );
 }
 
+/* ---------------------------------------------------
+ * Styles (mobile-ready, account-consistent)
+ * --------------------------------------------------- */
 const styles = StyleSheet.create({
-  container: {
-    padding: 16,
+  page: {
     paddingBottom: 32,
   },
 
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
+  container: {
+    width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingTop: 20,
+  },
+
+  backButton: {
+    marginBottom: 12,
+    alignSelf: "flex-start",
+  },
+
+  backButtonText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#166534",
   },
 
   header: {
@@ -206,14 +233,9 @@ const styles = StyleSheet.create({
     color: "#6B7280",
   },
 
-  errorText: {
-    fontSize: 14,
-    color: "#B91C1C",
-  },
-  
   exportContainer: {
-  marginTop: 24,
-  alignItems: "center",
+    marginTop: 24,
+    alignItems: "center",
   },
 
   exportButton: {
@@ -223,10 +245,34 @@ const styles = StyleSheet.create({
     backgroundColor: "#166534",
   },
 
+  exportButtonDisabled: {
+    backgroundColor: "#D1D5DB",
+  },
+
   exportText: {
     color: "#FFFFFF",
     fontWeight: "600",
     fontSize: 14,
   },
 
+  exportTextDisabled: {
+    color: "#6B7280",
+  },
+
+  exportHint: {
+    marginTop: 8,
+    fontSize: 12,
+    color: "#6B7280",
+  },
+
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  errorText: {
+    fontSize: 14,
+    color: "#B91C1C",
+  },
 });

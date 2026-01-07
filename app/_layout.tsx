@@ -7,7 +7,7 @@ import {
 } from "@expo-google-fonts/inter";
 import { Slot } from "expo-router";
 import { useEffect } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Dimensions, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { AuthProvider } from "../src/auth/AuthContext";
 import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
@@ -15,6 +15,7 @@ import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteH
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
 const NAVBAR_HEIGHT = 80;
+const SCREEN_HEIGHT = Dimensions.get("window").height;
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -82,6 +83,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingTop: NAVBAR_HEIGHT,
     // zIndex: "undefined"
+    minHeight: SCREEN_HEIGHT,
   },
 
   scrollInner: {

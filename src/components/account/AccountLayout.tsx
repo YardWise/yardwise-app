@@ -1,12 +1,12 @@
 import { StyleSheet, View } from "react-native";
 
+import { AccountAddresses } from "../accountGlobals/AccountAddressesCard";
+import { AccountHeader } from "../accountGlobals/AccountHeader";
+import { AccountProviders } from "../accountGlobals/AccountProviders";
+import { AccountReports } from "../accountGlobals/AccountReports";
 
-import { AccountAddress } from "./AccountAddress";
-import { AccountHeader } from "./AccountHeader";
 import { AccountPlanCard } from "./AccountPlanCard";
 import { AccountProCreditsCard } from "./AccountProCreditsCard";
-import { AccountProviders } from "./AccountProviders";
-import { AccountReports } from "./AccountReports";
 import { AccountSecurity } from "./AccountSecurity";
 
 import type { AccountProvider } from "./AccountHeader";
@@ -52,17 +52,24 @@ export function AccountLayout({
 }: AccountLayoutProps) {
   return (
     <View style={styles.container}>
-      <AccountHeader email={email} providers={providers} />
+      <AccountHeader
+        email={email}
+        plan="Free"
+        providers={providers}
+        showProviders
+      />
 
       <AccountProCreditsCard proCredits={proCredits} />
 
-      <AccountAddress
+      <AccountAddresses
         count={addressCount}
+        plan="Free"
         onManage={onManageAddresses}
       />
 
       <AccountReports
         count={reportCount}
+        plan="Free"
         onView={onViewReports}
       />
 
