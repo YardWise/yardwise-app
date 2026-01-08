@@ -9,75 +9,53 @@ import {
   Pressable,
   StyleSheet,
   View,
-  useWindowDimensions,
+  useWindowDimensions
 } from "react-native";
 import { useAuth } from "../../auth/AuthContext";
-import { logout } from "../../services/authApi";
+import { logoutSession } from "../../services/authApi";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-const NAV_HEIGHT_DESKTOP = 96;
-const NAV_HEIGHT_MOBILE = 80;
-
 export default function NavBar() {
-  const { width } = useWindowDimensions();
-  const isMobile = width < 900;
-
-  const { user, accessToken, clearAuth } = useAuth();
-
   const [menuOpen, setMenuOpen] = useState(false);
   const [learnOpen, setLearnOpen] = useState(false);
 
-  // ─── Animations ───────────────────────────────────────────────
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
+
+  // --- Animated values ---
   const scrollY = useRef(new Animated.Value(0)).current;
-  const slideDown = useRef(new Animated.Value(-NAV_HEIGHT_DESKTOP)).current;
-
+  const slideDown = useRef(new Animated.Value(-50)).current;
   const mobileMenuHeight = useRef(new Animated.Value(0)).current;
-  const mobileContentHeight = useRef(0);
 
-  // ─── Scroll listener (web only) ───────────────────────────────
+  // --- AUTH
+  const { user, accessToken, clearAuth } = useAuth();
+
+  // --- Scroll listener (web only) ---
   useEffect(() => {
-    if (Platform.OS !== "web") return;
+    if (Platform.OS === "web") {
+      const container =
+        document.scrollingElement ||
+        document.documentElement ||
+        document.body;
 
-    const container =
-      document.scrollingElement ||
-      document.documentElement ||
-      document.body;
+      const handler = () => {
+        scrollY.setValue(container.scrollTop);
+      };
 
-    const onScroll = () => scrollY.setValue(container.scrollTop);
-    container.addEventListener("scroll", onScroll);
-
-    return () => container.removeEventListener("scroll", onScroll);
+      container.addEventListener("scroll", handler);
+      return () => container.removeEventListener("scroll", handler);
+    }
   }, []);
 
-  // ─── Navbar entrance animation ───────────────────────────────
-  useEffect(() => {
-    Animated.timing(slideDown, {
-      toValue: 0,
-      duration: 420,
-      easing: Easing.out(Easing.exp),
-      useNativeDriver: true,
-    }).start();
-  }, []);
-
-  // ─── Mobile menu auto-height animation ───────────────────────
-  useEffect(() => {
-    Animated.timing(mobileMenuHeight, {
-      toValue: menuOpen ? mobileContentHeight.current : 0,
-      duration: 280,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: false,
-    }).start();
-  }, [menuOpen]);
-
-  // ─── Derived navbar styles ───────────────────────────────────
-  const navHeight = scrollY.interpolate({
+  // --- Interpolations based on scroll ---
+  const shrinkHeight = scrollY.interpolate({
     inputRange: [0, 120],
-    outputRange: [NAV_HEIGHT_DESKTOP, NAV_HEIGHT_MOBILE],
+    outputRange: [80, 60],
     extrapolate: "clamp",
   });
 
-  const navPadding = scrollY.interpolate({
+  const shrinkPadding = scrollY.interpolate({
     inputRange: [0, 120],
     outputRange: [24, 12],
     extrapolate: "clamp",
@@ -85,95 +63,164 @@ export default function NavBar() {
 
   const shadowOpacity = scrollY.interpolate({
     inputRange: [0, 20],
-    outputRange: [0, 0.14],
+    outputRange: [0, 0.15],
     extrapolate: "clamp",
   });
 
-  // ─── Actions ─────────────────────────────────────────────────
+  // --- Navbar slide-down animation on mount ---
+  useEffect(() => {
+    Animated.timing(slideDown, {
+      toValue: 0,
+      duration: 450,
+      easing: Easing.out(Easing.exp),
+      useNativeDriver: true,
+    }).start();
+  }, []);
+
+  // --- Mobile menu expand/collapse ---
+  useEffect(() => {
+    Animated.timing(mobileMenuHeight, {
+      toValue: menuOpen ? 200 : 0,
+      duration: 220,
+      easing: Easing.out(Easing.ease),
+      useNativeDriver: false,
+    }).start();
+  }, [menuOpen]);
+
   async function handleLogout() {
     try {
-      if (accessToken) await logout(accessToken);
-    } catch {
-      console.warn("Logout failed");
+      if (accessToken) {
+        await logoutSession(accessToken);
+      }
+    } catch (err) {
+      console.warn("Logout failed, clearing session anyway");
     } finally {
       clearAuth();
       router.replace("/");
     }
   }
 
-  // ─── Render ──────────────────────────────────────────────────
   return (
     <Animated.View
       style={[
-        styles.nav,
+        styles.stickyWrapper,
         {
-          height: navHeight,
-          paddingVertical: navPadding,
+          height: shrinkHeight,
+          paddingVertical: shrinkPadding,
           shadowOpacity,
           transform: [{ translateY: slideDown }],
         },
       ]}
     >
       <View style={styles.inner}>
-        {/* ── Header Row ───────────────────── */}
         <View style={styles.row}>
+          {/* Logo */}
           <Link href="/" style={styles.logoRow}>
-            <Image
-              source={require("../../../assets/images/layout/yardwise-owl-trans.png")}
-              style={styles.logoImage}
-              resizeMode="contain"
-            />
-            <Text style={styles.logo}>YardWise</Text>
+            <View>
+              <Image
+                source={require("../../../assets/images/layout/yardwise-owl-trans.png")}
+                style={styles.logoImage}
+                resizeMode="contain"
+              />
+            </View>
+            <View>
+              <Text style={styles.logo}>YardWise</Text>
+            </View>
           </Link>
 
+          {/* Desktop Links */}
           {!isMobile && (
-            <>
-              <View style={styles.links}>
-                <Link href="/how-it-works"><Pressable><Text>How It Works</Text></Pressable></Link>
+            <View style={styles.desktopLinks}>
+              <Link href="/how-it-works">
+                <Pressable>
+                  <Text>How It Works</Text>
+                </Pressable>
+              </Link>
 
-                <View
-                  style={styles.learnWrapper}
-                  onMouseEnter={() => setLearnOpen(true)}
-                  onMouseLeave={() => setLearnOpen(false)}
-                >
-                  <Pressable style={styles.learnTrigger}>
-                    <Text>Learn</Text>
-                    <Ionicons
-                      name="chevron-down-outline"
-                      size={16}
-                      style={[styles.chevron, learnOpen && styles.chevronOpen]}
-                    />
-                  </Pressable>
+              <Link href="/pricing">
+                <Pressable>
+                  <Text>Pricing</Text>
+                </Pressable>
+              </Link>
 
-                  {learnOpen && (
-                    <View style={styles.dropdown}>
-                      <Link href="/learn/articles"><Pressable style={styles.dropdownItem}><Text>Articles</Text></Pressable></Link>
-                      <Link href="/learn/news"><Pressable style={styles.dropdownItem}><Text>News</Text></Pressable></Link>
-                    </View>
-                  )}
-                </View>
+              <Link href="/about">
+                <Pressable>
+                  <Text>About</Text>
+                </Pressable>
+              </Link>
 
-                <Link href="/about"><Pressable><Text>About</Text></Pressable></Link>
-              </View>
+              {/* Learn Dropdown */}
+              <View
+                style={styles.learnWrapper as any}
+                onMouseEnter={() => setLearnOpen(true)}
+                onMouseLeave={() => setLearnOpen(false)}
+              >
+                <Pressable style={styles.learnTrigger}>
+                  <Text>Learn</Text>
+                  <Ionicons
+                    name="chevron-down-outline"
+                    size={16}
+                    color={theme.colors.textPrimary}
+                    style={[
+                      styles.chevron,
+                      learnOpen && styles.chevronOpen,
+                    ]}
+                  />
+                </Pressable>
 
-              <View style={styles.cta}>
-                {user && <Link href="/account"><Pressable><Text>Account</Text></Pressable></Link>}
-                {user ? (
-                  <Pressable onPress={handleLogout}><Text>Log out</Text></Pressable>
-                ) : (
-                  <Link href="/login"><Pressable><Text>Log in</Text></Pressable></Link>
+                {learnOpen && (
+                  <View style={styles.learnDropdown}>
+                    <Link href="/learn/articles">
+                      <Pressable style={styles.dropdownItem}>
+                        <Text>Articles</Text>
+                      </Pressable>
+                    </Link>
+
+                    <Link href="/learn/news">
+                      <Pressable style={styles.dropdownItem}>
+                        <Text>News</Text>
+                      </Pressable>
+                    </Link>
+                  </View>
                 )}
-                <Link href="/recommend">
-                  <Pressable style={styles.primaryBtn}>
-                    <Text style={{ color: "#fff" }}>Get Report</Text>
-                  </Pressable>
-                </Link>
               </View>
-            </>
+            </View>
           )}
 
+          {/* Desktop CTA */}
+          {!isMobile && (
+            <View style={styles.desktopCTA}>
+              {user && (
+                <Link href="/account">
+                  <Pressable>
+                    <Text>Account</Text>
+                  </Pressable>
+                </Link>
+              )}
+
+              {user ? (
+                <Pressable onPress={handleLogout}>
+                  <Text>Log out</Text>
+                </Pressable>
+              ) : (
+                <Link href="/login">
+                  <Pressable>
+                    <Text>Log in</Text>
+                  </Pressable>
+                </Link>
+              )}
+
+              <Link href="/recommend">
+                <Pressable style={styles.getStarted}>
+                  <Text style={{ color: "#fff" }}>Get Report</Text>
+                </Pressable>
+              </Link>
+            </View>
+          )}
+
+          {/* Mobile Menu Toggle */}
           {isMobile && (
-            <Pressable onPress={() => setMenuOpen(v => !v)}>
+            <Pressable onPress={() => setMenuOpen(!menuOpen)}>
               <Ionicons
                 name={menuOpen ? "close" : "menu"}
                 size={32}
@@ -183,40 +230,67 @@ export default function NavBar() {
           )}
         </View>
 
-        {/* Divider */}
-        {isMobile && menuOpen && <View style={styles.mobileDivider} />}
-
-        {/* ── Mobile Menu ──────────────────── */}
+        {/* Mobile Menu */}
         {isMobile && (
-          <Animated.View style={[styles.mobileMenu, { height: mobileMenuHeight }]}>
-            <View
-              style={styles.mobileInner}
-              onLayout={e => {
-                mobileContentHeight.current = e.nativeEvent.layout.height;
-              }}
-            >
-              {[
-                ["How It Works", "/how-it-works"],
-                ["Articles", "/learn/articles"],
-                ["News", "/learn/news"],
-                ["About", "/about"],
-              ].map(([label, href]) => (
-                <Link key={href} href={href}>
-                  <Pressable><Text style={styles.mobileLink}>{label}</Text></Pressable>
-                </Link>
-              ))}
+          <Animated.View
+            style={[styles.mobileMenu, { height: mobileMenuHeight }]}
+          >
+            <View style={styles.mobileMenuInner}>
+              <Link href="/how-it-works">
+                <Pressable>
+                  <Text style={styles.mobileLink}>How It Works</Text>
+                </Pressable>
+              </Link>
 
-              {user && <Link href="/account"><Pressable><Text style={styles.mobileLink}>Account</Text></Pressable></Link>}
+              <Link href="/pricing">
+                <Pressable>
+                  <Text style={styles.mobileLink}>Pricing</Text>
+                </Pressable>
+              </Link>
+
+              <Link href="/about">
+                <Pressable>
+                  <Text style={styles.mobileLink}>About</Text>
+                </Pressable>
+              </Link>
+
+              <Link href="/learn/articles">
+                <Pressable>
+                  <Text style={styles.mobileLink}>Articles</Text>
+                </Pressable>
+              </Link>
+
+              <Link href="/learn/news">
+                <Pressable>
+                  <Text style={styles.mobileLink}>News</Text>
+                </Pressable>
+              </Link>
+
+              {user && (
+                <Link href="/account">
+                  <Pressable>
+                    <Text>Account</Text>
+                  </Pressable>
+                </Link>
+              )}
 
               {user ? (
-                <Pressable onPress={handleLogout}><Text style={styles.mobileLink}>Log out</Text></Pressable>
+                <Pressable onPress={handleLogout}>
+                  <Text style={styles.mobileLink}>Log out</Text>
+                </Pressable>
               ) : (
-                <Link href="/login"><Pressable><Text style={styles.mobileLink}>Log in</Text></Pressable></Link>
+                <Link href="/login">
+                  <Pressable>
+                    <Text style={styles.mobileLink}>Log in</Text>
+                  </Pressable>
+                </Link>
               )}
 
               <Link href="/recommend">
                 <Pressable style={styles.mobileCTA}>
-                  <Text style={{ color: "#fff", fontSize: 18 }}>Get Report</Text>
+                  <Text style={{ color: "#fff", fontSize: 18 }}>
+                    Get Report
+                  </Text>
                 </Pressable>
               </Link>
             </View>
@@ -227,23 +301,22 @@ export default function NavBar() {
   );
 }
 
-// ─── Styles ─────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  nav: {
+  stickyWrapper: {
     position: Platform.OS === "web" ? "fixed" : "absolute",
     top: 0,
     left: 0,
     right: 0,
-    zIndex: 3000,
+    zIndex: 2000,
     backgroundColor: theme.colors.canvasIvory,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 10,
+    shadowRadius: 8,
   },
 
   inner: {
-    maxWidth: 1200,
     width: "100%",
+    maxWidth: 1200,
     alignSelf: "center",
     paddingHorizontal: theme.spacing.xl,
   },
@@ -254,38 +327,39 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  logoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+  logo: {
+    fontSize: 28,
+    fontWeight: "600",
+    color: theme.colors.textPrimary,
   },
 
   logoImage: {
     width: 90,
-    height: 48,
+    height: 50,
   },
 
-  logo: {
-    fontSize: 28,
-    fontWeight: "600",
+  logoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    display: "flex",
   },
 
-  links: {
+  desktopLinks: {
     flexDirection: "row",
     gap: 32,
     alignItems: "center",
   },
 
-  cta: {
+  desktopCTA: {
     flexDirection: "row",
     gap: 20,
     alignItems: "center",
   },
 
-  primaryBtn: {
+  getStarted: {
     backgroundColor: theme.colors.moss,
     paddingVertical: 10,
-    paddingHorizontal: 22,
+    paddingHorizontal: 20,
     borderRadius: 999,
   },
 
@@ -295,21 +369,22 @@ const styles = StyleSheet.create({
 
   learnTrigger: {
     flexDirection: "row",
-    gap: 6,
     alignItems: "center",
+    gap: 6,
   },
 
   chevron: {
-    opacity: 0.6,
+    marginTop: 1,
+    opacity: 0.7,
   },
 
   chevronOpen: {
     transform: [{ rotate: "180deg" }],
   },
 
-  dropdown: {
+  learnDropdown: {
     position: "absolute",
-    top: 24,
+    top: 23,
     left: -12,
     backgroundColor: theme.colors.canvasIvory,
     borderRadius: 10,
@@ -317,8 +392,9 @@ const styles = StyleSheet.create({
     minWidth: 150,
     shadowColor: "#000",
     shadowOpacity: 0.08,
-    shadowRadius: 14,
-    zIndex: 4000,
+    shadowRadius: 12,
+    elevation: 4,
+    zIndex: 3000,
   },
 
   dropdownItem: {
@@ -326,36 +402,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
 
-  mobileDivider: {
-    height: 1,
-    backgroundColor: theme.colors.sageGreen,
-    opacity: 0.25,
+  mobileMenu: {
+    overflow: "hidden",
     marginTop: 12,
   },
 
-  mobileMenu: {
-    overflow: "hidden",
-  },
-
-  mobileInner: {
+  mobileMenuInner: {
+    paddingVertical: 10,
+    gap: 18,
     backgroundColor: theme.colors.canvasIvory,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    gap: 20,
   },
 
   mobileLink: {
     fontSize: 18,
-    paddingVertical: 6,
   },
 
   mobileCTA: {
     backgroundColor: theme.colors.moss,
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 12,
-    width: "100%",
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    marginTop: 10,
   },
 });
