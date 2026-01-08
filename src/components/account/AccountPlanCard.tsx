@@ -1,4 +1,10 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Link } from "expo-router";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -11,6 +17,9 @@ export function AccountPlanCard({
   onBuyProReport,
   onUpgradeSubscription,
 }: AccountPlanCardProps) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
+
   return (
     <View style={styles.card}>
       {/* Header (UNCHANGED) */}
@@ -25,47 +34,65 @@ export function AccountPlanCard({
       </View>
 
       {/* Content */}
-      <View style={styles.contentRow}>
+      <View
+        style={[
+          styles.contentRow,
+          isMobile && styles.contentRowMobile,
+        ]}
+      >
         {/* Left Column */}
         <View style={styles.col}>
           <Text variant="body" style={styles.copy}>
-            {/* You’re on the Free plan with access to basic soil reports.{`\n\n`} */}
-            Need more insights? Purchase a Pro Report Credit to unlock advanced analysis and recommendations for an existing report.
+            Need more insights? Purchase a Pro Report Credit to unlock advanced
+            analysis and recommendations for an existing report.
           </Text>
 
-          <Pressable onPress={onBuyProReport} style={styles.primaryBtn}>
-            <Text variant="body" style={styles.primaryText}>
-              Buy Pro Report Credit
-            </Text>
-          </Pressable>
+          <Link href="/buy/pro-credit" asChild>
+            <Pressable
+              style={{
+                ...styles.primaryBtn,
+                ...(isMobile ? styles.buttonMobile : {}),
+              }}
+            >
+              <Text variant="body" style={styles.primaryText}>
+                Buy Pro Report Credit
+              </Text>
+            </Pressable>
+          </Link>
         </View>
 
-        {/* Divider */}
-        <View style={styles.divider} />
+        {/* Divider (desktop only) */}
+        {!isMobile && <View style={styles.divider} />}
 
         {/* Right Column */}
         <View style={styles.col}>
           <Text variant="body" style={styles.copy}>
-            Pro Subscription unlocks unlimited advanced reports, exports, and insights — no credits required.
+            Pro Subscription unlocks unlimited advanced reports, exports, and
+            insights — no credits required.
           </Text>
 
-          <Pressable
-            onPress={onUpgradeSubscription}
-            style={styles.secondaryBtn}
-          >
-            <Text variant="body" style={styles.secondaryText}>
-              Upgrade to Pro
-            </Text>
-          </Pressable>
+          <Link href="/buy/pro" asChild>
+            <Pressable
+              style={{
+                ...styles.secondaryBtn,
+                ...(isMobile ? styles.buttonMobile : {}),
+              }}
+            >
+              <Text variant="body" style={styles.secondaryText}>
+                Upgrade to Pro
+              </Text>
+            </Pressable>
+          </Link>
         </View>
       </View>
     </View>
   );
 }
+
 const styles = StyleSheet.create({
   card: {
     width: "100%",
-    maxWidth: 960,
+    maxWidth: 1100, 
     marginTop: 14,
     padding: 16,
     borderRadius: 18,
@@ -99,8 +126,12 @@ const styles = StyleSheet.create({
 
   /* Content */
   contentRow: {
-    flexDirection: "row",
+    flexDirection: "row", // desktop unchanged
     gap: 16,
+  },
+
+  contentRowMobile: {
+    flexDirection: "column",
   },
 
   col: {
@@ -145,5 +176,12 @@ const styles = StyleSheet.create({
   secondaryText: {
     color: theme.colors.deepForest,
     fontWeight: "600",
+  },
+
+  /* Mobile buttons */
+  buttonMobile: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    marginTop: 4,
   },
 });

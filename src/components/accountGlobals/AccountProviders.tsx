@@ -1,4 +1,9 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 import type { AccountProvider } from "./AccountHeader";
@@ -36,51 +41,70 @@ export function AccountProviders({
   providers,
   onManage,
 }: AccountProvidersProps) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
+
   const hasProviders = providers.length > 0;
   const canManage = Boolean(onManage);
 
   return (
     <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <Text variant="h3">Connected accounts</Text>
-      </View>
+      {/* Row that collapses on mobile */}
+      <View style={[styles.row, isMobile && styles.rowMobile]}>
+        {/* Left content */}
+        <View style={styles.left}>
+          <View style={styles.headerRow}>
+            <Text variant="h3">Connected accounts</Text>
+          </View>
 
-      {hasProviders ? (
-        <View style={styles.providersList}>
-          {providers.map((provider) => (
-            <ProviderRow
-              key={provider}
-              label={formatProvider(provider)}
-            />
-          ))}
-        </View>
-      ) : (
-        <Text variant="body" style={styles.description}>
-          No connected accounts yet.
-        </Text>
-      )}
+          {hasProviders ? (
+            <View
+              style={[
+                styles.providersList,
+                isMobile && styles.providersListMobile,
+              ]}
+            >
+              {providers.map((provider) => (
+                <ProviderRow
+                  key={provider}
+                  label={formatProvider(provider)}
+                />
+              ))}
+            </View>
+          ) : (
+            <Text variant="body" style={styles.description}>
+              No connected accounts yet.
+            </Text>
+          )}
 
-      <Text variant="caption" style={styles.helperText}>
-        You can sign in using any connected account.
-      </Text>
-
-      {canManage && (
-        <Pressable
-          onPress={onManage}
-          style={styles.button}
-        >
-          <Text variant="button">
-            Manage accounts
+          <Text variant="caption" style={styles.helperText}>
+            You can sign in using any connected account.
           </Text>
-        </Pressable>
-      )}
+        </View>
+
+        {/* Action */}
+        {canManage && (
+          <View style={styles.action}>
+            <Pressable
+              onPress={onManage}
+              style={[
+                styles.button,
+                isMobile && styles.buttonMobile,
+              ]}
+            >
+              <Text variant="button">Manage accounts</Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    width: 1100,
+    width: "100%",
+    maxWidth: 1100,
     marginTop: 14,
     padding: 16,
     borderRadius: 18,
@@ -89,23 +113,42 @@ const styles = StyleSheet.create({
     borderColor: "rgba(0,0,0,0.06)",
   },
 
+  /* --- Row logic --- */
+  row: {
+    flexDirection: "row",
+    alignItems: "stretch",
+    gap: 16,
+  },
+
+  rowMobile: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+  },
+
+  left: {
+    flex: 1,
+    gap: 10,
+  },
+
   headerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
   },
 
-  manageText: {
-    color: theme.colors.deepForest,
-    fontWeight: "600",
-  },
-
+  /* --- Providers --- */
   providersList: {
     marginTop: 10,
     gap: 8,
+    maxWidth: "50%", // ✅ desktop constraint
+  },
+
+  providersListMobile: {
+    maxWidth: "100%", // ✅ mobile override
   },
 
   providerRow: {
+    width: "100%",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -128,12 +171,23 @@ const styles = StyleSheet.create({
     marginTop: 10,
     opacity: 0.65,
   },
+
+  /* --- Action alignment --- */
+  action: {
+    justifyContent: "center", // vertically center button on desktop
+  },
+
   button: {
-    marginTop: 16,
     alignSelf: "flex-start",
     backgroundColor: theme.colors.deepForest,
     paddingHorizontal: 20,
     paddingVertical: 10,
     borderRadius: 999,
+  },
+
+  buttonMobile: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    marginTop: 12,
   },
 });
