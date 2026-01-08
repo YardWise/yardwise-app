@@ -24,7 +24,7 @@ export default function BuyProSubscriptionPage() {
         <Text variant="h3">Pro Subscription</Text>
 
         <Text variant="h2" style={styles.price}>
-          $30
+          $15
         </Text>
         <Text variant="caption" style={styles.priceSub}>
           per month
