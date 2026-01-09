@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  Image,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -12,21 +13,33 @@ export default function SoilInsightsSection() {
   const isMobile = width < 768;
 
   return (
-    <View style={styles.sectionWrapper}>
+    <View
+      style={[
+        styles.sectionWrapper,
+        isMobile && styles.sectionWrapperMobile,
+      ]}
+    >
       <View
         style={[
           styles.row,
           isMobile && styles.rowMobile,
         ]}
       >
-        {/* Mockup */}
+        {/* Report Preview Mockup */}
         <View
           style={[
             styles.mockupContainer,
             isMobile && styles.mockupContainerMobile,
           ]}
         >
-          <View style={styles.mockupBlock} />
+          <Image
+            source={require("../../../assets/images/landing/yardwise-reports-trans.png")}
+            style={[
+              styles.mockupImage,
+              isMobile && styles.mockupImageMobile,
+            ]}
+            resizeMode="contain"
+          />
         </View>
 
         {/* Text */}
@@ -65,11 +78,17 @@ export default function SoilInsightsSection() {
 ─────────────────────────────────────────────── */
 
 const styles = StyleSheet.create({
+  /* Section */
   sectionWrapper: {
     width: "100%",
     paddingVertical: 120,
     paddingHorizontal: theme.spacing.xl,
     backgroundColor: theme.colors.bg,
+  },
+
+  sectionWrapperMobile: {
+    paddingVertical: 80,
+    paddingHorizontal: theme.spacing.lg,
   },
 
   /* Desktop / tablet row */
@@ -86,23 +105,29 @@ const styles = StyleSheet.create({
   /* Mobile stack */
   rowMobile: {
     flexDirection: "column",
-    gap: 32,
+    gap: 40,
   },
 
   /* Mockup */
   mockupContainer: {
     flex: 1,
+    alignItems: "center",
   },
 
   mockupContainerMobile: {
     width: "100%",
+    paddingTop: 24,
+    paddingBottom: 40,
   },
 
-  mockupBlock: {
+  mockupImage: {
     width: "100%",
-    height: 320,
-    backgroundColor: theme.colors.sageGreen,
-    borderRadius: 24,
+    maxWidth: 520,
+    height: 500,
+  },
+
+  mockupImageMobile: {
+    maxHeight: 420,
   },
 
   /* Text */

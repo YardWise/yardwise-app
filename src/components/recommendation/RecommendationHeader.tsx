@@ -1,56 +1,77 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import {
+  Image,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
 export default function RecommendationHeader({ geocode, scores }) {
-  const soilScore = scores?.soil;
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
 
   return (
     <View style={styles.section}>
-      
-      {/* CONTAINER (maxWidth like homepage) */}
       <View style={styles.container}>
-
-        {/* TWO COLUMN LAYOUT */}
-        <View style={styles.row}>
-
-          {/* LEFT COLUMN */}
-          <View style={styles.leftColumn}>
+        <View
+          style={[
+            styles.row,
+            isMobile && styles.rowMobile, // ✅ only change on mobile
+          ]}
+        >
+          {/* LEFT COLUMN (unchanged on desktop) */}
+          <View
+            style={[
+              styles.leftColumn,
+              isMobile && styles.leftColumnMobile,
+            ]}
+          >
             <Text variant="h2" style={styles.title}>
               Your Detailed Report
             </Text>
 
             <Text style={styles.description}>
-              An organized view of your soil insights and personalized lawn guidance.
-              This report distills complex soil data into clear, practical explanations
-              tailored to your property.
+              An organized view of your soil insights and personalized lawn
+              guidance. This report distills complex soil data into clear,
+              practical explanations tailored to your property.
             </Text>
 
             <Text style={styles.description}>
-              Each section is designed to help you understand the conditions beneath
-              your yard and how they influence growth.
+              Each section is designed to help you understand the conditions
+              beneath your yard and how they influence growth.
             </Text>
 
             <Text style={styles.description}>
-              Use these insights to make informed decisions and build a healthier,
-              more resilient lawn over time.
+              Use these insights to make informed decisions and build a
+              healthier, more resilient lawn over time.
             </Text>
-
           </View>
 
           {/* RIGHT COLUMN */}
-          <View style={styles.rightColumn}>
-            <View style={styles.visualPlaceholder} />
+          <View
+            style={[
+              styles.rightColumn,
+              isMobile && styles.rightColumnMobile,
+            ]}
+          >
+            <Image
+              /* 🔧 Reliable placeholder — you will replace this */
+              source={require("../../../assets/images/landing/yardwise-reports-trans.png")}
+              style={[
+                styles.reportImage,
+                isMobile && styles.reportImageMobile,
+              ]}
+              resizeMode="contain"
+            />
           </View>
-
         </View>
 
-        {/* MINIMAL SEPARATOR */}
+        {/* Separator (unchanged) */}
         <View style={styles.separatorWrapper}>
           <View style={styles.separator} />
         </View>
-
       </View>
     </View>
   );
@@ -60,34 +81,50 @@ const styles = StyleSheet.create({
   section: {
     paddingTop: 120,
     paddingBottom: 60,
-    backgroundColor: theme.colors.bg, // use your bg token
+    backgroundColor: theme.colors.bg,
     width: "100%",
   },
 
   container: {
     width: "100%",
-    maxWidth: 1100, // same width as homepage container
+    maxWidth: 1100,
     alignSelf: "center",
     paddingHorizontal: theme.spacing.xl,
-    borderTopColor: theme.colors.neutralGrey,
   },
+
+  /* ---------- Layout ---------- */
 
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "center", // 🔒 unchanged
+  },
+
+  rowMobile: {
+    flexDirection: "column-reverse", // ✅ stack only
   },
 
   leftColumn: {
     flex: 1,
-    maxWidth: 560, // a bit wider so copy breathes
+    maxWidth: 560,
     paddingBottom: theme.spacing.xl,
+  },
+
+  leftColumnMobile: {
+    maxWidth: "100%",
+    paddingBottom: theme.spacing.lg,
   },
 
   rightColumn: {
     flex: 1,
-    alignItems: "flex-end",
+    alignItems: "flex-end", // 🔒 unchanged
   },
+
+  rightColumnMobile: {
+    alignItems: "center", // ✅ center image on mobile
+  },
+
+  /* ---------- Typography ---------- */
 
   title: {
     marginBottom: theme.spacing.xxl,
@@ -98,15 +135,22 @@ const styles = StyleSheet.create({
     color: "#4a5a53",
     maxWidth: 560,
     lineHeight: 24,
-    marginBottom: theme.spacing.sm, // give each statement its own space
+    marginBottom: theme.spacing.sm,
   },
 
-  visualPlaceholder: {
-    width: 260,
-    height: 180,
-    backgroundColor: "#b7d1ad",
+  /* ---------- Image ---------- */
+
+  reportImage: {
+    width: 400,   
+    height: 300,
     borderRadius: 16,
   },
+
+  reportImageMobile: {
+    marginBottom: theme.spacing.xxl + 20,
+  },
+
+  /* ---------- Separator ---------- */
 
   separatorWrapper: {
     width: "100%",

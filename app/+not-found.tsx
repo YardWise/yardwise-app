@@ -1,17 +1,25 @@
 import { Link } from "expo-router";
 import React from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
 
-// require("../assets/images/404/yardwise-owl-confused.png")
 export default function NotFoundScreen() {
+  const { height } = useWindowDimensions();
+
   return (
     <Screen>
-      <View style={styles.wrapper}>
+      <View style={[styles.wrapper, { minHeight: height }]}>
+        {/* Illustration */}
         <Image
-          source={""}
+          source={require("../assets/images/404/confused-yardwise-owl.png")}
           style={styles.image}
           resizeMode="contain"
         />
@@ -36,10 +44,11 @@ export default function NotFoundScreen() {
 
 const styles = StyleSheet.create({
   wrapper: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: "center",
-    justifyContent: "center",
-    padding: 32,
+    justifyContent: "center", // 🔑 vertical centering
+    paddingHorizontal: 32,
+    paddingVertical: 40,
   },
 
   image: {
@@ -65,5 +74,6 @@ const styles = StyleSheet.create({
   linkText: {
     color: theme.colors.moss,
     fontSize: 16,
+    fontWeight: "500",
   },
 });

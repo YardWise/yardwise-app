@@ -1,7 +1,7 @@
 // app/recommendation.tsx
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import { ScrollView } from "react-native";
 import { useAuth } from "../src/auth/AuthContext";
 
 import { Card } from "../src/components/Layout/Card";
@@ -14,11 +14,12 @@ import FullReportCTA from "../src/components/recommendation/FullReportCTA";
 import RecommendationHeader from "../src/components/recommendation/RecommendationHeader";
 import RecommendationTabs from "../src/components/recommendation/RecommendationTabs";
 import TrustSection from "../src/components/recommendation/TrustSection";
+import AppLoader from "../src/components/UI/AppLoader";
+
 
 import { saveAccountAddress, saveAccountReport } from "../src/services/accountApi";
 import { fetchRecommendation, RecommendationResponse } from "../src/services/api";
 
-import { theme } from "../src/theme";
 
 export default function RecommendationScreen() {
 
@@ -105,16 +106,7 @@ export default function RecommendationScreen() {
 
   // LOADING
   if (loading) {
-    return (
-      <Screen>
-        <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-          <ActivityIndicator color={theme.colors.moss} />
-          <Text muted style={{ marginTop: theme.spacing.md }}>
-            Analyzing soil data…
-          </Text>
-        </View>
-      </Screen>
-    );
+    return (<AppLoader message="Analyzing soil data…" />);
   }
 
   // ERROR
