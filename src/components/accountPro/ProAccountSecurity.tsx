@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+
 import { theme } from "../../theme";
+import { ConfirmModal } from "../UI/ConfirmModal";
 import { Text } from "../UI/Text";
 
 export interface ProAccountSecurityProps {
@@ -15,19 +18,33 @@ export function ProAccountSecurity({
   onPrivacy,
   onTerms,
 }: ProAccountSecurityProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  function requestDeleteAccount() {
+    setConfirmOpen(true);
+  }
+
+  function confirmDeleteAccount() {
+    setConfirmOpen(false);
+    onDeleteAccount();
+  }
+
   return (
     <View style={styles.card}>
       <Text variant="h3" style={styles.title}>
         Security & legal
       </Text>
 
-      {/* ORIGINAL logout / delete (unchanged behavior) */}
+      {/* Actions */}
       <View style={styles.actions}>
         <Pressable onPress={onLogout} style={styles.actionRow}>
           <Text>Log out</Text>
         </Pressable>
 
-        <Pressable onPress={onDeleteAccount} style={styles.actionRow}>
+        <Pressable
+          onPress={requestDeleteAccount}
+          style={styles.actionRow}
+        >
           <Text style={styles.destructiveText}>
             Delete account
           </Text>
@@ -37,7 +54,7 @@ export function ProAccountSecurity({
       {/* Divider */}
       <View style={styles.divider} />
 
-      {/* Legal links — NEW row style */}
+      {/* Legal links */}
       <View style={styles.legalRow}>
         <Pressable onPress={onPrivacy}>
           <Text muted style={styles.legalText}>
@@ -53,6 +70,17 @@ export function ProAccountSecurity({
           </Text>
         </Pressable>
       </View>
+
+      {/* 🔴 CONFIRM DELETE MODAL */}
+      <ConfirmModal
+        visible={confirmOpen}
+        title="Delete your account?"
+        message="This will permanently delete your account, saved addresses, reports, and subscriptions. This action cannot be undone."
+        confirmLabel="Delete account"
+        destructive
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={confirmDeleteAccount}
+      />
     </View>
   );
 }

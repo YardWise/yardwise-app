@@ -1,7 +1,6 @@
 import { useRouter } from "expo-router";
-import { useEffect, useState, } from "react";
+import { useEffect, useState } from "react";
 import {
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,8 +13,8 @@ import {
   getAccountAddresses,
 } from "../../../src/services/accountApi";
 
+import { ConfirmModal } from "../../../src/components/UI/ConfirmModal";
 import { theme } from "../../../src/theme";
-
 
 type AddressDoc = {
   _id: string;
@@ -27,9 +26,15 @@ type AddressDoc = {
 
 export default function AddressesPage() {
   const router = useRouter();
+
   const [addresses, setAddresses] = useState<AddressDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // 🔴 Confirm modal state
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [targetAddress, setTargetAddress] =
+    useState<AddressDoc | null>(null);
 
   useEffect(() => {
     loadAddresses();
@@ -49,35 +54,35 @@ export default function AddressesPage() {
   function handleAnalyze(address: AddressDoc) {
     router.push({
       pathname: "/recommendation",
-      params: { address: address.address }, // ✅ FIX
+      params: { address: address.address },
     });
   }
 
-  function handleDelete(address: AddressDoc) {
-    Alert.alert(
-      "Delete address",
-      "Are you sure you want to remove this address?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            setDeletingId(address._id);
-            try {
-              await deleteAccountAddress(address._id);
-              setAddresses((prev) =>
-                prev.filter((a) => a._id !== address._id)
-              );
-            } catch (err) {
-              console.error("Failed to delete address", err);
-            } finally {
-              setDeletingId(null);
-            }
-          },
-        },
-      ]
-    );
+  // 🔴 OPEN CONFIRM MODAL
+  function requestDelete(address: AddressDoc) {
+    setTargetAddress(address);
+    setConfirmOpen(true);
+  }
+
+  // 🔴 CONFIRM DELETE
+  async function confirmDelete() {
+    if (!targetAddress) return;
+
+    setDeletingId(targetAddress._id);
+
+    try {
+      await deleteAccountAddress(targetAddress._id);
+
+      setAddresses((prev) =>
+        prev.filter((a) => a._id !== targetAddress._id)
+      );
+    } catch (err) {
+      console.error("Failed to delete address", err);
+    } finally {
+      setDeletingId(null);
+      setConfirmOpen(false);
+      setTargetAddress(null);
+    }
   }
 
   return (
@@ -91,7 +96,9 @@ export default function AddressesPage() {
             pressed && { opacity: 0.7 },
           ]}
         >
-          <Text style={styles.backButtonText}>← Back to account</Text>
+          <Text style={styles.backButtonText}>
+            ← Back to account
+          </Text>
         </Pressable>
 
         {/* Content */}
@@ -99,7 +106,9 @@ export default function AddressesPage() {
           <Text style={styles.muted}>Loading addresses…</Text>
         ) : addresses.length === 0 ? (
           <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>No saved addresses</Text>
+            <Text style={styles.emptyTitle}>
+              No saved addresses
+            </Text>
             <Text style={styles.emptyDescription}>
               Add an address to generate and save lawn reports.
             </Text>
@@ -111,7 +120,9 @@ export default function AddressesPage() {
                 pressed && { opacity: 0.8 },
               ]}
             >
-              <Text style={styles.buttonText}>Analyze your first lawn</Text>
+              <Text style={styles.buttonText}>
+                Analyze your first lawn
+              </Text>
             </Pressable>
           </View>
         ) : (
@@ -125,12 +136,10 @@ export default function AddressesPage() {
 
                 return (
                   <View key={address._id} style={styles.card}>
-                    {/* ✅ FIXED TITLE */}
                     <Text style={styles.cardTitle}>
                       {address.address}
                     </Text>
 
-                    {/* ✅ FIXED SUBTITLE */}
                     {address.zip && (
                       <Text style={styles.cardSubtitle}>
                         ZIP {address.zip}
@@ -145,11 +154,13 @@ export default function AddressesPage() {
                           pressed && { opacity: 0.8 },
                         ]}
                       >
-                        <Text style={styles.buttonText}>Analyze again</Text>
+                        <Text style={styles.buttonText}>
+                          Analyze again
+                        </Text>
                       </Pressable>
 
                       <Pressable
-                        onPress={() => handleDelete(address)}
+                        onPress={() => requestDelete(address)}
                         disabled={deleting}
                         style={({ pressed }) => [
                           styles.buttonDanger,
@@ -169,6 +180,21 @@ export default function AddressesPage() {
           </View>
         )}
       </View>
+
+      {/* 🔴 CONFIRM DELETE MODAL */}
+      <ConfirmModal
+        visible={confirmOpen}
+        title="Delete address?"
+        message="This address and its saved reports will be permanently removed."
+        confirmLabel="Delete"
+        destructive
+        loading={!!deletingId}
+        onCancel={() => {
+          setConfirmOpen(false);
+          setTargetAddress(null);
+        }}
+        onConfirm={confirmDelete}
+      />
     </View>
   );
 }
@@ -179,7 +205,7 @@ export default function AddressesPage() {
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: theme.colors.canvas,
+    backgroundColor: theme.colors.canvasIvory,
   },
 
   container: {

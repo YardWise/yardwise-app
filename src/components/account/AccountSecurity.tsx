@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+
 import { theme } from "../../theme";
+import { ConfirmModal } from "../UI/ConfirmModal";
 import { Text } from "../UI/Text";
 
 export interface AccountSecurityProps {
@@ -9,74 +12,79 @@ export interface AccountSecurityProps {
   onTerms: () => void;
 }
 
-function RowButton({
-  label,
-  onPress,
-  destructive,
-}: {
-  label: string;
-  onPress: () => void;
-  destructive?: boolean;
-}) {
-  return (
-    <Pressable onPress={onPress} style={styles.row}>
-      <Text
-        variant="body"
-        style={[styles.rowText, destructive && styles.destructiveText]}
-      >
-        {label}
-      </Text>
-    </Pressable>
-  );
-}
-
 export function AccountSecurity({
   onLogout,
   onDeleteAccount,
   onPrivacy,
   onTerms,
 }: AccountSecurityProps) {
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  function requestDeleteAccount() {
+    setConfirmOpen(true);
+  }
+
+  function confirmDeleteAccount() {
+    setConfirmOpen(false);
+    onDeleteAccount();
+  }
+
   return (
-  <View style={styles.card}>
-       <Text variant="h3" style={styles.title}>
-         Security & legal
-       </Text>
- 
-       {/* ORIGINAL logout / delete (unchanged behavior) */}
-       <View style={styles.actions}>
-         <Pressable onPress={onLogout} style={styles.actionRow}>
-           <Text>Log out</Text>
-         </Pressable>
- 
-         <Pressable onPress={onDeleteAccount} style={styles.actionRow}>
-           <Text style={styles.destructiveText}>
-             Delete account
-           </Text>
-         </Pressable>
-       </View>
- 
-       {/* Divider */}
-       <View style={styles.divider} />
- 
-       {/* Legal links — NEW row style */}
-       <View style={styles.legalRow}>
-         <Pressable onPress={onPrivacy}>
-           <Text muted style={styles.legalText}>
-             Privacy policy
-           </Text>
-         </Pressable>
- 
-         <Text muted>•</Text>
- 
-         <Pressable onPress={onTerms}>
-           <Text muted style={styles.legalText}>
-             Terms of service
-           </Text>
-         </Pressable>
-       </View>
-     </View>
+    <View style={styles.card}>
+      <Text variant="h3" style={styles.title}>
+        Security & legal
+      </Text>
+
+      {/* Actions */}
+      <View style={styles.actions}>
+        <Pressable onPress={onLogout} style={styles.actionRow}>
+          <Text>Log out</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={requestDeleteAccount}
+          style={styles.actionRow}
+        >
+          <Text style={styles.destructiveText}>
+            Delete account
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Divider */}
+      <View style={styles.divider} />
+
+      {/* Legal links */}
+      <View style={styles.legalRow}>
+        <Pressable onPress={onPrivacy}>
+          <Text muted style={styles.legalText}>
+            Privacy policy
+          </Text>
+        </Pressable>
+
+        <Text muted>•</Text>
+
+        <Pressable onPress={onTerms}>
+          <Text muted style={styles.legalText}>
+            Terms of service
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* 🔴 CONFIRM DELETE MODAL */}
+      <ConfirmModal
+        visible={confirmOpen}
+        title="Delete your account?"
+        message="This will permanently delete your account, saved addresses, reports, and subscriptions. This action cannot be undone."
+        confirmLabel="Delete account"
+        destructive
+        onCancel={() => setConfirmOpen(false)}
+        onConfirm={confirmDeleteAccount}
+      />
+    </View>
   );
 }
+
 const styles = StyleSheet.create({
   card: {
     maxWidth: 1100,

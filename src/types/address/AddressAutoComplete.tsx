@@ -79,6 +79,8 @@ export const AddressAutocomplete = forwardRef<
         padding: "4px 8px",
         position: "relative",
         zIndex: 9999,
+        borderRadius: 10, 
+        boxShadow: "0 0 0 1px rgba(0,0,0,0.06)",
       }}
     />
   );

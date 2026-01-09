@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -15,6 +14,9 @@ import {
   deleteAccountReport,
   getAccountReports,
 } from "../../../src/services/accountApi";
+
+import { ConfirmModal } from "../../../src/components/UI/ConfirmModal";
+import { theme } from "../../../src/theme";
 
 /* ---------------------------------------------------
  * Helpers
@@ -51,13 +53,17 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
+  // 🔴 Confirm modal state
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [targetReport, setTargetReport] =
+    useState<ReportDoc | null>(null);
+
   const loadReports = useCallback(async () => {
     try {
       const res = await getAccountReports();
       setReports(res.reports ?? []);
     } catch (err) {
       console.error("[account/reports] load failed", err);
-      Alert.alert("Error", "Unable to load saved reports.");
     } finally {
       setLoading(false);
     }
@@ -67,37 +73,33 @@ export default function ReportsPage() {
     loadReports();
   }, [loadReports]);
 
-  const handleDelete = (report: ReportDoc) => {
-    Alert.alert(
-      "Delete report?",
-      "This report will be permanently removed.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              setDeletingId(report._id);
-              await deleteAccountReport(report._id);
-              setReports((prev) =>
-                prev.filter((r) => r._id !== report._id)
-              );
-            } catch (err) {
-              console.error("[account/reports] delete failed", err);
-              Alert.alert("Error", "Failed to delete report.");
-            } finally {
-              setDeletingId(null);
-            }
-          },
-        },
-      ]
-    );
-  };
+  function requestDelete(report: ReportDoc) {
+    setTargetReport(report);
+    setConfirmOpen(true);
+  }
 
-  const handleView = (report: ReportDoc) => {
+  async function confirmDelete() {
+    if (!targetReport) return;
+
+    setDeletingId(targetReport._id);
+
+    try {
+      await deleteAccountReport(targetReport._id);
+      setReports((prev) =>
+        prev.filter((r) => r._id !== targetReport._id)
+      );
+    } catch (err) {
+      console.error("[account/reports] delete failed", err);
+    } finally {
+      setDeletingId(null);
+      setConfirmOpen(false);
+      setTargetReport(null);
+    }
+  }
+
+  function handleView(report: ReportDoc) {
     router.push(`/account/reports/${report._id}`);
-  };
+  }
 
   const proReports = reports.filter((r) => r.isPro);
   const freeReports = reports.filter((r) => !r.isPro);
@@ -114,7 +116,9 @@ export default function ReportsPage() {
               pressed && { opacity: 0.7 },
             ]}
           >
-            <Text style={styles.backButtonText}>← Back to account</Text>
+            <Text style={styles.backButtonText}>
+              ← Back to account
+            </Text>
           </Pressable>
 
           <Text style={styles.title}>Saved Reports</Text>
@@ -133,7 +137,7 @@ export default function ReportsPage() {
                   reports={proReports}
                   deletingId={deletingId}
                   onView={handleView}
-                  onDelete={handleDelete}
+                  onDelete={requestDelete}
                 />
               )}
 
@@ -143,13 +147,28 @@ export default function ReportsPage() {
                   reports={freeReports}
                   deletingId={deletingId}
                   onView={handleView}
-                  onDelete={handleDelete}
+                  onDelete={requestDelete}
                 />
               )}
             </>
           )}
         </View>
       </View>
+
+      {/* 🔴 CONFIRM DELETE MODAL */}
+      <ConfirmModal
+        visible={confirmOpen}
+        title="Delete report?"
+        message="This report will be permanently removed."
+        confirmLabel="Delete"
+        destructive
+        loading={!!deletingId}
+        onCancel={() => {
+          setConfirmOpen(false);
+          setTargetReport(null);
+        }}
+        onConfirm={confirmDelete}
+      />
     </Screen>
   );
 }
@@ -226,12 +245,26 @@ function ReportCard({
       </Text>
 
       <View style={styles.actions}>
-        <Pressable onPress={onView}>
-          <Text style={styles.actionPrimary}>View</Text>
+        <Pressable
+          onPress={onView}
+          style={({ pressed }) => [
+            styles.buttonPrimary,
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <Text style={styles.buttonText}>View</Text>
         </Pressable>
 
-        <Pressable onPress={onDelete} disabled={deleting}>
-          <Text style={styles.actionDanger}>
+        <Pressable
+          onPress={onDelete}
+          disabled={deleting}
+          style={({ pressed }) => [
+            styles.buttonDanger,
+            pressed && { opacity: 0.8 },
+            deleting && { opacity: 0.5 },
+          ]}
+        >
+          <Text style={styles.buttonDangerText}>
             {deleting ? "Deleting…" : "Delete"}
           </Text>
         </Pressable>
@@ -260,7 +293,7 @@ function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
 }
 
 /* ---------------------------------------------------
- * Styles (MOBILE SAFE)
+ * Styles (MATCHES ADDRESSES)
  * --------------------------------------------------- */
 const styles = StyleSheet.create({
   page: {
@@ -284,7 +317,7 @@ const styles = StyleSheet.create({
   backButtonText: {
     fontSize: 14,
     fontWeight: "500",
-    color: "#166534",
+    color: theme.colors.deepForest,
   },
 
   title: {
@@ -317,41 +350,57 @@ const styles = StyleSheet.create({
   },
 
   card: {
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 12,
-    padding: 14,
+    backgroundColor: "#fff",
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: "#000",
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
     marginBottom: 12,
-    backgroundColor: "#FFFFFF",
   },
 
   reportTitle: {
     fontSize: 15,
-    lineHeight: 22,
+    fontWeight: "600",
     marginBottom: 4,
   },
 
   meta: {
     fontSize: 13,
-    color: "#6B7280",
-    marginBottom: 10,
+    color: theme.colors.muted,
+    marginBottom: 12,
   },
 
   actions: {
     flexDirection: "row",
-    gap: 16,
+    gap: 12,
   },
 
-  actionPrimary: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: "#166534",
+  buttonPrimary: {
+    backgroundColor: theme.colors.deepForest,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
   },
 
-  actionDanger: {
+  buttonDanger: {
+    backgroundColor: "#FEE2E2",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 999,
+  },
+
+  buttonText: {
+    color: "#fff",
     fontSize: 14,
     fontWeight: "500",
-    color: "#B91C1C",
+  },
+
+  buttonDangerText: {
+    color: "#7F1D1D",
+    fontSize: 14,
+    fontWeight: "500",
   },
 
   empty: {
@@ -362,8 +411,14 @@ const styles = StyleSheet.create({
 
   emptyText: {
     fontSize: 14,
-    color: "#6B7280",
+    color: theme.colors.muted,
     marginBottom: 16,
     textAlign: "center",
+  },
+
+  actionPrimary: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: theme.colors.deepForest,
   },
 });

@@ -36,6 +36,7 @@ export default function HeroSection({
         paddingBottom: 32,
         paddingHorizontal: 24,
         position: "relative",
+        zIndex: 100,
       }}
     >
       <View
@@ -81,16 +82,16 @@ export default function HeroSection({
             lawn care recommendations.
           </Text>
 
-          {/* INPUT + CTA CONTAINER */}
+          {/* INPUT + CTA ROW */}
           <View
             style={{
               flexDirection: isMobile ? "column" : "row",
-              alignItems: "stretch",
-              gap: 12,
+              alignItems: isMobile ? "stretch" : "center",
+              gap: isMobile ? 12 : 30, // explicit spacing
               position: "relative",
             }}
           >
-            {/* 🔥 INPUT LAYER (owns z-index) */}
+            {/* INPUT */}
             <View
               style={{
                 flex: 1,
@@ -107,7 +108,7 @@ export default function HeroSection({
               />
             </View>
 
-            {/* 🔥 CTA LAYER (explicitly BELOW on mobile) */}
+            {/* CTA */}
             <View
               style={{
                 position: "relative",
@@ -133,12 +134,8 @@ export default function HeroSection({
             width: "100%",
             maxWidth: isMobile ? 360 : 500,
             alignItems: "center",
-
-            // 🔥 REMOVE FROM STACKING CONTEST
             position: "relative",
-            zIndex: -1,
-
-            // 🔒 never intercept interactions
+            zIndex: isMobile ? -1 : 0,
             pointerEvents: "none",
           }}
         >
@@ -159,7 +156,6 @@ export default function HeroSection({
             />
           </video>
         </View>
-
       </View>
 
       {/* SEPARATOR */}

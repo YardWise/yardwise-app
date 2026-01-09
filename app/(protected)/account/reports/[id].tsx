@@ -14,8 +14,10 @@ import {
 import Screen from "../../../../src/components/Layout/Screen";
 import RecommendationTabs from "../../../../src/components/recommendation/RecommendationTabs";
 import {
+  consumeProCredit,
   exportAccountReport,
   getAccountReportById,
+  getAccountSummary,
 } from "../../../../src/services/accountApi";
 
 /* ---------------------------------------------------
@@ -25,21 +27,10 @@ export type ReportDoc = {
   _id: string;
   userId: string;
   createdAt?: string;
-
-  // How the report was generated
   reportType: "free" | "pro";
-
-  // Entitlement (authoritative)
   proUnlocked: boolean;
-
   addressKey?: string;
-
-  // Engine output
   data: {
-    query?: any;
-    geocode?: any;
-    scores?: any;
-    recommendations?: any;
     metadata?: {
       inference?: {
         tier?: "free" | "pro";
@@ -52,7 +43,7 @@ export type ReportDoc = {
 };
 
 /* ---------------------------------------------------
- * Export handler
+ * Export handler (pure helper)
  * -------------------------------------------------- */
 async function handleExport(reportId: string) {
   try {
@@ -93,7 +84,7 @@ export default function ReportDetailPage() {
   const params = useLocalSearchParams();
 
   /* ------------------------------------
-   * Resolve reportId safely
+   * Resolve reportId
    * ---------------------------------- */
   const reportId = useMemo(() => {
     if (typeof params.id === "string") return params.id;
@@ -102,53 +93,91 @@ export default function ReportDetailPage() {
   }, [params.id]);
 
   const [report, setReport] = useState<ReportDoc | null>(null);
+  const [accountSummary, setAccountSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   /* ------------------------------------
    * Load report
    * ---------------------------------- */
   useEffect(() => {
-    if (typeof reportId !== "string") return;
+    if (!reportId) return;
 
-    let isMounted = true;
+    let mounted = true;
     setLoading(true);
-    setReport(null);
 
-    async function load() {
+    (async () => {
       try {
         const res = await getAccountReportById(reportId);
-        if (isMounted) setReport(res);
-      } catch (err) {
-        console.error("[account/reports/:id] load failed", err);
+        if (mounted) setReport(res);
+      } catch {
         Alert.alert("Error", "Unable to load report.");
       } finally {
-        if (isMounted) setLoading(false);
+        if (mounted) setLoading(false);
       }
-    }
+    })();
 
-    load();
     return () => {
-      isMounted = false;
+      mounted = false;
     };
   }, [reportId]);
 
   /* ------------------------------------
-   * Entitlement + inference normalization
+   * Load account entitlement
+   * ---------------------------------- */
+  useEffect(() => {
+    let mounted = true;
+
+    (async () => {
+      try {
+        const summary = await getAccountSummary();
+        if (mounted) setAccountSummary(summary);
+      } catch {
+        // fail closed
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  /* ------------------------------------
+   * Upgrade handler (MUST live here)
+   * ---------------------------------- */
+  async function handleUpgrade(reportId: string) {
+    try {
+      await consumeProCredit(reportId);
+
+      // Reload report so UI flips to Pro
+      const updated = await getAccountReportById(reportId);
+      setReport(updated);
+    } catch (err: any) {
+      Alert.alert(
+        "Upgrade failed",
+        err.message ?? "Unable to upgrade report."
+      );
+    }
+  }
+
+  /* ------------------------------------
+   * Derived state
    * ---------------------------------- */
   const isPro = report?.proUnlocked === true;
+
+  const hasProCredits =
+    (accountSummary?.entitlement?.proCredits ?? 0) > 0;
+
+  const canUpgrade = !isPro && hasProCredits;
 
   const patchedData = useMemo(() => {
     if (!report?.data) return report?.data;
 
-    const existingMetadata = report.data.metadata ?? {};
-    const existingInference = existingMetadata.inference ?? {};
-
     return {
       ...report.data,
       metadata: {
-        ...existingMetadata,
+        ...report.data.metadata,
         inference: {
-          ...existingInference,
+          ...report.data.metadata?.inference,
           tier: isPro ? "pro" : "free",
         },
       },
@@ -185,18 +214,13 @@ export default function ReportDetailPage() {
     <Screen>
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.container}>
-          {/* Back */}
           <Pressable
             onPress={() => router.push("/account/reports")}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && { opacity: 0.7 },
-            ]}
+            style={styles.backButton}
           >
             <Text style={styles.backButtonText}>← Back to reports</Text>
           </Pressable>
 
-          {/* Header */}
           <View style={styles.header}>
             <Text style={styles.title}>Lawn Report</Text>
             <Text style={styles.meta}>
@@ -207,33 +231,52 @@ export default function ReportDetailPage() {
             </Text>
           </View>
 
-          {/* Report content */}
           <RecommendationTabs data={patchedData} />
 
-          {/* Export */}
           <View style={styles.exportContainer}>
-            <Pressable
-              onPress={() => handleExport(report._id)}
-              disabled={!isPro}
-              style={({ pressed }) => [
-                styles.exportButton,
-                !isPro && styles.exportButtonDisabled,
-                pressed && isPro && { opacity: 0.85 },
-              ]}
-            >
-              <Text
+            <View style={styles.exportRow}>
+              <Pressable
+                onPress={() => handleExport(report._id)}
+                disabled={!isPro}
                 style={[
-                  styles.exportText,
-                  !isPro && styles.exportTextDisabled,
+                  styles.exportButton,
+                  !isPro && styles.exportButtonDisabled,
                 ]}
               >
-                Export PDF
-              </Text>
-            </Pressable>
+                <Text
+                  style={[
+                    styles.exportText,
+                    !isPro && styles.exportTextDisabled,
+                  ]}
+                >
+                  Export PDF
+                </Text>
+              </Pressable>
 
-            {!isPro && (
+              {!isPro && (
+                <Pressable
+                  disabled={!canUpgrade}
+                  onPress={() => handleUpgrade(report._id)}
+                  style={[
+                    styles.upgradeButton,
+                    !canUpgrade && styles.upgradeButtonDisabled,
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.upgradeText,
+                      !canUpgrade && styles.upgradeTextDisabled,
+                    ]}
+                  >
+                    Upgrade to Pro
+                  </Text>
+                </Pressable>
+              )}
+            </View>
+
+            {!isPro && !hasProCredits && (
               <Text style={styles.exportHint}>
-                PDF export is available for Pro reports.
+                Purchase a Pro report to unlock upgrades.
               </Text>
             )}
           </View>
@@ -250,7 +293,6 @@ const styles = StyleSheet.create({
   page: {
     paddingBottom: 32,
   },
-
   container: {
     width: "100%",
     maxWidth: 1100,
@@ -258,71 +300,77 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 20,
   },
-
   backButton: {
     marginBottom: 12,
-    alignSelf: "flex-start",
   },
-
   backButtonText: {
     fontSize: 14,
     fontWeight: "500",
     color: "#166534",
   },
-
   header: {
     marginBottom: 16,
   },
-
   title: {
     fontSize: 20,
     fontWeight: "600",
-    marginBottom: 4,
   },
-
   meta: {
     fontSize: 13,
     color: "#6B7280",
   },
-
   exportContainer: {
     marginTop: 24,
     alignItems: "center",
   },
-
+  exportRow: {
+    flexDirection: "row",
+    gap: 12,
+  },
   exportButton: {
     paddingVertical: 12,
     paddingHorizontal: 24,
     borderRadius: 12,
     backgroundColor: "#166534",
   },
-
   exportButtonDisabled: {
     backgroundColor: "#D1D5DB",
   },
-
   exportText: {
     color: "#FFFFFF",
     fontWeight: "600",
     fontSize: 14,
   },
-
   exportTextDisabled: {
     color: "#6B7280",
   },
-
+  upgradeButton: {
+    paddingVertical: 12,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    backgroundColor: "#0F766E",
+  },
+  upgradeButtonDisabled: {
+    backgroundColor: "#D1D5DB",
+  },
+  upgradeText: {
+    color: "#FFFFFF",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+  upgradeTextDisabled: {
+    color: "#6B7280",
+  },
   exportHint: {
     marginTop: 8,
     fontSize: 12,
     color: "#6B7280",
   },
-
   center: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
-
   errorText: {
     fontSize: 14,
     color: "#B91C1C",

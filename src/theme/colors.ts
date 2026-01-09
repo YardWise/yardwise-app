@@ -21,6 +21,8 @@ export const colors = {
   warn: "#D77F34",
   error: "#C0392B",
 
+  muted: "#6B7280",
+
   // Text
   textPrimary: "#1A1A1A",
   textSecondary: "#666666",

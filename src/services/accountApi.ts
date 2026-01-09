@@ -317,3 +317,17 @@ export async function resumeSubscription() {
   );
 }
 
+export async function consumeProCredit(reportId: string) {
+  const token = getAccessToken();
+  if (!token) throw new Error("No token");
+
+  const res = await axios.post(
+    `${API_BASE}/account/reports/${reportId}/consume-credit`,
+    {},
+    {
+      headers: { Authorization: `Bearer ${token}` },
+    }
+  );
+
+  return res.data;
+}
