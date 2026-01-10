@@ -1,5 +1,5 @@
-import React, { useRef, useState } from "react";
-import { View, useWindowDimensions } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Image, Platform, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { AddressAutocomplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
@@ -21,12 +21,33 @@ export default function HeroSection({
   const isMobile = width < 900;
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [ready, setReady] = useState(false);
 
   const handleButtonPress = () => {
     const webValue = autocompleteRef.current?.getValue?.();
     const finalAddress = webValue || address || "";
     onSubmit(finalAddress);
   };
+
+  /**
+   * Safari mobile browser fix:
+   * - Wait one paint before mounting video + web components
+   * - Desktop is unaffected
+   */
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  /**
+   * Autoplay video AFTER mount (Safari-safe)
+   */
+  useEffect(() => {
+    if (!ready || Platform.OS !== "web") return;
+
+    const v = document.querySelector("video");
+    if (v) v.play().catch(() => {});
+  }, [ready]);
 
   return (
     <View
@@ -51,7 +72,7 @@ export default function HeroSection({
           position: "relative",
         }}
       >
-        {/* LEFT — COPY + INPUT */}
+        {/* LEFT */}
         <View
           style={{
             flex: 1,
@@ -82,39 +103,45 @@ export default function HeroSection({
             lawn care recommendations.
           </Text>
 
-          {/* INPUT + CTA ROW */}
+          {/* Invisible focus anchor (Safari quirk) */}
+          {Platform.OS === "web" && (
+            <input
+              tabIndex={-1}
+              style={{
+                position: "absolute",
+                opacity: 0,
+                height: 0,
+                width: 0,
+              }}
+            />
+          )}
+
+          {/* INPUT + CTA */}
           <View
             style={{
               flexDirection: isMobile ? "column" : "row",
               alignItems: isMobile ? "stretch" : "center",
-              gap: isMobile ? 12 : 30, // explicit spacing
+              gap: isMobile ? 12 : 30,
               position: "relative",
             }}
           >
-            {/* INPUT */}
-            <View
-              style={{
-                flex: 1,
-                position: "relative",
-                zIndex: 50, // dropdown anchor
-              }}
-            >
-              <AddressAutocomplete
-                ref={autocompleteRef}
-                address={address}
-                setAddress={setAddress}
-                onSubmit={onSubmit}
-                onDropdownOpen={setDropdownOpen}
-              />
+            <View style={{ flex: 1, position: "relative", zIndex: 50 }}>
+              {ready && (
+                <AddressAutocomplete
+                  ref={autocompleteRef}
+                  address={address}
+                  setAddress={setAddress}
+                  onSubmit={onSubmit}
+                  onDropdownOpen={setDropdownOpen}
+                />
+              )}
             </View>
 
-            {/* CTA */}
             <View
               style={{
                 position: "relative",
                 zIndex: isMobile ? 1 : 10,
-                pointerEvents:
-                  dropdownOpen && isMobile ? "none" : "auto",
+                pointerEvents: dropdownOpen && isMobile ? "none" : "auto",
                 alignSelf: isMobile ? "stretch" : "center",
               }}
             >
@@ -127,7 +154,7 @@ export default function HeroSection({
           </View>
         </View>
 
-        {/* RIGHT — ANIMATION */}
+        {/* RIGHT — MEDIA */}
         <View
           style={{
             flex: 1,
@@ -139,22 +166,34 @@ export default function HeroSection({
             pointerEvents: "none",
           }}
         >
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            style={{
-              width: "100%",
-              maxWidth: 480,
-              borderRadius: 16,
-            }}
-          >
-            <source
-              src="/animations/landing/yardwise-owl-hp-animated-v2-cropped.mp4"
-              type="video/mp4"
+          {ready && Platform.OS === "web" ? (
+            <video
+              loop
+              muted
+              playsInline
+              preload="none"
+              style={{
+                width: "100%",
+                maxWidth: 480,
+                borderRadius: 16,
+              }}
+            >
+              <source
+                src="/animations/landing/yardwise-owl-hp-animated-v2-cropped.mp4"
+                type="video/mp4"
+              />
+            </video>
+          ) : (
+            <Image
+              source={require("../../../assets/images/landing/yardwise-owl-hp-search.png")}
+              style={{
+                width: "100%",
+                maxWidth: 320,
+                height: 320,
+                resizeMode: "contain",
+              }}
             />
-          </video>
+          )}
         </View>
       </View>
 

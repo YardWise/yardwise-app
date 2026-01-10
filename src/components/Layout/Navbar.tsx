@@ -9,46 +9,46 @@ import {
   Pressable,
   StyleSheet,
   View,
-  useWindowDimensions
+  useWindowDimensions,
 } from "react-native";
 import { useAuth } from "../../auth/AuthContext";
 import { logoutSession } from "../../services/authApi";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-export default function NavBar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [learnOpen, setLearnOpen] = useState(false);
+/* ================= CONSTANTS ================= */
 
+const MOBILE_HEADER_HEIGHT = 60;
+
+/* ================= COMPONENT ================= */
+
+export default function NavBar() {
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
 
-  // --- Animated values ---
-  const scrollY = useRef(new Animated.Value(0)).current;
-  const slideDown = useRef(new Animated.Value(-50)).current;
-  const mobileMenuHeight = useRef(new Animated.Value(0)).current;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [learnOpen, setLearnOpen] = useState(false);
 
-  // --- AUTH
   const { user, accessToken, clearAuth } = useAuth();
 
-  // --- Scroll listener (web only) ---
+  /* ---------------- Desktop-only scroll animation (UNCHANGED) ---------------- */
+
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const slideDown = useRef(new Animated.Value(-50)).current;
+
   useEffect(() => {
-    if (Platform.OS === "web") {
-      const container =
+    if (Platform.OS === "web" && !isMobile) {
+      const el =
         document.scrollingElement ||
         document.documentElement ||
         document.body;
 
-      const handler = () => {
-        scrollY.setValue(container.scrollTop);
-      };
-
-      container.addEventListener("scroll", handler);
-      return () => container.removeEventListener("scroll", handler);
+      const handler = () => scrollY.setValue(el.scrollTop);
+      el.addEventListener("scroll", handler);
+      return () => el.removeEventListener("scroll", handler);
     }
-  }, []);
+  }, [isMobile]);
 
-  // --- Interpolations based on scroll ---
   const shrinkHeight = scrollY.interpolate({
     inputRange: [0, 120],
     outputRange: [80, 60],
@@ -67,7 +67,6 @@ export default function NavBar() {
     extrapolate: "clamp",
   });
 
-  // --- Navbar slide-down animation on mount ---
   useEffect(() => {
     Animated.timing(slideDown, {
       toValue: 0,
@@ -77,229 +76,199 @@ export default function NavBar() {
     }).start();
   }, []);
 
-  // --- Mobile menu expand/collapse ---
+  /* ---------------- Mobile scroll lock ---------------- */
+
   useEffect(() => {
-    Animated.timing(mobileMenuHeight, {
-      toValue: menuOpen ? 200 : 0,
-      duration: 220,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: false,
-    }).start();
-  }, [menuOpen]);
+    if (Platform.OS !== "web") return;
+
+    document.body.style.overflow =
+      menuOpen && isMobile ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen, isMobile]);
 
   async function handleLogout() {
     try {
-      if (accessToken) {
-        await logoutSession(accessToken);
-      }
-    } catch (err) {
-      console.warn("Logout failed, clearing session anyway");
+      if (accessToken) await logoutSession(accessToken);
+    } catch {
+      // noop
     } finally {
       clearAuth();
+      setMenuOpen(false);
       router.replace("/");
     }
   }
 
+  /* ================= RENDER ================= */
+
   return (
-    <Animated.View
-      style={[
-        styles.stickyWrapper,
-        {
-          height: shrinkHeight,
-          paddingVertical: shrinkPadding,
-          shadowOpacity,
-          transform: [{ translateY: slideDown }],
-        },
-      ]}
-    >
-      <View style={styles.inner}>
-        <View style={styles.row}>
-          {/* Logo */}
-          <Link href="/" style={styles.logoRow}>
-            <View>
+    <>
+      {/* ================= NAVBAR ================= */}
+
+      <Animated.View
+        style={[
+          styles.stickyWrapper,
+          !isMobile && {
+            height: shrinkHeight,
+            paddingVertical: shrinkPadding,
+            shadowOpacity,
+            transform: [{ translateY: slideDown }],
+          },
+        ]}
+      >
+        <View style={styles.inner}>
+          <View style={styles.row}>
+            {/* Brand */}
+            <Link
+              href="/"
+              style={[
+                styles.logoRow,
+                isMobile && styles.mobileBrandRow,
+              ]}
+            >
               <Image
                 source={require("../../../assets/images/layout/yardwise-owl-trans.png")}
-                style={styles.logoImage}
+                style={
+                  isMobile
+                    ? styles.mobileLogoImage
+                    : styles.logoImage
+                }
                 resizeMode="contain"
               />
-            </View>
-            <View>
-              <Text style={styles.logo}>YardWise</Text>
-            </View>
-          </Link>
-
-          {/* Desktop Links */}
-          {!isMobile && (
-            <View style={styles.desktopLinks}>
-              <Link href="/how-it-works">
-                <Pressable>
-                  <Text>How It Works</Text>
-                </Pressable>
-              </Link>
-
-              <Link href="/pricing">
-                <Pressable>
-                  <Text>Pricing</Text>
-                </Pressable>
-              </Link>
-
-              <Link href="/about">
-                <Pressable>
-                  <Text>About</Text>
-                </Pressable>
-              </Link>
-
-              {/* Learn Dropdown */}
-              <View
-                style={styles.learnWrapper as any}
-                onMouseEnter={() => setLearnOpen(true)}
-                onMouseLeave={() => setLearnOpen(false)}
+              <Text
+                style={
+                  isMobile
+                    ? styles.mobileBrandText
+                    : styles.logo
+                }
               >
-                <Pressable style={styles.learnTrigger}>
-                  <Text>Learn</Text>
-                  <Ionicons
-                    name="chevron-down-outline"
-                    size={16}
-                    color={theme.colors.textPrimary}
-                    style={[
-                      styles.chevron,
-                      learnOpen && styles.chevronOpen,
-                    ]}
-                  />
-                </Pressable>
+                YardWise
+              </Text>
+            </Link>
 
-                {learnOpen && (
-                  <View style={styles.learnDropdown}>
-                    <Link href="/learn/articles">
-                      <Pressable style={styles.dropdownItem}>
-                        <Text>Articles</Text>
-                      </Pressable>
-                    </Link>
+            {/* DESKTOP MENU (UNCHANGED) */}
+            {!isMobile && (
+              <>
+                <View style={styles.desktopLinks}>
+                  <Link href="/how-it-works"><Pressable><Text>How It Works</Text></Pressable></Link>
+                  <Link href="/pricing"><Pressable><Text>Pricing</Text></Pressable></Link>
+                  <Link href="/about"><Pressable><Text>About</Text></Pressable></Link>
 
-                    <Link href="/learn/news">
-                      <Pressable style={styles.dropdownItem}>
-                        <Text>News</Text>
-                      </Pressable>
-                    </Link>
+                  <View
+                    style={styles.learnWrapper as any}
+                    onMouseEnter={() => setLearnOpen(true)}
+                    onMouseLeave={() => setLearnOpen(false)}
+                  >
+                    <Pressable style={styles.learnTrigger}>
+                      <Text>Learn</Text>
+                      <Ionicons
+                        name="chevron-down-outline"
+                        size={16}
+                        style={[
+                          styles.chevron,
+                          learnOpen && styles.chevronOpen,
+                        ]}
+                      />
+                    </Pressable>
+
+                    {learnOpen && (
+                      <View style={styles.learnDropdown}>
+                        <Link href="/learn/articles"><Pressable style={styles.dropdownItem}><Text>Articles</Text></Pressable></Link>
+                        <Link href="/learn/news"><Pressable style={styles.dropdownItem}><Text>News</Text></Pressable></Link>
+                      </View>
+                    )}
                   </View>
-                )}
-              </View>
-            </View>
-          )}
+                </View>
 
-          {/* Desktop CTA */}
-          {!isMobile && (
-            <View style={styles.desktopCTA}>
-              {user && (
-                <Link href="/account">
-                  <Pressable>
-                    <Text>Account</Text>
-                  </Pressable>
-                </Link>
-              )}
+                <View style={styles.desktopCTA}>
+                  {user && (
+                    <Link href="/account"><Pressable><Text>Account</Text></Pressable></Link>
+                  )}
+                  {user ? (
+                    <Pressable onPress={handleLogout}><Text>Log out</Text></Pressable>
+                  ) : (
+                    <Link href="/login"><Pressable><Text>Log in</Text></Pressable></Link>
+                  )}
+                  <Link href="/recommend">
+                    <Pressable style={styles.getStarted}>
+                      <Text style={{ color: "#fff" }}>Get Report</Text>
+                    </Pressable>
+                  </Link>
+                </View>
+              </>
+            )}
 
-              {user ? (
-                <Pressable onPress={handleLogout}>
-                  <Text>Log out</Text>
-                </Pressable>
-              ) : (
-                <Link href="/login">
-                  <Pressable>
-                    <Text>Log in</Text>
-                  </Pressable>
-                </Link>
-              )}
-
-              <Link href="/recommend">
-                <Pressable style={styles.getStarted}>
-                  <Text style={{ color: "#fff" }}>Get Report</Text>
-                </Pressable>
-              </Link>
-            </View>
-          )}
-
-          {/* Mobile Menu Toggle */}
-          {isMobile && (
-            <Pressable onPress={() => setMenuOpen(!menuOpen)}>
-              <Ionicons
-                name={menuOpen ? "close" : "menu"}
-                size={32}
-                color={theme.colors.textPrimary}
-              />
-            </Pressable>
-          )}
+            {/* MOBILE TOGGLE */}
+            {isMobile && (
+              <Pressable onPress={() => setMenuOpen(true)}>
+                <Ionicons name="menu" size={32} />
+              </Pressable>
+            )}
+          </View>
         </View>
+      </Animated.View>
 
-        {/* Mobile Menu */}
-        {isMobile && (
-          <Animated.View
-            style={[styles.mobileMenu, { height: mobileMenuHeight }]}
-          >
+      {/* ================= MOBILE MENU SHEET ================= */}
+
+      {isMobile && menuOpen && (
+        <View style={styles.mobileOverlay}>
+          <Pressable
+            style={styles.backdrop}
+            onPress={() => setMenuOpen(false)}
+          />
+
+          <View style={styles.mobilePanel}>
+            <View style={styles.mobileHeader}>
+              <View style={styles.mobileBrandRow}>
+                <Image
+                  source={require("../../../assets/images/layout/yardwise-owl-trans.png")}
+                  style={styles.mobileLogoImage}
+                  resizeMode="contain"
+                />
+                <Text style={styles.mobileBrandText}>YardWise</Text>
+              </View>
+
+              <Pressable onPress={() => setMenuOpen(false)}>
+                <Ionicons name="close" size={28} />
+              </Pressable>
+            </View>
+
             <View style={styles.mobileMenuInner}>
-              <Link href="/how-it-works">
-                <Pressable>
-                  <Text style={styles.mobileLink}>How It Works</Text>
-                </Pressable>
-              </Link>
+              <Link href="/how-it-works" onPress={() => setMenuOpen(false)}><Pressable><Text style={styles.mobileLink}>How It Works</Text></Pressable></Link>
+              <Link href="/pricing" onPress={() => setMenuOpen(false)}><Pressable><Text style={styles.mobileLink}>Pricing</Text></Pressable></Link>
+              <Link href="/about" onPress={() => setMenuOpen(false)}><Pressable><Text style={styles.mobileLink}>About</Text></Pressable></Link>
 
-              <Link href="/pricing">
-                <Pressable>
-                  <Text style={styles.mobileLink}>Pricing</Text>
-                </Pressable>
-              </Link>
+              <View style={styles.divider} />
 
-              <Link href="/about">
-                <Pressable>
-                  <Text style={styles.mobileLink}>About</Text>
-                </Pressable>
-              </Link>
+              <Link href="/learn/articles" onPress={() => setMenuOpen(false)}><Pressable><Text style={styles.mobileLink}>Articles</Text></Pressable></Link>
+              <Link href="/learn/news" onPress={() => setMenuOpen(false)}><Pressable><Text style={styles.mobileLink}>News</Text></Pressable></Link>
 
-              <Link href="/learn/articles">
-                <Pressable>
-                  <Text style={styles.mobileLink}>Articles</Text>
-                </Pressable>
-              </Link>
-
-              <Link href="/learn/news">
-                <Pressable>
-                  <Text style={styles.mobileLink}>News</Text>
-                </Pressable>
-              </Link>
-
-              {user && (
-                <Link href="/account">
-                  <Pressable>
-                    <Text>Account</Text>
-                  </Pressable>
-                </Link>
-              )}
+              <View style={styles.divider} />
 
               {user ? (
-                <Pressable onPress={handleLogout}>
-                  <Text style={styles.mobileLink}>Log out</Text>
-                </Pressable>
+                <Pressable onPress={handleLogout}><Text style={styles.mobileLink}>Log out</Text></Pressable>
               ) : (
-                <Link href="/login">
-                  <Pressable>
-                    <Text style={styles.mobileLink}>Log in</Text>
-                  </Pressable>
-                </Link>
+                <Link href="/login" onPress={() => setMenuOpen(false)}><Pressable><Text style={styles.mobileLink}>Log in</Text></Pressable></Link>
               )}
 
-              <Link href="/recommend">
+              <Link href="/recommend" onPress={() => setMenuOpen(false)}>
                 <Pressable style={styles.mobileCTA}>
-                  <Text style={{ color: "#fff", fontSize: 18 }}>
-                    Get Report
+                  <Text style={styles.mobileCTAText}>
+                    Get Your Soil Report
                   </Text>
                 </Pressable>
               </Link>
             </View>
-          </Animated.View>
-        )}
-      </View>
-    </Animated.View>
+          </View>
+        </View>
+      )}
+    </>
   );
 }
+
+/* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
   stickyWrapper: {
@@ -309,9 +278,11 @@ const styles = StyleSheet.create({
     right: 0,
     zIndex: 2000,
     backgroundColor: theme.colors.canvasIvory,
+    height: MOBILE_HEADER_HEIGHT,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowRadius: 8,
+    shadowOpacity: 0.35,
   },
 
   inner: {
@@ -325,12 +296,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
+    height: MOBILE_HEADER_HEIGHT,
   },
 
-  logo: {
-    fontSize: 28,
-    fontWeight: "600",
-    color: theme.colors.textPrimary,
+  logoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    display: "flex",
   },
 
   logoImage: {
@@ -338,10 +311,28 @@ const styles = StyleSheet.create({
     height: 50,
   },
 
-  logoRow: {
+  logo: {
+    fontSize: 28,
+    fontWeight: "600",
+  },
+
+  mobileBrandRow: {
     flexDirection: "row",
     alignItems: "center",
-    display: "flex",
+    gap: 12,
+    height: MOBILE_HEADER_HEIGHT,
+  },
+
+  mobileLogoImage: {
+    width: 50,
+    height: 50,
+    maxHeight: 50, 
+  },
+
+  mobileBrandText: {
+    fontSize: 22,
+    fontWeight: "600",
+    lineHeight: 26,
   },
 
   desktopLinks: {
@@ -363,24 +354,10 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
 
-  learnWrapper: {
-    position: "relative",
-  },
-
-  learnTrigger: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
-
-  chevron: {
-    marginTop: 1,
-    opacity: 0.7,
-  },
-
-  chevronOpen: {
-    transform: [{ rotate: "180deg" }],
-  },
+  learnWrapper: { position: "relative" },
+  learnTrigger: { flexDirection: "row", alignItems: "center", gap: 6 },
+  chevron: { opacity: 0.7 },
+  chevronOpen: { transform: [{ rotate: "180deg" }] },
 
   learnDropdown: {
     position: "absolute",
@@ -393,7 +370,6 @@ const styles = StyleSheet.create({
     shadowColor: "#000",
     shadowOpacity: 0.08,
     shadowRadius: 12,
-    elevation: 4,
     zIndex: 3000,
   },
 
@@ -402,26 +378,67 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
 
-  mobileMenu: {
-    overflow: "hidden",
-    marginTop: 12,
+  mobileOverlay: {
+    position: "fixed",
+    inset: 0,
+    zIndex: 3000,
+  },
+
+  backdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(20, 40, 80, 0.55)",
+  },
+
+  mobilePanel: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: theme.colors.canvasIvory,
+    paddingHorizontal: 24,
+    paddingBottom: 28,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    maxHeight: "90vh",
+  },
+
+  mobileHeader: {
+    height: MOBILE_HEADER_HEIGHT,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 24,
+    overflow: "hidden", // ✅ prevents owl overflow
   },
 
   mobileMenuInner: {
-    paddingVertical: 10,
-    gap: 18,
-    backgroundColor: theme.colors.canvasIvory,
+    gap: 22,
   },
 
   mobileLink: {
-    fontSize: 18,
+    fontSize: 20,
+    paddingVertical: 4,
+  },
+
+  divider: {
+    height: 1,
+    backgroundColor: "rgba(0,0,0,0.08)",
+    marginVertical: 16,
   },
 
   mobileCTA: {
     backgroundColor: theme.colors.moss,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    marginTop: 10,
+    borderRadius: 24,
+    alignItems: "center",
+    paddingTop: 14,
+    paddingBottom: 14,
+    paddingLeft: 15,
+    paddingRight: 15, 
+  },
+
+  mobileCTAText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });

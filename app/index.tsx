@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 
 import CTASection from "@/src/components/hero/ctaSection";
@@ -17,6 +17,15 @@ import { theme } from "../src/theme";
 
 export default function HomeScreen() {
   const [address, setAddress] = useState("");
+
+  useEffect(() => {
+    // Disable Safari back-forward cache for this page
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) {
+        window.location.reload();
+      }
+    });
+  }, []);
   
   const onSubmit = (manualAddress?: string) => {
     // 1. Prioritize the passed string, then fallback to state

@@ -1,8 +1,9 @@
 import axios from "axios";
 import { getAccessToken } from "./tokenStorage";
 
-const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:3000/v1";
+const API_BASE = "https://exclamatory-denice-nontractably.ngrok-free.dev/v1";
+
+
 
 export type AccountProvider = "magic" | "google" | "microsoft";
 

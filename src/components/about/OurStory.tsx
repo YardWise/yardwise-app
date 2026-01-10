@@ -41,7 +41,7 @@ export default function OurStory() {
         {/* RIGHT COLUMN — COPY */}
         <View style={styles.rightColumn}>
           <Text style={styles.textModifications}>
-            YardWise began with a simple problem: having a lawn for the first time
+            YardWise began with a common problem: having a lawn for the first time
             and not knowing what to do with it.
           </Text>
 

@@ -8,7 +8,7 @@ import {
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-export default function RecommendationHeader({ geocode, scores }) {
+export default function RecommendationHeader() {
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
 
