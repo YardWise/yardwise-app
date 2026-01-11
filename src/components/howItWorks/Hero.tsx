@@ -89,7 +89,10 @@ function Step({
   showArrow,
 }: StepProps) {
   return (
-    <View style={styles.stepWrapper}>
+    <View 
+      style={[styles.stepWrapper,
+        isMobile && { paddingTop: 16 }
+      ]}>
       <View
         style={[
           styles.step,

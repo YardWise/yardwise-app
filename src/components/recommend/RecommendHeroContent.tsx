@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import React, { useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
-import { AddressAutocomplete } from "../../types/address/AddressAutoComplete";
+import { AddressAutoComplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
@@ -44,7 +44,7 @@ export default function RecommendHeroContent() {
       </Text>
 
       <View style={styles.inputRow}>
-        <AddressAutocomplete
+        <AddressAutoComplete
           ref={autocompleteRef}
           address={address}
           setAddress={setAddress}

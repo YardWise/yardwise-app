@@ -23,7 +23,12 @@ export default function RecommendHeroLayout() {
       : null;
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        isMobile && styles.containerMobile,
+      ]}
+    >
       <View style={[styles.grid, isMobile && styles.gridMobile]}>
         {/* LEFT */}
         <View style={[styles.leftColumn, isMobile && styles.leftColumnMobile]}>
@@ -54,6 +59,10 @@ const styles = StyleSheet.create({
   container: {
     width: "100%",
     alignItems: "center",
+  },
+
+  containerMobile: {
+    paddingTop: 90,
   },
 
   grid: {

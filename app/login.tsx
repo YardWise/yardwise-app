@@ -7,17 +7,17 @@ import AuthLayout from "../src/components/auth/AuthLayout";
 export default function LoginPage() {
   const { status } = useAuth();
 
-  // 🔄 While auth state is resolving, render nothing
+  // While auth state is resolving, render nothing
   if (status === "hydrating" || status === "refreshing") {
     return null;
   }
 
-  // ✅ Already logged in → never allow /login
+  // Already logged in → never allow /login
   if (status === "authenticated") {
     return <Redirect href="/account" />;
   }
 
-  // ❌ Not logged in → show login UI
+  // Not logged in → show login UI
   return (
     <Screen>
       <AuthLayout onExit={() => router.replace("/")} />

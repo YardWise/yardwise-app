@@ -17,12 +17,12 @@ import {
 import { AuthProvider } from "../src/auth/AuthContext";
 import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
-import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteHack";
-import { ThemeProvider } from "../src/theme/ThemeProvider";
 import {
   initAnalytics,
   trackPageView,
 } from "../src/services/analytics";
+import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteHack";
+import { ThemeProvider } from "../src/theme/ThemeProvider";
 const NAVBAR_HEIGHT = 80;
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
 
   scrollContent: {
-    paddingTop: NAVBAR_HEIGHT,
+    // paddingTop: NAVBAR_HEIGHT,
     minHeight: SCREEN_HEIGHT,
   },
 

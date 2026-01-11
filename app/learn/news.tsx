@@ -16,7 +16,7 @@ export default function NewsScreen() {
         <ScrollView
           contentContainerStyle={{
             paddingHorizontal: isMobile ? 16 : 64,
-            paddingVertical: isMobile ? 24 : 80,
+            paddingVertical: isMobile ? 85 : 80,
             alignItems: "center",
           }}
         >

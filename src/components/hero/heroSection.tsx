@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Image, Platform, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
-import { AddressAutocomplete } from "../../types/address/AddressAutoComplete";
+import { AddressAutoComplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
@@ -53,7 +53,7 @@ export default function HeroSection({
     <View
       style={{
         width: "100%",
-        paddingTop: isMobile ? 80 : 120,
+        paddingTop: isMobile ? 90 : 120,
         paddingBottom: 32,
         paddingHorizontal: 24,
         position: "relative",
@@ -127,7 +127,7 @@ export default function HeroSection({
           >
             <View style={{ flex: 1, position: "relative", zIndex: 50 }}>
               {ready && (
-                <AddressAutocomplete
+                <AddressAutoComplete
                   ref={autocompleteRef}
                   address={address}
                   setAddress={setAddress}

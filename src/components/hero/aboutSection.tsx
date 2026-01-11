@@ -44,9 +44,9 @@ export default function SoilInsightsSection() {
 
         {/* Text */}
         <View style={styles.textContainer}>
-          <Text variant="caption" style={styles.eyebrow}>
+          {/* <Text variant="caption" style={styles.eyebrow}>
             02 — PRODUCT
-          </Text>
+          </Text> */}
 
           <Text variant="h2" style={styles.title}>
             Smarter Lawn Decisions Start With Your Soil.

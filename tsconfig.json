@@ -6,7 +6,8 @@
       "@/*": [
         "./*"
       ]
-    }
+    },
+    "types": ["google.maps"]
   },
   "include": [
     "**/*.ts",

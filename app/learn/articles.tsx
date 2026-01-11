@@ -16,7 +16,7 @@ export default function ArticlesScreen() {
         <ScrollView
           contentContainerStyle={{
             paddingHorizontal: isMobile ? 16 : 64,
-            paddingVertical: isMobile ? 24 : 80,
+            paddingVertical: isMobile ? 80 : 80,
             alignItems: "center",
           }}
         >

@@ -1,5 +1,11 @@
 import React, { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -13,13 +19,9 @@ import SeasonalTab from "./tabs/SeasonalTab";
 import SoilHealthTab from "./tabs/SoilHealthTab";
 import WateringTab from "./tabs/WateringTab";
 
-// Future Pro-only tabs
-// import FertilizerTab from "./tabs/FertilizerTab";
-// import AmendmentsTab from "./tabs/AmendmentsTab";
-
 export default function RecommendationTabs({ data }) {
-
-  console.log("From [id].tsx", data);
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
 
   const [active, setActive] = useState("Overview");
 
@@ -30,67 +32,92 @@ export default function RecommendationTabs({ data }) {
 
   const recommendations = data?.recommendations ?? {};
 
-  const tabs = useMemo(() => {
-    return [
+  const tabs = useMemo(
+    () => [
       {
         key: "Overview",
         label: "Overview",
         render: () => (
-          <OverviewTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+          <OverviewTab
+            data={data}
+            isPro={isPro}
+            hasNearbySoilProfile={hasNearbySoilProfile}
+          />
         ),
       },
       {
         key: "Soil",
         label: "Soil",
         render: () => (
-          <SoilHealthTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+          <SoilHealthTab
+            data={data}
+            isPro={isPro}
+            hasNearbySoilProfile={hasNearbySoilProfile}
+          />
         ),
       },
       {
         key: "Grass & Turf",
         label: "Grass & Turf",
         render: () => (
-          <GrassTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+          <GrassTab
+            data={data}
+            isPro={isPro}
+            hasNearbySoilProfile={hasNearbySoilProfile}
+          />
         ),
       },
       {
         key: "Watering",
         label: "Watering",
         render: () => (
-          <WateringTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+          <WateringTab
+            data={data}
+            isPro={isPro}
+            hasNearbySoilProfile={hasNearbySoilProfile}
+          />
         ),
       },
       {
         key: "Maintenance",
         label: "Maintenance",
         render: () => (
-          <MaintenanceTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+          <MaintenanceTab
+            data={data}
+            isPro={isPro}
+            hasNearbySoilProfile={hasNearbySoilProfile}
+          />
         ),
       },
       {
         key: "Seasonal Timing",
         label: "Seasonal Timing",
         render: () => (
-          <SeasonalTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+          <SeasonalTab
+            data={data}
+            isPro={isPro}
+            hasNearbySoilProfile={hasNearbySoilProfile}
+          />
         ),
       },
       {
         key: "Nutrients",
         label: "Nutrients",
         render: () => (
-          <NutrientsTab data={data} isPro={isPro} hasNearbySoilProfile={hasNearbySoilProfile} />
+          <NutrientsTab
+            data={data}
+            isPro={isPro}
+            hasNearbySoilProfile={hasNearbySoilProfile}
+          />
         ),
       },
-
       {
         key: "Fertilizer",
         label: "Fertilizer",
         locked: !isPro,
         render: () =>
           isPro && recommendations.fertilizer ? (
-            <View>
-              <FertilizerTab data={data}/>
-            </View>
+            <FertilizerTab data={data} />
           ) : null,
       },
       {
@@ -99,61 +126,114 @@ export default function RecommendationTabs({ data }) {
         locked: !isPro,
         render: () =>
           isPro && recommendations.amendments ? (
-            <View>
-              <AmendmentsTab data={data} />
-            </View>
+            <AmendmentsTab data={data} />
           ) : null,
       },
-    ];
-  }, [data, isPro, hasNearbySoilProfile]);
+    ],
+    [data, isPro, hasNearbySoilProfile]
+  );
 
   const activeTab =
     tabs.find((t) => t.key === active && !t.locked) ??
-    tabs.find((t) => !t.locked) ??
-    tabs[0];
+    tabs.find((t) => !t.locked)!;
 
   return (
     <View style={styles.wrapper}>
-      {/* LEFT TAB COLUMN */}
-      <View style={styles.tabColumn}>
-        {tabs.map((tab) => {
-          const isActive = activeTab.key === tab.key;
-          const isLocked = Boolean(tab.locked);
+      {/* MOBILE TAB BAR */}
+      {isMobile && (
+        <View style={styles.mobileTabsWrapper}>
+          {/* Swipe affordance */}
+          <View style={styles.swipeHintRow}>
+            <Text style={styles.swipeHintText}>‹ Swipe tabs ›</Text>
+          </View>
 
-          return (
-            <Pressable
-              key={tab.key}
-              disabled={isLocked}
-              onPress={() => !isLocked && setActive(tab.key)}
-              style={[
-                styles.tabButton,
-                isActive && styles.activeTabButton,
-                isLocked && styles.lockedTabButton,
-              ]}
-            >
-              {isActive && !isLocked && (
-                <View style={styles.activeIndicator} />
-              )}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.mobileTabRow}
+          >
+            {tabs.map((tab) => {
+              const isActive = tab.key === activeTab.key;
+              const isLocked = Boolean(tab.locked);
 
-              <Text
-                style={[
-                  styles.tabText,
-                  isLocked
-                    ? styles.lockedTabText
-                    : isActive
-                    ? styles.activeTabText
-                    : styles.inactiveTabText,
-                ]}
-              >
-                {tab.label} {isLocked ? "🔒" : ""}
-              </Text>
-            </Pressable>
-          );
-        })}
+              return (
+                <Pressable
+                  key={tab.key}
+                  disabled={isLocked}
+                  onPress={() => !isLocked && setActive(tab.key)}
+                  style={[
+                    styles.mobileTab,
+                    isActive && styles.mobileTabActive,
+                    isLocked && { opacity: 0.4 },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.mobileTabText,
+                      isActive && styles.mobileTabTextActive,
+                    ]}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+      )}
+
+
+      <View style={[styles.body, isMobile && styles.bodyMobile]}>
+        {/* DESKTOP LEFT NAV */}
+        {!isMobile && (
+          <View style={styles.tabColumn}>
+            {tabs.map((tab) => {
+              const isActive = activeTab.key === tab.key;
+              const isLocked = Boolean(tab.locked);
+
+              return (
+                <Pressable
+                  key={tab.key}
+                  disabled={isLocked}
+                  onPress={() => !isLocked && setActive(tab.key)}
+                  style={[
+                    styles.tabButton,
+                    isActive && styles.activeTabButton,
+                    isLocked && styles.lockedTabButton,
+                  ]}
+                >
+                  {isActive && !isLocked && (
+                    <View style={styles.activeIndicator} />
+                  )}
+
+                  <Text
+                    style={[
+                      styles.tabText,
+                      isLocked
+                        ? styles.lockedTabText
+                        : isActive
+                        ? styles.activeTabText
+                        : styles.inactiveTabText,
+                    ]}
+                  >
+                    {tab.label} {isLocked ? "🔒" : ""}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        )}
+
+        {/* CONTENT */}
+        <View
+          style={[
+            styles.content,
+            isMobile && styles.contentMobile,
+          ]}
+        >
+          {activeTab.render()}
+        </View>
       </View>
-
-      {/* RIGHT CONTENT */}
-      <View style={styles.content}>{activeTab.render()}</View>
     </View>
   );
 }
@@ -164,16 +244,23 @@ const styles = StyleSheet.create({
     maxWidth: 1100,
     alignSelf: "center",
     marginTop: theme.spacing.xl,
+  },
+
+  body: {
     flexDirection: "row",
     backgroundColor: theme.colors.bg,
     paddingHorizontal: 24,
   },
 
-  /* LEFT NAV */
+  bodyMobile: {
+    flexDirection: "column",
+    paddingHorizontal: 16,
+  },
+
+  /* Desktop nav */
   tabColumn: {
     width: 180,
     paddingTop: theme.spacing.lg,
-    paddingLeft: theme.spacing.xl,
     paddingRight: theme.spacing.lg,
   },
 
@@ -181,7 +268,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingVertical: theme.spacing.sm,
-    marginBottom: theme.spacing.xs,
   },
 
   lockedTabButton: {
@@ -209,17 +295,73 @@ const styles = StyleSheet.create({
     width: 3,
     height: "100%",
     backgroundColor: theme.colors.moss,
-    opacity: 0.6,
     borderRadius: 2,
     marginRight: theme.spacing.sm,
   },
 
-  /* CONTENT */
+  /* Mobile tabs */
+  mobileTabsWrapper: {
+    position: "relative",
+  },
+
+  mobileTabRow: {
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    gap: 8,
+  },
+
+  mobileTab: {
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: theme.colors.canvasIvory,
+  },
+
+  mobileTabActive: {
+    backgroundColor: theme.colors.deepForest,
+  },
+
+  mobileTabText: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+  },
+
+  mobileTabTextActive: {
+    color: "#fff",
+    fontWeight: "600",
+  },
+
+  swipeHint: {
+    position: "absolute",
+    right: 8,
+    top: 0,
+    bottom: 0,
+    justifyContent: "center",
+  },
+
+  swipeHintText: {
+    fontSize: 12,
+    color: theme.colors.textSecondary,
+    opacity: 0.75,
+    letterSpacing: 0.3,
+  },
+
+  swipeHintRow: {
+    alignItems: "center",
+    marginBottom: 6,
+  },
+
+  /* Content */
   content: {
     flex: 1,
-    paddingRight: theme.spacing.xl,
-    paddingLeft: theme.spacing.xl,
-    paddingTop: theme.spacing.lg,
+    paddingTop: theme.spacing.md,
+    paddingHorizontal: theme.spacing.lg,
     minHeight: 480,
   },
+
+  contentMobile: {
+    paddingTop: theme.spacing.sm,
+    paddingHorizontal: 8,
+  },
+
 });

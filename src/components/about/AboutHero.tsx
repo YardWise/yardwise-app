@@ -4,7 +4,7 @@ import {
   Platform,
   StyleSheet,
   useWindowDimensions,
-  View,
+  View
 } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
@@ -14,8 +14,8 @@ const OWL_IMAGE = require("../../../assets/images/about/yardwise-owl-searching.p
 export default function AboutHeader() {
   const { width } = useWindowDimensions();
 
-  const isMobile = Platform.OS === "web" ? width < 900 : width < 768;
   const isWeb = Platform.OS === "web";
+  const isMobile = isWeb ? width < 900 : width < 768;
 
   const webClip =
     isWeb && !isMobile
@@ -55,11 +55,23 @@ export default function AboutHeader() {
               isMobile && styles.rightColumnMobile,
             ]}
           >
-            <Image
-              source={OWL_IMAGE}
-              resizeMode="contain"
-              style={[styles.aboutImage, webClip]} 
-            />
+            {/* ✅ MOBILE: clipped wrapper */}
+            {isMobile ? (
+              <View style={styles.mobileImageWrapper}>
+                <Image
+                  source={OWL_IMAGE}
+                  resizeMode="contain"
+                  style={styles.aboutImage}
+                />
+              </View>
+            ) : (
+              /* ✅ DESKTOP: unchanged */
+              <Image
+                source={OWL_IMAGE}
+                resizeMode="contain"
+                style={[styles.aboutImage, webClip]}
+              />
+            )}
           </View>
         </View>
 
@@ -86,7 +98,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.xl,
   },
 
-  // Desktop row
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -94,10 +105,9 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xl,
   },
 
-  // Mobile stack
   rowMobile: {
     flexDirection: "column",
-    alignItems: "stretch", // ✅ important: children can take full width
+    alignItems: "stretch",
   },
 
   leftColumn: {
@@ -106,7 +116,6 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.xl,
   },
 
-  // ✅ Mobile: force full width, remove maxWidth constraint
   leftColumnMobile: {
     width: "100%",
     maxWidth: undefined,
@@ -118,7 +127,6 @@ const styles = StyleSheet.create({
     alignItems: "flex-end",
   },
 
-  // ✅ Mobile: force full width and center image
   rightColumnMobile: {
     width: "100%",
     alignItems: "center",
@@ -135,10 +143,16 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 
+  /* 🔑 Mobile-only clipping container */
+  mobileImageWrapper: {
+    width: "100%",
+    borderRadius: 24,
+    overflow: "hidden",
+  },
+
   aboutImage: {
     width: "100%",
-    height: 320, // ✅ slightly smaller for mobile friendliness
-    borderRadius: 30,
+    height: 320,
     transform: [{ scale: 0.985 }],
   },
 

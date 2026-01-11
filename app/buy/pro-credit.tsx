@@ -1,5 +1,10 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import {
+  StyleSheet,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
 import { checkoutProCredit } from "../../src/services/creditApi";
@@ -7,9 +12,16 @@ import { theme } from "../../src/theme";
 
 export default function BuyProCreditPage() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        isMobile && { paddingTop: 90 }, // ✅ ONLY CHANGE
+      ]}
+    >
       {/* Header */}
       <View style={styles.header}>
         <Text variant="h2">Buy Pro Report Credit</Text>
@@ -42,7 +54,6 @@ export default function BuyProCreditPage() {
           onPress={checkoutProCredit}
         />
 
-
         {/* Back link */}
         <TouchableOpacity
           onPress={() => router.push("/pricing")}
@@ -59,7 +70,6 @@ export default function BuyProCreditPage() {
 
 const styles = StyleSheet.create({
   container: {
-    // flex: 1,
     padding: 24,
     maxWidth: 900,
     alignSelf: "center",

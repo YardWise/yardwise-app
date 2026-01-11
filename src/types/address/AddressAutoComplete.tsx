@@ -1,4 +1,9 @@
-import React, { forwardRef, useEffect, useRef } from "react";
+import React, {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+} from "react";
 import { Platform } from "react-native";
 
 type Props = {
@@ -8,15 +13,24 @@ type Props = {
   onDropdownOpen?: (open: boolean) => void;
 };
 
-export const AddressAutocomplete = forwardRef<
+export const AddressAutoComplete = forwardRef<
   { getValue?: () => string },
   Props
 >(({ address, setAddress, onSubmit, onDropdownOpen }, ref) => {
   if (Platform.OS !== "web") return null;
 
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const autocompleteRef =
+    useRef<google.maps.places.Autocomplete | null>(null);
+
   const setAddressRef = useRef(setAddress);
   const onSubmitRef = useRef(onSubmit);
+  const dropdownOpenRef = useRef(false);
+
+  useImperativeHandle(ref, () => ({
+    getValue: () => inputRef.current?.value || "",
+  }));
 
   useEffect(() => {
     setAddressRef.current = setAddress;
@@ -29,55 +43,86 @@ export const AddressAutocomplete = forwardRef<
     async function init() {
       if (!containerRef.current) return;
 
-      // 1️⃣ Wait for Google Maps to exist
+      // Wait for Google Maps
       if (!window.google?.maps?.places) {
         setTimeout(init, 50);
         return;
       }
 
-      // 2️⃣ CRITICAL: wait for the custom element definition
-      await customElements.whenDefined("gmp-place-autocomplete");
-
-      if (cancelled || !containerRef.current) return;
+      if (cancelled) return;
 
       containerRef.current.innerHTML = "";
 
-      const element =
-        new window.google.maps.places.PlaceAutocompleteElement({
-          componentRestrictions: { country: "us" },
+      // Create input manually (classic API requirement)
+      const input = document.createElement("input");
+      inputRef.current = input;
+
+      input.type = "text";
+      input.placeholder = "Enter your address";
+      input.autocomplete = "off";
+      input.autocorrect = "off";
+      input.spellcheck = false;
+      input.inputMode = "text";
+      input.enterKeyHint = "done";
+      input.name = "address";
+      input.value = address;
+
+      input.style.width = "100%";
+      input.style.padding = "14px 16px";
+      input.style.fontSize = "16px";
+      input.style.borderRadius = "12px";
+      input.style.border = "1px solid rgba(0,0,0,0.08)";
+      input.style.outline = "none";
+      input.style.backgroundColor = "#fff";
+
+      input.addEventListener("input", (e) => {
+        setAddressRef.current(
+          (e.target as HTMLInputElement).value
+        );
+      });
+
+      containerRef.current.appendChild(input);
+
+      // Init classic autocomplete
+      autocompleteRef.current =
+        new google.maps.places.Autocomplete(input, {
+          types: ["address"],
+          fields: [
+            "formatted_address",
+            "geometry",
+            "address_components",
+          ],
         });
 
-      element.style.width = "100%";
-      element.style.border = "none";
-      element.style.outline = "none";
-      element.style.boxShadow = "none";
-      element.style.colorScheme = "light";
+      autocompleteRef.current.addListener(
+        "place_changed",
+        () => {
+          const place =
+            autocompleteRef.current?.getPlace();
+          if (!place?.formatted_address) return;
 
-      containerRef.current.appendChild(element);
-
-      element.addEventListener("gmp-select", async (event: any) => {
-        const prediction = event.placePrediction;
-        if (!prediction) return;
-
-        const place = prediction.toPlace();
-        await place.fetchFields({ fields: ["formattedAddress"] });
-
-        if (!place.formattedAddress) return;
-
-        setAddressRef.current(place.formattedAddress);
-        onSubmitRef.current(place.formattedAddress);
-      });
+          setAddressRef.current(place.formatted_address);
+          onSubmitRef.current(place.formatted_address);
+        }
+      );
 
       // Dropdown open / close detection
       const observer = new MutationObserver(() => {
-        const dropdown = containerRef.current?.querySelector("ul");
-        onDropdownOpen?.(!!dropdown);
+        const open =
+          !!document.querySelector(".pac-container");
+
+        if (dropdownOpenRef.current !== open) {
+          dropdownOpenRef.current = open;
+          onDropdownOpen?.(open);
+        }
       });
 
-      observer.observe(containerRef.current, {
+      observer.observe(document.body, {
         childList: true,
         subtree: true,
       });
+
+      return () => observer.disconnect();
     }
 
     init();
@@ -91,13 +136,13 @@ export const AddressAutocomplete = forwardRef<
     <div
       ref={containerRef}
       style={{
-        width: "100%",
-        backgroundColor: "#fff",
-        padding: "4px 8px",
-        position: "relative",
-        zIndex: 9999,
-        borderRadius: 10,
-        boxShadow: "0 0 0 1px rgba(0,0,0,0.06)",
+        width: "90%",
+        // backgroundColor: "#fff",
+        // padding: "4px 8px",
+        // position: "relative",
+        // zIndex: 1,
+        // borderRadius: 10,
+        // boxShadow: "0 0 0 1px rgba(0,0,0,0.06)",
       }}
     />
   );

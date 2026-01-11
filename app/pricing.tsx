@@ -104,10 +104,7 @@ export default function PricingPage() {
         <Text variant="body">• Exportable PDF report</Text>
       </View>
 
-      <Link
-        href={hasUnusedCredit ? "/buy/pro-credit" : "/buy/pro-credit"}
-        asChild
-      >
+      <Link href="/buy/pro-credit" asChild>
         <Button
           title={hasUnusedCredit ? "Use Pro Credit" : "Upgrade This Report"}
           onPress={() => {}}
@@ -138,10 +135,7 @@ export default function PricingPage() {
         <Text variant="body">• Cancel anytime</Text>
       </View>
 
-      <Link
-        href={isProSubscriber ? "/account" : "/buy/pro"}
-        asChild
-      >
+      <Link href={isProSubscriber ? "/account" : "/buy/pro"} asChild>
         <Button
           title={isProSubscriber ? "Manage Subscription" : "Upgrade to Pro"}
           onPress={() => {}}
@@ -154,7 +148,12 @@ export default function PricingPage() {
 
   return (
     <View style={styles.page}>
-      <View style={styles.wrapper}>
+      <View
+        style={[
+          styles.wrapper,
+          isMobile && { paddingVertical: 90 }, // ✅ ONLY CHANGE
+        ]}
+      >
         <View style={[styles.header, isMobile && styles.headerMobile]}>
           <Text variant="h2">Pricing</Text>
           <Text
@@ -206,7 +205,7 @@ const styles = StyleSheet.create({
   wrapper: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingVertical: 48,
+    paddingTop: 100,
     paddingHorizontal: 24,
     maxWidth: 1200,
     alignSelf: "center",
@@ -260,7 +259,7 @@ const styles = StyleSheet.create({
 
     ...(Platform.OS === "web"
       ? {
-          padding: 28,        // visual emphasis instead of scale
+          padding: 28,
           marginTop: -6,
           marginBottom: -6,
         }

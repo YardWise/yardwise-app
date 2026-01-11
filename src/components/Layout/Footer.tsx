@@ -4,10 +4,11 @@ import React from "react";
 import {
   Image,
   Linking,
+  Platform,
   StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
-  View,
+  View
 } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
@@ -43,16 +44,25 @@ export default function Footer() {
             </Text>
 
             <View style={styles.socialRow}>
-              <SocialIcon name="logo-linkedin" href="https://linkedin.com" />
-              <SocialIcon name="logo-instagram" href="https://instagram.com" />
-              <SocialIcon name="logo-facebook" href="https://facebook.com" />
+              <SocialIcon 
+                name="logo-linkedin" 
+                href="https://www.linkedin.com/company/yardwisehq" 
+                />
+              <SocialIcon 
+                name="logo-instagram" 
+                href="https://www.instagram.com/getyardwise" 
+              />
+              <SocialIcon 
+                name="logo-facebook" 
+                href="https://www.facebook.com/YardWiseHQ" 
+              />
             </View>
           </View>
 
           {/* PRODUCT */}
           <View style={styles.column}>
             <Text style={styles.columnTitle}>Product</Text>
-            <FooterLink label="Features" href="/#features" />
+            <FooterLink label="How It Works" href="/how-it-works" />
             <FooterLink label="Pricing" href="/pricing" />
             <FooterLink label="FAQ" href="/faqs" />
           </View>
@@ -124,10 +134,19 @@ function SocialIcon({
   name: keyof typeof Ionicons.glyphMap;
   href: string;
 }) {
+  function handlePress() {
+    if (Platform.OS === "web") {
+      window.open(href, "_blank", "noopener,noreferrer");
+    } else {
+      Linking.openURL(href);
+    }
+  }
+
   return (
     <TouchableOpacity
-      onPress={() => Linking.openURL(href)}
+      onPress={handlePress}
       style={styles.socialIcon}
+      accessibilityRole="link"
       accessibilityLabel={name}
     >
       <Ionicons

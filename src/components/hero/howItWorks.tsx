@@ -1,14 +1,21 @@
-import { StyleSheet, View } from "react-native";
+import {
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { Text } from "../../components/UI/Text";
 import { theme } from "../../theme";
 
 export function HowItWorks() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
+
   return (
     <View style={styles.wrapper}>
       {/* SECTION LABEL */}
-      <Text variant="caption" muted style={styles.sectionLabel}>
+      {/* <Text variant="caption" muted style={styles.sectionLabel}>
         01 — HOW IT WORKS
-      </Text>
+      </Text> */}
 
       {/* TITLE */}
       <Text variant="h2" style={styles.title}>
@@ -16,7 +23,7 @@ export function HowItWorks() {
       </Text>
 
       {/* ROW OF CARDS */}
-      <View style={styles.row}>
+      <View style={[styles.row, isMobile && styles.rowMobile]}>
         {/* STEP 1 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
@@ -53,7 +60,7 @@ export function HowItWorks() {
         {/* STEP 4 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
-            04 — Tailored Lawn Plan 
+            04 — Tailored Lawn Plan
           </Text>
           <Text muted style={styles.stepText}>
             From grass selection to soil amendments and product suggestions—
@@ -85,20 +92,26 @@ const styles = StyleSheet.create({
     marginBottom: 50,
   },
 
-  // 🔥 NEW ROW-ONLY LAYOUT
+  /* Row layout */
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
     gap: 20,
-    flexWrap: "wrap", // ensures clean stacking on mobile
+    flexWrap: "wrap",
+  },
+
+  /* ✅ Mobile-only centering */
+  rowMobile: {
+    justifyContent: "center",
   },
 
   card: {
     backgroundColor: theme.colors.sageGreen,
     padding: 24,
     borderRadius: 16,
-    width: "23%",              
-    minWidth: 250,             // mobile-friendly fallback
+    width: "23%",
+    minWidth: 250,
+    maxWidth: 340, // keeps centered stack looking clean
     shadowColor: "#000",
     shadowOpacity: 0.06,
     shadowRadius: 8,

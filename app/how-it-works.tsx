@@ -8,8 +8,8 @@ import Screen from "../src/components/Layout/Screen";
 export default function AboutScreen() {
   return (
     <>
-      <Screen>
-        <ScrollView contentContainerStyle={styles.page}>
+      <Screen noPadding>
+        <ScrollView>
           <HowItWorksHero />
           <DataTransparencySection />
           <HowItWorksCTA />
@@ -19,9 +19,3 @@ export default function AboutScreen() {
     </>
   );
 }
-
-
-
-const styles = {
- 
-};

@@ -57,7 +57,7 @@ export default function NavBar() {
 
   const shrinkPadding = scrollY.interpolate({
     inputRange: [0, 120],
-    outputRange: [24, 12],
+    outputRange: [10, 12],
     extrapolate: "clamp",
   });
 
@@ -304,11 +304,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     display: "flex",
+    height: 42
   },
 
   logoImage: {
     width: 90,
     height: 50,
+    maxHeight: 44,
   },
 
   logo: {
