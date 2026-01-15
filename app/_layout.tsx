@@ -78,25 +78,39 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <AuthProvider>
-      <ThemeProvider>
-        <View  style={{ flex: 1, height: "100vh", overflowY: "auto" }}>
-          <NavBar />
+  <AuthProvider>
+    <ThemeProvider>
+      <View style={styles.root}>
+        <NavBar />
 
-          <Container style={styles.container}>
+        {/* This wrapper ensures Footer is never behind content */}
+        <View style={styles.shell}>
+          <View style={styles.main}>
             <Slot />
-            <Footer />
-          </Container>
+          </View>
 
-
+          <Footer />
         </View>
-      </ThemeProvider>
-    </AuthProvider>
+      </View>
+    </ThemeProvider>
+  </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
+    minHeight: "100vh",
+    // remove height: "100vh" + overflowY here
+  },
+
+  shell: {
+    flex: 1,
+    minHeight: "100vh",
+    justifyContent: "space-between",
+  },
+
+  main: {
+    flexGrow: 1,
   },
 });
