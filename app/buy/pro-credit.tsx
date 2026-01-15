@@ -71,7 +71,8 @@ export default function BuyProCreditPage() {
 const styles = StyleSheet.create({
   container: {
     padding: 24,
-    paddingBottom: 140,
+    paddingTop: 120,
+    paddingBottom: 120,
     maxWidth: 900,
     alignSelf: "center",
   },
