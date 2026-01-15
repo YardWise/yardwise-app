@@ -40,7 +40,7 @@ export default function ValueProps() {
             <Feature
               icon="flash-outline"
               title="Fast Insights"
-              desc="Instant soil scoring using national SSURGO + SoilGrids data."
+              desc="Instant soil scoring using real data."
               isMobile={isMobile}
             />
 

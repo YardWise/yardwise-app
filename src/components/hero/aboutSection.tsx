@@ -53,9 +53,8 @@ export default function SoilInsightsSection() {
           </Text>
 
           <Text muted style={styles.paragraph}>
-            YardWise helps homeowners understand their soil profile the way a soil
-            scientist would — turning underground data into clear, step-by-step
-            lawn care guidance.
+            YardWise helps homeowners understand their soil and make better lawn decisions.
+            We translate soil conditions into straightforward insights and step-by-step care guidance.
           </Text>
 
           <Text muted style={styles.paragraph}>

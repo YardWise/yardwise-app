@@ -30,8 +30,7 @@ export function HowItWorks() {
             01 — Enter Your Address
           </Text>
           <Text muted style={styles.stepText}>
-            We locate your exact soil profile using national SSURGO & SoilGrids
-            databases—no soil kits required.
+            We locate your lawn and gather the soil characteristics that matter. No testing kits or guesswork required.
           </Text>
         </View>
 
@@ -63,8 +62,7 @@ export function HowItWorks() {
             04 — Tailored Lawn Plan
           </Text>
           <Text muted style={styles.stepText}>
-            From grass selection to soil amendments and product suggestions—
-            everything is personalized to your exact soil conditions.
+            From grass selection to soil improvements and product suggestions, everything is tailored to your lawn’s unique conditions.
           </Text>
         </View>
       </View>

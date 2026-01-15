@@ -36,15 +36,12 @@ export default function AboutHeader() {
             </Text>
 
             <Text style={styles.description}>
-              To help homeowners make better decisions by giving them clear,
-              honest information about their soil.
+              To help homeowners make better decisions by providing clear, honest information about their soil.
             </Text>
 
             <Text style={styles.description}>
-              We believe good outcomes don’t come from pressure, guesswork, or
-              generic advice — they come from understanding. YardWise exists to
-              translate real environmental data into guidance people can trust,
-              so lawns are built thoughtfully, sustainably, and over time.
+              We believe good outcomes come from understanding, not pressure, guesswork, or generic advice. 
+              YardWise exists to translate environmental information into guidance people can trust, so lawns are built thoughtfully, sustainably, and over time.
             </Text>
           </View>
 

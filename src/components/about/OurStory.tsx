@@ -46,19 +46,15 @@ export default function OurStory() {
           </Text>
 
           <Text style={styles.textModifications}>
-            When I became a homeowner, I quickly realized how little clear,
-            trustworthy guidance existed for my lawn. Most advice online was
-            generic. Recommendations assumed the same conditions everywhere. And
-            there was no safe place to learn how to care for a lawn based on where
-            you actually live — your soil, your climate, your constraints.
+            When I became a homeowner, I quickly realized how little clear, trustworthy guidance existed for lawn care. 
+            Most advice online was generic. Recommendations assumed the same conditions everywhere. 
+            There was no reliable place to learn how to care for a lawn based on where you actually live, your soil, your climate, and your real constraints.
           </Text>
 
           <Text style={styles.textModifications}>
-            At the same time, I was surrounded by family members who work in
-            landscaping. I’d hear about the challenges they faced every day.
-            Inconsistent results. Conflicting guidance. Homeowners making
-            decisions without understanding the underlying conditions. The work
-            was real, hands-on, and often undervalued.
+            At the same time, I was surrounded by family members who worked in landscaping. 
+            I heard about the challenges they faced every day. Inconsistent results. Conflicting guidance. 
+            Homeowners making decisions without understanding the conditions beneath their lawns. The work was real, hands on, and often undervalued.
           </Text>
 
           <Text style={styles.textModifications}>
@@ -66,15 +62,12 @@ export default function OurStory() {
           </Text>
 
           <Text style={styles.textModifications}>
-            Not by replacing professionals. Not by pushing products. But by
-            translating trusted public data into clear, practical understanding
-            — so homeowners can make better decisions, and the people who care
-            for lawns can work from a foundation of real information.
+            Not by replacing professionals. Not by pushing products. But by translating trusted public information into clear, practical understanding. 
+            So homeowners can make better decisions, and the people who care for lawns can work from a foundation of real information.
           </Text>
 
           <Text style={styles.textModifications}>
-            That’s where YardWise started. And that’s what it continues to focus
-            on today.
+            That is where YardWise started. And it is what we continue to focus on today.
           </Text>
         </View>
       </View>

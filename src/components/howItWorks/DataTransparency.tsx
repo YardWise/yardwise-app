@@ -15,7 +15,7 @@ export default function DataTransparencySection() {
       <Text style={styles.body}>
         YardWise doesn’t rely on assumptions or generic lawn advice.{"\n"}
         Every recommendation starts with publicly available soil, land, and
-        environmental data tied to your address — the same kinds of records
+        environmental data tied to your address, the same kinds of records
         used by universities and public agencies.
       </Text>
 
@@ -51,8 +51,7 @@ export default function DataTransparencySection() {
 
       {/* Closing */}
       <Text style={styles.closing}>
-        The goal isn’t to sell you something — it’s to help you make informed
-        decisions about your lawn.
+        We focus on helping you understand your lawn so you can make informed decisions with confidence.
       </Text>
 
       {/* Minimal separator */}
