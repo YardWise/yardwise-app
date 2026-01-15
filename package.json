@@ -7,7 +7,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "build:web": "expo export --platform web"
+    "build:web": "npm run generate:sitemap && expo export --platform web",
+    "generate:sitemap": "node scripts/generate-sitemap.js"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -39,6 +40,7 @@
     "@types/react-dom": "~19.1.7",
     "@types/react-native": "^0.72.8",
     "dotenv": "^17.2.3",
+    "sitemap": "^8.0.2",
     "typescript": "~5.9.2"
   },
   "private": true
