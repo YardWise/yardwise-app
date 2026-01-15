@@ -7,13 +7,8 @@ import {
 } from "@expo-google-fonts/inter";
 import { Slot, usePathname } from "expo-router";
 import { useEffect } from "react";
-import {
-  Dimensions,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  View,
-} from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
+
 import { AuthProvider } from "../src/auth/AuthContext";
 import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
@@ -24,11 +19,7 @@ import {
 import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteHack";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
-const SCREEN_HEIGHT = Dimensions.get("window").height;
-const MainContainer = Platform.OS === "web" ? ScrollView : View;
-
 export default function RootLayout() {
-  // Fonts load lazily — MUST NOT block root render on web
   useFonts({
     "Avenir-Heavy": Inter_900Black,
     "Avenir-Demi": Inter_600SemiBold,
@@ -37,7 +28,6 @@ export default function RootLayout() {
   });
 
   const pathname = usePathname();
-  const MainContainer = Platform.OS === "web" ? ScrollView : View;
 
   useEffect(() => {
     initAnalytics();
@@ -47,22 +37,11 @@ export default function RootLayout() {
     trackPageView(pathname);
   }, [pathname]);
 
-  // Browser-only title
-  useEffect(() => {
-    if (Platform.OS === "web") {
-      document.title = "YardWise";
-    }
-  }, []);
-
-  // Google Maps loader (web-only, static-safe)
   useEffect(() => {
     if (Platform.OS !== "web") return;
 
     const key = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
-    if (!key) {
-      console.error("❌ Google Maps API key is missing");
-      return;
-    }
+    if (!key) return;
 
     installGoogleAutocompleteHack();
 
@@ -70,49 +49,37 @@ export default function RootLayout() {
       const script = document.createElement("script");
       script.id = "google-maps-js";
       script.src =
-        `https://maps.googleapis.com/maps/api/js` +
-        `?key=${key}&libraries=places&loading=async`;
+        `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&loading=async`;
       script.async = true;
       document.head.appendChild(script);
     }
-    
   }, []);
 
   return (
-  <AuthProvider>
+    <AuthProvider>
       <ThemeProvider>
-        <Container
-          style={styles.container}
-          contentContainerStyle={Platform.OS === "web" ? styles.content : undefined}
-        >
+        <View style={styles.root}>
           <NavBar />
-          <Slot />
-          <Footer />
-        </Container>
+
+          <ScrollView
+            style={styles.scroll}
+            contentContainerStyle={styles.scrollContent}
+          >
+            <Slot />
+            <Footer />
+          </ScrollView>
+        </View>
       </ThemeProvider>
     </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-
-  content: {
-    flexGrow: 1,
-  },
   root: {
     flex: 1,
-    minHeight: "100vh",
   },
 
-  shell: {
-    flex: 1,
-    minHeight: "100vh",
-  },
-
-  main: {
+  scroll: {
     flex: 1,
   },
 
