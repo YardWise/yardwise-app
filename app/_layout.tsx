@@ -36,6 +36,7 @@ export default function RootLayout() {
   });
 
   const pathname = usePathname();
+  const Container = Platform.OS === "web" ? View : ScrollView;
 
   useEffect(() => {
     initAnalytics();
@@ -73,24 +74,21 @@ export default function RootLayout() {
       script.async = true;
       document.head.appendChild(script);
     }
+    
   }, []);
 
   return (
     <AuthProvider>
       <ThemeProvider>
-        <View style={styles.appFrame}>
+        <View  style={{ flex: 1, height: "100vh", overflowY: "auto" }}>
           <NavBar />
 
-          <ScrollView
-            style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
-          >
-            <View style={styles.scrollInner}>
-              <Slot />
-              <View style={styles.spacer} />
-              <Footer />
-            </View>
-          </ScrollView>
+          <Container style={styles.container}>
+            <Slot />
+            <Footer />
+          </Container>
+
+
         </View>
       </ThemeProvider>
     </AuthProvider>
@@ -98,15 +96,7 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
-  appFrame: { flex: 1 },
-  scroll: { flex: 1 },
-  scrollContent: {
-    minHeight: SCREEN_HEIGHT,
-  },
-  scrollInner: {
-    flexGrow: 1,
-  },
-  spacer: {
-    flexGrow: 1,
+  container: {
+    flex: 1,
   },
 });
