@@ -203,10 +203,10 @@ const styles = StyleSheet.create({
   },
 
   wrapper: {
-    flexGrow: 1,
+    // flexGrow: 1,
     // justifyContent: "center",
     paddingTop: 100,
-    paddingBottom: 120,
+    paddingBottom: 140, // ✅ keeps footer from visually colliding
     paddingHorizontal: 24,
     maxWidth: 1200,
     alignSelf: "center",
