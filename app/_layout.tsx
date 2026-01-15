@@ -25,6 +25,7 @@ import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteH
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
+const MainContainer = Platform.OS === "web" ? ScrollView : View;
 
 export default function RootLayout() {
   // Fonts load lazily — MUST NOT block root render on web
@@ -36,7 +37,7 @@ export default function RootLayout() {
   });
 
   const pathname = usePathname();
-  const Container = Platform.OS === "web" ? View : ScrollView;
+  const MainContainer = Platform.OS === "web" ? ScrollView : View;
 
   useEffect(() => {
     initAnalytics();
@@ -83,11 +84,13 @@ export default function RootLayout() {
       <View style={styles.root}>
         <NavBar />
 
-        {/* This wrapper ensures Footer is never behind content */}
         <View style={styles.shell}>
-          <View style={styles.main}>
+          <MainContainer
+            style={styles.main}
+            contentContainerStyle={Platform.OS === "web" ? styles.scrollContent : undefined}
+          >
             <Slot />
-          </View>
+          </MainContainer>
 
           <Footer />
         </View>
@@ -101,16 +104,18 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     minHeight: "100vh",
-    // remove height: "100vh" + overflowY here
   },
 
   shell: {
     flex: 1,
     minHeight: "100vh",
-    justifyContent: "space-between",
   },
 
   main: {
+    flex: 1,
+  },
+
+  scrollContent: {
     flexGrow: 1,
   },
 });
