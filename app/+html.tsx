@@ -1,4 +1,5 @@
 import { ScrollViewStyleReset } from "expo-router/html";
+import "../app/global.css";
 
 export default function Root({
   children,
