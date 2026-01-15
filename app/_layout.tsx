@@ -80,27 +80,28 @@ export default function RootLayout() {
 
   return (
   <AuthProvider>
-    <ThemeProvider>
-      <View style={styles.root}>
-        <NavBar />
-
-        <View style={styles.shell}>
-          <MainContainer
-            style={styles.main}
-            contentContainerStyle={Platform.OS === "web" ? styles.scrollContent : undefined}
-          >
-            <Slot />
-          </MainContainer>
-
+      <ThemeProvider>
+        <Container
+          style={styles.container}
+          contentContainerStyle={Platform.OS === "web" ? styles.content : undefined}
+        >
+          <NavBar />
+          <Slot />
           <Footer />
-        </View>
-      </View>
-    </ThemeProvider>
-  </AuthProvider>
+        </Container>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+
+  content: {
+    flexGrow: 1,
+  },
   root: {
     flex: 1,
     minHeight: "100vh",
