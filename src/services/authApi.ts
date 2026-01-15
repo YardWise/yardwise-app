@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API_BASE =
-  process.env.EXPO_PUBLIC_API_URL ?? "https://yardwise-recommendation-api-489147753840.us-central1.run.app/v1";
+  process.env.EXPO_PUBLIC_API_URL ?? "https://api.getyardwise.com/v1";
 
 type AuthTokens = {
   accessToken: string;

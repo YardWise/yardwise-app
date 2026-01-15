@@ -2,7 +2,7 @@
 import axios from "axios";
 import { getAccessToken } from "./tokenStorage";
 
-const BASE_URL = "https://yardwise-recommendation-api-489147753840.us-central1.run.app/v1";
+const BASE_URL = "https://api.getyardwise.com/v1";
 
 export interface RecommendationResponse {
   query: { address: string };
