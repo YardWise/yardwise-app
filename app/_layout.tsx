@@ -23,11 +23,12 @@ import {
 } from "../src/services/analytics";
 import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteHack";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
-const NAVBAR_HEIGHT = 80;
+
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
+  // Fonts load lazily — MUST NOT block root render on web
+  useFonts({
     "Avenir-Heavy": Inter_900Black,
     "Avenir-Demi": Inter_600SemiBold,
     "Avenir-Regular": Inter_400Regular,
@@ -44,42 +45,35 @@ export default function RootLayout() {
     trackPageView(pathname);
   }, [pathname]);
 
-  // ✅ GLOBAL TITLE (browser only)
+  // Browser-only title
   useEffect(() => {
     if (Platform.OS === "web") {
-      document.title =
-        "YardWise";
+      document.title = "YardWise";
     }
   }, []);
 
-  // Existing Google Maps logic (unchanged)
+  // Google Maps loader (web-only, static-safe)
   useEffect(() => {
-    if (Platform.OS === "web") {
-      const key = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
+    if (Platform.OS !== "web") return;
 
-      if (!key) {
-        console.error("❌ Google Maps API key is missing");
-        return;
-      }
+    const key = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
+    if (!key) {
+      console.error("❌ Google Maps API key is missing");
+      return;
+    }
 
-      installGoogleAutocompleteHack();
+    installGoogleAutocompleteHack();
 
-      const existing = document.getElementById("google-maps-js");
-      if (!existing) {
-        const script = document.createElement("script");
-        script.id = "google-maps-js";
-        script.src =
-          `https://maps.googleapis.com/maps/api/js` +
-          `?key=${key}` +
-          `&libraries=places` +
-          `&loading=async`;
-        script.async = true;
-        document.head.appendChild(script);
-      }
+    if (!document.getElementById("google-maps-js")) {
+      const script = document.createElement("script");
+      script.id = "google-maps-js";
+      script.src =
+        `https://maps.googleapis.com/maps/api/js` +
+        `?key=${key}&libraries=places&loading=async`;
+      script.async = true;
+      document.head.appendChild(script);
     }
   }, []);
-
-  if (!loaded) return null;
 
   return (
     <AuthProvider>
@@ -106,16 +100,12 @@ export default function RootLayout() {
 const styles = StyleSheet.create({
   appFrame: { flex: 1 },
   scroll: { flex: 1 },
-
   scrollContent: {
-    // paddingTop: NAVBAR_HEIGHT,
     minHeight: SCREEN_HEIGHT,
   },
-
   scrollInner: {
     flexGrow: 1,
   },
-
   spacer: {
     flexGrow: 1,
   },
