@@ -1,7 +1,7 @@
 import axios from "axios";
 import { getAccessToken } from "./tokenStorage";
 
-const API_BASE = "https://exclamatory-denice-nontractably.ngrok-free.dev/v1";
+const API_BASE = "https://yardwise-recommendation-api-489147753840.us-central1.run.app/v1";
 
 
 
