@@ -2,7 +2,7 @@
 import axios from "axios";
 import { getAccessToken } from "./tokenStorage";
 
-const BASE_URL = "http://localhost:3000/v1";
+const BASE_URL = " https://exclamatory-denice-nontractably.ngrok-free.dev/v1";
 
 export interface RecommendationResponse {
   query: { address: string };
