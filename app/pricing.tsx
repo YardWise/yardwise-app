@@ -204,8 +204,9 @@ const styles = StyleSheet.create({
 
   wrapper: {
     flexGrow: 1,
-    justifyContent: "center",
+    // justifyContent: "center",
     paddingTop: 100,
+    paddingBottom: 120,
     paddingHorizontal: 24,
     maxWidth: 1200,
     alignSelf: "center",

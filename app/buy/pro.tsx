@@ -19,7 +19,7 @@ export default function BuyProSubscriptionPage() {
     <View
       style={[
         styles.container,
-        isMobile && { paddingTop: 90 }, // ✅ ONLY CHANGE
+        isMobile && { paddingTop: 90 },
       ]}
     >
       {/* Header */}
@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
     padding: 24,
     maxWidth: 900,
     alignSelf: "center",
+    paddingBottom: 120,
   },
 
   header: {
