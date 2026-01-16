@@ -1,5 +1,6 @@
 import React from "react";
 import { ActivityIndicator, StyleSheet, TouchableOpacity } from "react-native";
+import { trackEvent } from "../../services/analytics";
 import { theme } from "../../theme";
 import { Text } from "./Text";
 
@@ -8,6 +9,10 @@ type Props = {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
+
+  /** Analytics (optional) */
+  analyticsEvent?: string;
+  analyticsParams?: Record<string, any>;
 };
 
 export const Button: React.FC<Props> = ({
@@ -15,13 +20,26 @@ export const Button: React.FC<Props> = ({
   onPress,
   loading,
   disabled,
+  analyticsEvent,
+  analyticsParams,
 }) => {
   const isDisabled = disabled || loading;
+
+  const handlePress = () => {
+    if (analyticsEvent) {
+      trackEvent(analyticsEvent, {
+        label: title,
+        ...analyticsParams,
+      });
+    }
+
+    onPress();
+  };
 
   return (
     <TouchableOpacity
       style={[styles.button, isDisabled && styles.disabled]}
-      onPress={onPress}
+      onPress={handlePress}
       disabled={isDisabled}
       activeOpacity={0.8}
     >

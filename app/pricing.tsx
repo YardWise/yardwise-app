@@ -72,7 +72,17 @@ export default function PricingPage() {
       </View>
 
       <Link href="/recommend" asChild>
-        <Button title="Start Free" onPress={() => {}} />
+        <Button 
+          title="Start Free" 
+          analyticsEvent="pricing_cta_clicked"
+          analyticsParams={{
+            plan: "free",
+            billing: "none",
+            location: "pricing_page",
+            card: "free",
+          }}
+          onPress={() => {}} 
+        />
       </Link>
     </View>
   );
@@ -107,6 +117,16 @@ export default function PricingPage() {
       <Link href="/buy/pro-credit" asChild>
         <Button
           title={hasUnusedCredit ? "Use Pro Credit" : "Upgrade This Report"}
+          analyticsEvent="pricing_cta_clicked"
+          analyticsParams={{
+            plan: "pro_report",
+            billing: "one_time",
+            price: 9,
+            currency: "USD",
+            location: "pricing_page",
+            card: "pro_report",
+            has_unused_credit: hasUnusedCredit,
+          }}
           onPress={() => {}}
         />
       </Link>
@@ -138,6 +158,16 @@ export default function PricingPage() {
       <Link href={isProSubscriber ? "/account" : "/buy/pro"} asChild>
         <Button
           title={isProSubscriber ? "Manage Subscription" : "Upgrade to Pro"}
+          analyticsEvent="pricing_cta_clicked"
+          analyticsParams={{
+            plan: "pro",
+            billing: "subscription",
+            price: 15,
+            currency: "USD",
+            location: "pricing_page",
+            card: "subscription",
+            is_existing_subscriber: isProSubscriber,
+          }}
           onPress={() => {}}
         />
       </Link>
