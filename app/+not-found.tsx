@@ -15,30 +15,32 @@ export default function NotFoundScreen() {
   const { height } = useWindowDimensions();
 
   return (
-    <Screen>
-      <View style={[styles.wrapper, { minHeight: height }]}>
-        {/* Illustration */}
-        <Image
-          source={require("../assets/images/404/confused-yardwise-owl.png")}
-          style={styles.image}
-          resizeMode="contain"
-        />
+    <>
+      <Screen>
+        <View style={[styles.wrapper, { minHeight: height }]}>
+          {/* Illustration */}
+          <Image
+            source={require("../assets/images/404/confused-yardwise-owl.png")}
+            style={styles.image}
+            resizeMode="contain"
+          />
 
-        <Text variant="h2" style={styles.title}>
-          Oops. This page wandered off.
-        </Text>
+          <Text variant="h2" style={styles.title}>
+            Oops. This page wandered off.
+          </Text>
 
-        <Text muted style={styles.subtitle}>
-          Let’s get you back to solid ground.
-        </Text>
+          <Text muted style={styles.subtitle}>
+            Let’s get you back to solid ground.
+          </Text>
 
-        <Link href="/">
-          <Pressable style={styles.link}>
-            <Text style={styles.linkText}>Back to home</Text>
-          </Pressable>
-        </Link>
-      </View>
-    </Screen>
+          <Link href="/">
+            <Pressable style={styles.link}>
+              <Text style={styles.linkText}>Back to home</Text>
+            </Pressable>
+          </Link>
+        </View>
+      </Screen>
+    </>
   );
 }
 

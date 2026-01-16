@@ -1,7 +1,9 @@
 import { Link, useRouter } from "expo-router";
+import Head from 'expo-router/head';
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 
+import Footer from "../src/components/Layout/Footer";
 import { Button } from "../src/components/UI/Button";
 import { ConfirmModal } from "../src/components/UI/ConfirmModal";
 import { Text } from "../src/components/UI/Text";
@@ -56,7 +58,6 @@ export default function PricingPage() {
   /* ---------------- Derived Entitlement ---------------- */
 
   const entitlement = summary?.entitlement;
-
   const isProSubscriber = entitlement?.plan === "pro";
   const proCredits = entitlement?.proCredits ?? 0;
   const hasUnusedCredit = proCredits > 0;
@@ -180,66 +181,73 @@ export default function PricingPage() {
   /* ---------------- Render ---------------- */
 
   return (
-    <View style={styles.page}>
-      <View
-        style={[
-          styles.wrapper,
-          isMobile && { paddingVertical: 90 },
-        ]}
-      >
-        <View style={[styles.header, isMobile && styles.headerMobile]}>
-          <Text variant="h2">Pricing</Text>
-          <Text
-            variant="body"
-            style={[styles.subtitle, isMobile && styles.subtitleMobile]}
-          >
-            Every YardWise report starts free. Upgrade only when you’re ready for
-            deeper insight and actionable guidance.
-          </Text>
+    <>
+      <Head>
+        <title>YardWise — Pricing</title>
+        <meta name="description" content="View our affordable lawn care and soil analysis plans." />
+      </Head>
+      <View style={styles.page}>
+        <View
+          style={[
+            styles.wrapper,
+            isMobile && { paddingVertical: 90 },
+          ]}
+        >
+          <View style={[styles.header, isMobile && styles.headerMobile]}>
+            <Text variant="h2">Pricing</Text>
+            <Text
+              variant="body"
+              style={[styles.subtitle, isMobile && styles.subtitleMobile]}
+            >
+              Every YardWise report starts free. Upgrade only when you’re ready for
+              deeper insight and actionable guidance.
+            </Text>
+          </View>
+
+          <View style={styles.cards}>
+            {isMobile ? (
+              <>
+                {ProReportCard}
+                {FreeCard}
+                {SubscriptionCard}
+              </>
+            ) : (
+              <>
+                {FreeCard}
+                {ProReportCard}
+                {SubscriptionCard}
+              </>
+            )}
+          </View>
+
+          <View style={styles.reassurance}>
+            <Text variant="caption">
+              Not sure which to choose? Start with a Pro Report — you can upgrade to
+              a subscription anytime.
+            </Text>
+          </View>
         </View>
 
-        <View style={styles.cards}>
-          {isMobile ? (
-            <>
-              {ProReportCard}
-              {FreeCard}
-              {SubscriptionCard}
-            </>
-          ) : (
-            <>
-              {FreeCard}
-              {ProReportCard}
-              {SubscriptionCard}
-            </>
-          )}
-        </View>
-
-        <View style={styles.reassurance}>
-          <Text variant="caption">
-            Not sure which to choose? Start with a Pro Report — you can upgrade to
-            a subscription anytime.
-          </Text>
-        </View>
+        {/* ---------- Auth Required Modal ---------- */}
+        <ConfirmModal
+          visible={authModalVisible}
+          title="Create an account to continue"
+          message="You’ll need a YardWise account to upgrade reports or manage subscriptions."
+          confirmLabel="Create Account"
+          cancelLabel="Not now"
+          onCancel={() => {
+            setAuthModalVisible(false);
+            setPendingAction(null);
+          }}
+          onConfirm={() => {
+            setAuthModalVisible(false);
+            setPendingAction(null);
+            router.push("/login");
+          }}
+        />
       </View>
-
-      {/* ---------- Auth Required Modal ---------- */}
-      <ConfirmModal
-        visible={authModalVisible}
-        title="Create an account to continue"
-        message="You’ll need a YardWise account to upgrade reports or manage subscriptions."
-        confirmLabel="Create Account"
-        cancelLabel="Not now"
-        onCancel={() => {
-          setAuthModalVisible(false);
-          setPendingAction(null);
-        }}
-        onConfirm={() => {
-          setAuthModalVisible(false);
-          setPendingAction(null);
-          router.push("/login");
-        }}
-      />
-    </View>
+      <Footer />
+    </>
   );
 }
 
@@ -247,7 +255,7 @@ export default function PricingPage() {
 
 const styles = StyleSheet.create({
   page: {
-    flex: 1,
+    // flex: 1,
     backgroundColor: theme.colors.canvasIvory,
     position: "relative",
   },

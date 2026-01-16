@@ -89,3 +89,22 @@ export default function Root({
     </html>
   );
 }
+<style>{`
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: #F9F7F2;
+    /* Force vertical scroll to be visible and functional */
+    overflow-y: auto !important; 
+    height: auto !important;
+    min-height: 100%;
+  }
+  
+  /* Ensure the root div created by Expo doesn't trap scroll */
+  #root, [data-contents="true"] {
+    display: flex;
+    flex-direction: column;
+    height: auto !important;
+    min-height: 100vh;
+  }
+`}</style>

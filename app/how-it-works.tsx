@@ -1,3 +1,5 @@
+import Footer from '@/src/components/Layout/Footer';
+import Head from 'expo-router/head';
 import React from "react";
 import { ScrollView } from "react-native";
 import DataTransparencySection from "../src/components/howItWorks/DataTransparency";
@@ -8,6 +10,10 @@ import Screen from "../src/components/Layout/Screen";
 export default function AboutScreen() {
   return (
     <>
+      <Head>
+        <title>Yardwise - How It Works</title>
+        <meta name="description" content="Discover how YardWise uses advanced environmental data to analyze the soil beneath your home and deliver a personalized plan for your best lawn yet." />
+      </Head>
       <Screen noPadding>
         <ScrollView>
           <HowItWorksHero />
@@ -15,7 +21,7 @@ export default function AboutScreen() {
           <HowItWorksCTA />
         </ScrollView>
       </Screen>
-      
+      <Footer />
     </>
   );
 }

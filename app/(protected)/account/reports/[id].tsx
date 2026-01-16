@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 
+import Footer from "../../../../src/components/Layout/Footer";
 import Screen from "../../../../src/components/Layout/Screen";
 import RecommendationTabs from "../../../../src/components/recommendation/RecommendationTabs";
 import {
@@ -211,6 +212,7 @@ export default function ReportDetailPage() {
    * Render
    * ---------------------------------- */
   return (
+    <>
     <Screen>
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.container}>
@@ -283,6 +285,8 @@ export default function ReportDetailPage() {
         </View>
       </ScrollView>
     </Screen>
+    <Footer />
+    </>
   );
 }
 

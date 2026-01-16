@@ -1,10 +1,11 @@
+import Head from 'expo-router/head';
 import React from "react";
 import { ScrollView } from "react-native";
-
 import AboutHeader from "../src/components/about/AboutHero";
 import PhilosophySection from "../src/components/about/OurPhilosophy";
 import OurStory from "../src/components/about/OurStory";
 import TransparencyPledge from "../src/components/about/TransparancyPledge";
+import Footer from '../src/components/Layout/Footer';
 import Screen from "../src/components/Layout/Screen";
 import { theme } from "../src/theme";
 
@@ -13,6 +14,11 @@ const { spacing, colors, typography } = theme;
 export default function AboutScreen() {
   return (
      <>
+      <Head>
+        <title>YardWise — About</title>
+        <meta name="description" content="Learn about the mission behind YardWise and how we are helping homeowners master their lawn care through data-driven soil analysis." />
+      </Head>
+
       <Screen>
         <ScrollView contentContainerStyle={styles.page}>
           {/* <NavBar /> */}
@@ -22,7 +28,8 @@ export default function AboutScreen() {
           <TransparencyPledge />
         </ScrollView>
       </Screen>
-      
+
+      <Footer />
     </>
   );
 }
