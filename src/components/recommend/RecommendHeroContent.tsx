@@ -51,7 +51,16 @@ export default function RecommendHeroContent() {
           onSubmit={onSubmit}
         />
 
-        <Button title="Check Your Soil" onPress={handleButtonPress} />
+        <Button 
+          title="Check Your Soil" 
+          onPress={handleButtonPress} 
+          analyticsEvent="cta_click"
+          analyticsParams={{
+            cta: "check_your_soil",
+            location: "Home",
+            intent: "soil_recommendation",
+          }}
+        />
       </View>
     </View>
   );

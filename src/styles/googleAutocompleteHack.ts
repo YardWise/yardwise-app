@@ -13,7 +13,7 @@
 let installed = false;
 
 export function installGoogleAutocompleteHack() {
-  console.log("Installing Google Autocomplete Hack");
+  // console.log("Installing Google Autocomplete Hack");
 
   if (installed) return;
   installed = true;

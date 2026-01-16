@@ -52,6 +52,14 @@ export default function BuyProSubscriptionPage() {
         <Button
           title="Continue to Checkout"
           onPress={checkoutProSubscription}
+          analyticsEvent="checkout_started"
+          analyticsParams={{
+            plan: "pro",
+            billing: "subscription",
+            price: 15,
+            currency: "USD",
+            location: "pricing_card",
+          }}
         />
 
         {/* Back link */}

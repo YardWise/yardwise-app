@@ -23,7 +23,17 @@ export default function HowItWorksCTA({ onPress }: { onPress?: () => void }) {
       </Text>
 
       <View style={styles.buttonRow}>
-        <Button style={ styles.buttonDark } title="Check Your Soil"  onPress={handleStartSoilCheck} />
+        <Button 
+          style={ styles.buttonDark } 
+          title="Check Your Soil"  
+          onPress={handleStartSoilCheck} 
+          analyticsEvent="cta_click"
+          analyticsParams={{
+            cta: "check_your_soil",
+            location: "How It Works",
+            intent: "soil_recommendation",
+          }}
+        />
       </View>
     </View>
   );
