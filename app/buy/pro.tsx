@@ -1,19 +1,36 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback } from "react";
 import {
   Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
 } from "react-native";
+
+import { useAuth } from "../../src/auth/AuthContext";
 import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
 import { checkoutProSubscription } from "../../src/services/creditApi";
-import { theme } from "../../src/theme";
 
 export default function BuyProSubscriptionPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
+
+  /* ---------------- Auth Guard (Expo-safe) ---------------- */
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) {
+        router.replace("/login");
+      }
+    }, [user])
+  );
+
+  if (!user) {
+    return null;
+  }
 
   return (
     <View
@@ -22,7 +39,6 @@ export default function BuyProSubscriptionPage() {
         isMobile && { paddingTop: 90 },
       ]}
     >
-      {/* Header */}
       <View style={styles.header}>
         <Text variant="h2">Upgrade to Pro</Text>
         <Text variant="body" style={styles.subtitle}>
@@ -31,13 +47,10 @@ export default function BuyProSubscriptionPage() {
         </Text>
       </View>
 
-      {/* Summary Card */}
       <View style={styles.card}>
         <Text variant="h3">Pro Subscription</Text>
 
-        <Text variant="h2" style={styles.price}>
-          $15
-        </Text>
+        <Text variant="h2" style={styles.price}>$15</Text>
         <Text variant="caption" style={styles.priceSub}>
           per month
         </Text>
@@ -52,17 +65,8 @@ export default function BuyProSubscriptionPage() {
         <Button
           title="Continue to Checkout"
           onPress={checkoutProSubscription}
-          analyticsEvent="checkout_started"
-          analyticsParams={{
-            plan: "pro",
-            billing: "subscription",
-            price: 15,
-            currency: "USD",
-            location: "pricing_card",
-          }}
         />
 
-        {/* Back link */}
         <Pressable
           onPress={() => router.push("/pricing")}
           style={styles.backLink}
@@ -75,6 +79,9 @@ export default function BuyProSubscriptionPage() {
     </View>
   );
 }
+
+
+/* ---------------- Styles ---------------- */
 
 const styles = StyleSheet.create({
   container: {
@@ -114,18 +121,6 @@ const styles = StyleSheet.create({
   bullets: {
     gap: 8,
     marginBottom: 24,
-  },
-
-  primaryBtn: {
-    backgroundColor: theme.colors.deepForest,
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-
-  primaryBtnText: {
-    color: "white",
-    fontWeight: "600",
   },
 
   backLink: {
