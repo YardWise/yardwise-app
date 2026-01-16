@@ -46,7 +46,7 @@ export function trackPageView(pathname: string) {
   const cleanPath = normalizePath(pathname);
   const search = window.location.search;
 
-  const pageName =
+  let pageTitle =
     PAGE_NAME_MAP[cleanPath] ??
     cleanPath
       .replace("/", "")
@@ -54,14 +54,16 @@ export function trackPageView(pathname: string) {
       .map(w => w.charAt(0).toUpperCase() + w.slice(1))
       .join(" ");
 
-    if ( cleanPath === "/recommendation" && search?.includes("address=")
-    ) {
-      pageTitle = "Recommendation – Address Provided";
-    }
+  if (
+    cleanPath === "/recommendation" &&
+    search.includes("address=")
+  ) {
+    pageTitle = "Recommendation – Address Provided";
+  }
 
   window.gtag("event", "page_view", {
     page_path: cleanPath,
-    page_title: pageName,
+    page_title: pageTitle,
   });
 }
 
