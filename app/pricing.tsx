@@ -90,6 +90,7 @@ export default function PricingPage() {
             location: "pricing_page",
             card: "free",
           }}
+          onPress={() => router.push("/recommend")}
         />
       </Link>
     </View>
