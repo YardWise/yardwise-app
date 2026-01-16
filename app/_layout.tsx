@@ -5,12 +5,11 @@ import {
   Inter_900Black,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { Slot, usePathname } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import { useEffect } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 
 import { AuthProvider } from "../src/auth/AuthContext";
-import Footer from "../src/components/Layout/Footer";
 import NavBar from "../src/components/Layout/Navbar";
 import {
   initAnalytics,
@@ -56,27 +55,27 @@ export default function RootLayout() {
   }, []);
 
   return (
-    <AuthProvider>
-      <ThemeProvider>
-        <View style={styles.root}>
-          <NavBar />
-
-          <ScrollView
-            style={styles.scroll}
-            contentContainerStyle={styles.scrollContent}
-          >
-            <Slot />
-            <Footer />
-          </ScrollView>
-        </View>
-      </ThemeProvider>
-    </AuthProvider>
+  <AuthProvider>
+    <ThemeProvider>
+      <View style={styles.root}>
+        <NavBar />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              title: "YardWise — Helping homeowners understand their soil",
+            }}
+          />
+      </View>
+    </ThemeProvider>
+  </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+    overflowY: Platform.OS === 'web' ? 'scroll' : undefined, 
+    height: Platform.OS === 'web' ? '100%' : '100%',
   },
 
   scroll: {

@@ -1,7 +1,9 @@
 import { useRouter } from "expo-router";
+import Head from 'expo-router/head';
 import { useEffect, useState } from "react";
 
 import { useAuth } from "../../src/auth/AuthContext";
+import Footer from "../../src/components/Layout/Footer";
 import Screen from "../../src/components/Layout/Screen";
 
 import { AccountLayout } from "../../src/components/account/AccountLayout";
@@ -142,56 +144,65 @@ export default function AccountPage() {
   /* ------------------ RENDER ------------------ */
 
   return (
-    <Screen>
-      {summary?.entitlement?.plan === "pro" && subscriptionDetails ? (
-        <ProAccountLayout
-          email={user?.email ?? null}
-          providers={loadingProviders ? [] : providers}
-          addressCount={summary?.counts?.addresses ?? 0}
-          reportCount={summary?.counts?.reports ?? 0}
-          subscriptionStartedAt={subscriptionDetails.startedAt}
-          subscriptionCurrentPeriodEnd={subscriptionDetails.currentPeriodEnd}
-          subscriptionStatus={subscriptionDetails.status}
-          subscriptionCancelAtPeriodEnd={subscriptionDetails.cancelAtPeriodEnd}
+    <>
+      <Head>
+        <title>Yardwise — Account</title>
+        <meta name="description" content="Manage your YardWise profile, subscription preferences, and account settings in one place." />
+      </Head>   
 
-          monthlyLimit={monthlyLimit ?? 0}
-          usedThisMonth={usedAmount ?? 0}
-          remainingThisMonth={remainingThisMonth}
+      <Screen>
+        {summary?.entitlement?.plan === "pro" && subscriptionDetails ? (
+          <ProAccountLayout
+            email={user?.email ?? null}
+            providers={loadingProviders ? [] : providers}
+            addressCount={summary?.counts?.addresses ?? 0}
+            reportCount={summary?.counts?.reports ?? 0}
+            subscriptionStartedAt={subscriptionDetails.startedAt}
+            subscriptionCurrentPeriodEnd={subscriptionDetails.currentPeriodEnd}
+            subscriptionStatus={subscriptionDetails.status}
+            subscriptionCancelAtPeriodEnd={subscriptionDetails.cancelAtPeriodEnd}
 
-          onCancelSubscription={handleCancelSubscription}
-          onResumeSubscription={handleResumeSubscription}
-          onViewReports={() => router.push("/account/reports")}
-          onManageAddresses={() => router.push("/account/addresses")}
-          onManageProviders={() => router.push("/account/connected")}
-          onLogout={async () => {
-            await logout();
-            router.replace("/");
-          }}
-          onDeleteAccount={handleDeleteAccount}
-          onPrivacy={() => router.push("/privacy-policy")}
-          onTerms={() => router.push("/terms-of-service")}
-        />
-      ) : (
-        <AccountLayout
-          email={user?.email ?? null}
-          addressCount={summary?.counts?.addresses ?? 0}
-          reportCount={summary?.counts?.reports ?? 0}
-          providers={loadingProviders ? [] : providers}
-          plan={plan}
-          proCredits={proCredits ?? undefined}
-          onUpgrade={() => router.push("/pricing")}
-          onManageAddresses={() => router.push("/account/addresses")}
-          onViewReports={() => router.push("/account/reports")}
-          onManageProviders={() => router.push("/account/connected")}
-          onLogout={async () => {
-            await logout();
-            router.replace("/");
-          }}
-          onDeleteAccount={handleDeleteAccount}
-          onPrivacy={() => router.push("/privacy-policy")}
-          onTerms={() => router.push("/terms-of-service")}
-        />
-      )}
-    </Screen>
+            monthlyLimit={monthlyLimit ?? 0}
+            usedThisMonth={usedAmount ?? 0}
+            remainingThisMonth={remainingThisMonth}
+
+            onCancelSubscription={handleCancelSubscription}
+            onResumeSubscription={handleResumeSubscription}
+            onViewReports={() => router.push("/account/reports")}
+            onManageAddresses={() => router.push("/account/addresses")}
+            onManageProviders={() => router.push("/account/connected")}
+            onLogout={async () => {
+              await logout();
+              router.replace("/");
+            }}
+            onDeleteAccount={handleDeleteAccount}
+            onPrivacy={() => router.push("/privacy-policy")}
+            onTerms={() => router.push("/terms-of-service")}
+          />
+        ) : (
+          <AccountLayout
+            email={user?.email ?? null}
+            addressCount={summary?.counts?.addresses ?? 0}
+            reportCount={summary?.counts?.reports ?? 0}
+            providers={loadingProviders ? [] : providers}
+            plan={plan}
+            proCredits={proCredits ?? undefined}
+            onUpgrade={() => router.push("/pricing")}
+            onManageAddresses={() => router.push("/account/addresses")}
+            onViewReports={() => router.push("/account/reports")}
+            onManageProviders={() => router.push("/account/connected")}
+            onLogout={async () => {
+              await logout();
+              router.replace("/");
+            }}
+            onDeleteAccount={handleDeleteAccount}
+            onPrivacy={() => router.push("/privacy-policy")}
+            onTerms={() => router.push("/terms-of-service")}
+          />
+        )}
+      </Screen>
+
+      <Footer />
+    </>
   );
 }

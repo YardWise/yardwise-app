@@ -1,8 +1,10 @@
 import React from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
+import Footer from "../../src/components/Layout/Footer";
 import NavBar from "../../src/components/Layout/Navbar";
 import Screen from "../../src/components/Layout/Screen";
 import ArticlesLayout from "../../src/components/articles/ArticlesLayout";
+
 
 export default function ArticlesScreen() {
   const { width } = useWindowDimensions();
@@ -25,6 +27,9 @@ export default function ArticlesScreen() {
           </View>
         </ScrollView>
       </Screen>
+
+      <Footer />
+          
     </>
   );
 }

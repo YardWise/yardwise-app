@@ -1,5 +1,7 @@
+import Head from 'expo-router/head';
 import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
+import Footer from '../src/components/Layout/Footer';
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
@@ -11,6 +13,10 @@ export default function Contact() {
 
   return (
     <>
+      <Head>
+        <title>YardWise — Contact</title>
+        <meta name="description" content="Have questions about your soil report or our services? Get in touch with the YardWise support team for expert assistance" />
+      </Head>
       <Screen>
         <ScrollView contentContainerStyle={styles.page}>
           {/* HERO */}
@@ -78,6 +84,7 @@ export default function Contact() {
 
         </ScrollView>
       </Screen>
+      <Footer />
     </>
   );
 }

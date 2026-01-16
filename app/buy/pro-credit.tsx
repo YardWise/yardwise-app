@@ -1,4 +1,5 @@
 import { useFocusEffect, useRouter } from "expo-router";
+import Head from 'expo-router/head';
 import { useCallback } from "react";
 import {
   StyleSheet,
@@ -6,8 +7,8 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-
 import { useAuth } from "../../src/auth/AuthContext";
+import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
 import { checkoutProCredit } from "../../src/services/creditApi";
@@ -35,50 +36,57 @@ export default function BuyProCreditPage() {
   /* ---------------- Render ---------------- */
 
   return (
-    <View
-      style={[
-        styles.container,
-        isMobile && { paddingTop: 90 },
-      ]}
-    >
-      <View style={styles.header}>
-        <Text variant="h2">Buy Pro Report Credit</Text>
-        <Text variant="body" style={styles.subtitle}>
-          Pro Report Credits let you unlock advanced analysis and recommendations
-          for one existing report.
-        </Text>
-      </View>
-
-      <View style={styles.card}>
-        <Text variant="h3">Pro Report Credit</Text>
-
-        <Text variant="h2" style={styles.price}>$9</Text>
-        <Text variant="caption" style={styles.priceSub}>
-          one-time purchase
-        </Text>
-
-        <View style={styles.bullets}>
-          <Text variant="body">• Unlocks one existing report</Text>
-          <Text variant="body">• Advanced soil analysis & insights</Text>
-          <Text variant="body">• Exportable PDF</Text>
-          <Text variant="body">• Credit never expires</Text>
+    <>
+      <Head>
+        <title>Yardwise — Pro Credit</title>
+        <meta name="description" content="Unlock YardWise Pro for advanced soil metrics, seasonal scheduling, and priority support." />
+      </Head>
+      <View
+        style={[
+          styles.container,
+          isMobile && { paddingTop: 90 },
+        ]}
+      >
+        <View style={styles.header}>
+          <Text variant="h2">Buy Pro Report Credit</Text>
+          <Text variant="body" style={styles.subtitle}>
+            Pro Report Credits let you unlock advanced analysis and recommendations
+            for one existing report.
+          </Text>
         </View>
 
-        <Button
-          title="Continue to Checkout"
-          onPress={checkoutProCredit}
-        />
+        <View style={styles.card}>
+          <Text variant="h3">Pro Report Credit</Text>
 
-        <TouchableOpacity
-          onPress={() => router.push("/pricing")}
-          style={styles.backLink}
-        >
-          <Text variant="caption" style={styles.backText}>
-            ← Back to Pricing
+          <Text variant="h2" style={styles.price}>$9</Text>
+          <Text variant="caption" style={styles.priceSub}>
+            one-time purchase
           </Text>
-        </TouchableOpacity>
+
+          <View style={styles.bullets}>
+            <Text variant="body">• Unlocks one existing report</Text>
+            <Text variant="body">• Advanced soil analysis & insights</Text>
+            <Text variant="body">• Exportable PDF</Text>
+            <Text variant="body">• Credit never expires</Text>
+          </View>
+
+          <Button
+            title="Continue to Checkout"
+            onPress={checkoutProCredit}
+          />
+
+          <TouchableOpacity
+            onPress={() => router.push("/pricing")}
+            style={styles.backLink}
+          >
+            <Text variant="caption" style={styles.backText}>
+              ← Back to Pricing
+            </Text>
+          </TouchableOpacity>
+        </View>
       </View>
-    </View>
+      <Footer />
+    </>
   );
 }
 

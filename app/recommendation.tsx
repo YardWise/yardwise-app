@@ -1,10 +1,12 @@
 // app/recommendation.tsx
 import { router, useLocalSearchParams } from "expo-router";
+import Head from 'expo-router/head';
 import React, { useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 import { useAuth } from "../src/auth/AuthContext";
 
 import { Card } from "../src/components/Layout/Card";
+import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 
@@ -112,12 +114,15 @@ export default function RecommendationScreen() {
   // ERROR
   if (error || !data) {
     return (
+      <>
       <Screen>
         <Card>
           <Text variant="h2">Error</Text>
           <Text muted>{error ?? "Unexpected error occurred."}</Text>
         </Card>
       </Screen>
+      <Footer />
+      </>
     );
   }
 
@@ -129,6 +134,10 @@ export default function RecommendationScreen() {
   // -----------------------------------
   return (
     <>
+      <Head>
+        <title>Yardwise — Soil Report</title>
+        <meta name="description" content="View your custom lawn care plan and soil analysis. Get precise instructions on how to improve your grass based on your local environment." />
+      </Head>
       <Screen>
         <ScrollView>
           
@@ -152,6 +161,7 @@ export default function RecommendationScreen() {
 
         </ScrollView>
       </Screen>
+      <Footer />
     </>
   );
 }

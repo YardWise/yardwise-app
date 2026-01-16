@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import Footer from "../../../src/components/Layout/Footer";
 import Screen from "../../../src/components/Layout/Screen";
 import {
   deleteAccountReport,
@@ -105,71 +106,74 @@ export default function ReportsPage() {
   const freeReports = reports.filter((r) => !r.isPro);
 
   return (
-    <Screen>
-      <View style={styles.page}>
-        <View style={styles.container}>
-          {/* Back */}
-          <Pressable
-            onPress={() => router.push("/account")}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && { opacity: 0.7 },
-            ]}
-          >
-            <Text style={styles.backButtonText}>
-              ← Back to account
-            </Text>
-          </Pressable>
+    <>
+      <Screen>
+        <View style={styles.page}>
+          <View style={styles.container}>
+            {/* Back */}
+            <Pressable
+              onPress={() => router.push("/account")}
+              style={({ pressed }) => [
+                styles.backButton,
+                pressed && { opacity: 0.7 },
+              ]}
+            >
+              <Text style={styles.backButtonText}>
+                ← Back to account
+              </Text>
+            </Pressable>
 
-          <Text style={styles.title}>Saved Reports</Text>
+            <Text style={styles.title}>Saved Reports</Text>
 
-          {loading ? (
-            <View style={styles.center}>
-              <ActivityIndicator />
-            </View>
-          ) : reports.length === 0 ? (
-            <EmptyState onAnalyze={() => router.push("/")} />
-          ) : (
-            <>
-              {proReports.length > 0 && (
-                <Section
-                  title="Pro Reports"
-                  reports={proReports}
-                  deletingId={deletingId}
-                  onView={handleView}
-                  onDelete={requestDelete}
-                />
-              )}
+            {loading ? (
+              <View style={styles.center}>
+                <ActivityIndicator />
+              </View>
+            ) : reports.length === 0 ? (
+              <EmptyState onAnalyze={() => router.push("/")} />
+            ) : (
+              <>
+                {proReports.length > 0 && (
+                  <Section
+                    title="Pro Reports"
+                    reports={proReports}
+                    deletingId={deletingId}
+                    onView={handleView}
+                    onDelete={requestDelete}
+                  />
+                )}
 
-              {freeReports.length > 0 && (
-                <Section
-                  title="Free Reports"
-                  reports={freeReports}
-                  deletingId={deletingId}
-                  onView={handleView}
-                  onDelete={requestDelete}
-                />
-              )}
-            </>
-          )}
+                {freeReports.length > 0 && (
+                  <Section
+                    title="Free Reports"
+                    reports={freeReports}
+                    deletingId={deletingId}
+                    onView={handleView}
+                    onDelete={requestDelete}
+                  />
+                )}
+              </>
+            )}
+          </View>
         </View>
-      </View>
 
-      {/* 🔴 CONFIRM DELETE MODAL */}
-      <ConfirmModal
-        visible={confirmOpen}
-        title="Delete report?"
-        message="This report will be permanently removed."
-        confirmLabel="Delete"
-        destructive
-        loading={!!deletingId}
-        onCancel={() => {
-          setConfirmOpen(false);
-          setTargetReport(null);
-        }}
-        onConfirm={confirmDelete}
-      />
-    </Screen>
+        {/* 🔴 CONFIRM DELETE MODAL */}
+        <ConfirmModal
+          visible={confirmOpen}
+          title="Delete report?"
+          message="This report will be permanently removed."
+          confirmLabel="Delete"
+          destructive
+          loading={!!deletingId}
+          onCancel={() => {
+            setConfirmOpen(false);
+            setTargetReport(null);
+          }}
+          onConfirm={confirmDelete}
+        />
+      </Screen>
+      <Footer />
+    </>
   );
 }
 
