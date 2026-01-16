@@ -1,19 +1,38 @@
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback } from "react";
 import {
   StyleSheet,
   TouchableOpacity,
   View,
   useWindowDimensions,
 } from "react-native";
+
+import { useAuth } from "../../src/auth/AuthContext";
 import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
 import { checkoutProCredit } from "../../src/services/creditApi";
-import { theme } from "../../src/theme";
 
 export default function BuyProCreditPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
+
+  /* ---------------- Auth Guard (Expo-safe) ---------------- */
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!user) {
+        router.replace("/login");
+      }
+    }, [user])
+  );
+
+  if (!user) {
+    return null;
+  }
+
+  /* ---------------- Render ---------------- */
 
   return (
     <View
@@ -22,7 +41,6 @@ export default function BuyProCreditPage() {
         isMobile && { paddingTop: 90 },
       ]}
     >
-      {/* Header */}
       <View style={styles.header}>
         <Text variant="h2">Buy Pro Report Credit</Text>
         <Text variant="body" style={styles.subtitle}>
@@ -31,13 +49,10 @@ export default function BuyProCreditPage() {
         </Text>
       </View>
 
-      {/* Summary Card */}
       <View style={styles.card}>
         <Text variant="h3">Pro Report Credit</Text>
 
-        <Text variant="h2" style={styles.price}>
-          $9
-        </Text>
+        <Text variant="h2" style={styles.price}>$9</Text>
         <Text variant="caption" style={styles.priceSub}>
           one-time purchase
         </Text>
@@ -52,17 +67,8 @@ export default function BuyProCreditPage() {
         <Button
           title="Continue to Checkout"
           onPress={checkoutProCredit}
-          analyticsEvent="checkout_started"
-          analyticsParams={{
-            plan: "pro credit",
-            billing: "subscription",
-            price: 15,
-            currency: "USD",
-            location: "pricing_card",
-          }}
         />
 
-        {/* Back link */}
         <TouchableOpacity
           onPress={() => router.push("/pricing")}
           style={styles.backLink}
@@ -75,6 +81,9 @@ export default function BuyProCreditPage() {
     </View>
   );
 }
+
+
+/* ---------------- Styles ---------------- */
 
 const styles = StyleSheet.create({
   container: {
@@ -114,18 +123,6 @@ const styles = StyleSheet.create({
   bullets: {
     gap: 8,
     marginBottom: 24,
-  },
-
-  primaryBtn: {
-    backgroundColor: theme.colors.deepForest,
-    paddingVertical: 14,
-    borderRadius: 14,
-    alignItems: "center",
-  },
-
-  primaryBtnText: {
-    color: "white",
-    fontWeight: "600",
   },
 
   backLink: {
