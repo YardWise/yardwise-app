@@ -256,13 +256,14 @@ export default function Contact() {
 const styles = StyleSheet.create({
   /* 🔑 Owns viewport height */
   pageShell: {
-    minHeight: Platform.OS === "web" ? "68vh" : "100%",
+    minHeight: Platform.OS === "web" ? "68svh" : "100%",
     display: "flex",
     flexDirection: "column",
   },
 
   scrollContent: {
     flexGrow: 1,
+    marginBottom: 50,
   },
 
   hero: {
@@ -360,6 +361,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     width: "100%",
+    marginBottom: 168,
   },
 
   successBox: {
