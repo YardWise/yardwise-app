@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 import { sendContactMessage } from "../src/services/api";
@@ -242,6 +243,7 @@ export default function Contact() {
         </Screen>
 
         {/* FOOTER STAYS PINNED */}
+        <Footer />
       </View>
     </>
   );

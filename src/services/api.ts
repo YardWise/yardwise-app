@@ -70,7 +70,7 @@ export async function sendContactMessage(
     Accept: "application/json",
   };
 
-  const res = await axios.post(`${BASE_URL}`, payload, {
+  const res = await axios.post(`${BASE_URL}/contact`, payload, {
     headers,
   });
 
