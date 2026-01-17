@@ -1,5 +1,7 @@
+import Head from 'expo-router/head';
 import React from "react";
 import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import Footer from '../src/components/Layout/Footer';
 import Screen from "../src/components/Layout/Screen";
 import RecommendHeroLayout from "../src/components/recommend/RecommendHeroLayout";
 import { theme } from "../src/theme";
@@ -19,29 +21,36 @@ export default function RecommendLanding({
   const isMobile = width < 900;
 
   return (
-    <Screen>
-      <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { minHeight: height }, // 🔑 forces viewport height
-        ]}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* HERO CENTER SHELL */}
-        <View style={styles.heroShell}>
-          <RecommendHeroLayout
-            address={address}
-            setAddress={setAddress}
-            onSubmit={onSubmit}
-          />
-        </View>
+    <>
+      <Head>
+        <title>Yardwise — Get A Report</title>
+        <meta name="description" content="Share YardWise with friends and neighbors to help them grow their best lawns with personalized soil data." />
+      </Head>
+      <Screen>
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollContent,
+            { minHeight: height }, // 🔑 forces viewport height
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* HERO CENTER SHELL */}
+          <View style={styles.heroShell}>
+            <RecommendHeroLayout
+              address={address}
+              setAddress={setAddress}
+              onSubmit={onSubmit}
+            />
+          </View>
 
-        {/* Optional separator */}
-        <View style={styles.separatorWrap}>
-          <View style={styles.separator} />
-        </View>
-      </ScrollView>
-    </Screen>
+          {/* Optional separator */}
+          <View style={styles.separatorWrap}>
+            <View style={styles.separator} />
+          </View>
+        </ScrollView>
+      </Screen>
+      <Footer />
+    </>
   );
 }
 

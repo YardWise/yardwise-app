@@ -1,5 +1,7 @@
+import Head from 'expo-router/head';
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import Footer from '../src/components/Layout/Footer';
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
@@ -7,6 +9,10 @@ import { theme } from "../src/theme";
 export default function Careers() {
   return (
     <>
+      <Head>
+        <title>YardWise — Careers</title>
+        <meta name="description" content="Join the YardWise team and help us build the future of sustainable, data-powered home gardening and lawn maintenance." />
+      </Head>
       <Screen>
         <ScrollView contentContainerStyle={styles.page}>
           {/* HERO */}
@@ -76,6 +82,7 @@ export default function Careers() {
 
         </ScrollView>
       </Screen>
+      <Footer />
     </>
   );
 }

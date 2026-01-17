@@ -1,5 +1,7 @@
+import Head from 'expo-router/head';
 import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
+import Footer from '../src/components/Layout/Footer';
 import Screen from "../src/components/Layout/Screen";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
@@ -7,6 +9,10 @@ import { theme } from "../src/theme";
 export default function PrivacyPolicy() {
   return (
     <>
+      <Head>
+        <title>YardWise — Privacy Policy</title>
+        <meta name="description" content="Review how YardWise protects your personal data and handles your environmental information with transparency and security." />
+      </Head>
       <Screen>
         <ScrollView contentContainerStyle={styles.page}>
           {/* HERO */}
@@ -128,6 +134,7 @@ export default function PrivacyPolicy() {
 
         </ScrollView>
       </Screen>
+      <Footer />
     </>
   );
 }

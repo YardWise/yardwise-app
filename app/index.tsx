@@ -1,15 +1,16 @@
 import { router } from "expo-router";
+import Head from "expo-router/head";
 import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 
 import CTASection from "@/src/components/hero/ctaSection";
 import { HowItWorks } from "@/src/components/hero/howItWorks";
-import { Stack } from "expo-router";
 import AboutSection from "../src/components/hero/aboutSection";
 import HeroSection from "../src/components/hero/heroSection";
 import SectionDivider from "../src/components/hero/sectionDivider";
 import SoilReassuranceSection from "../src/components/hero/soilReassurance";
 import ValueProps from "../src/components/hero/valueProps";
+import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import { theme } from "../src/theme";
 
@@ -47,11 +48,11 @@ export default function HomeScreen() {
 
   return (
     <>
-      <Stack.Screen
-        options={{ title: "YardWise — Helping homeowners understand their soil" }}
-      />
-    <View >
-      <Screen scrollable={false} style={{ backgroundColor: theme.colors.bg }}>
+      <Head>
+        <title>YardWise — Helping homeowners understand their soil</title>
+      </Head>
+      <View >
+      <Screen scrollable={true} style={{ backgroundColor: theme.colors.bg }}>
        
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -81,6 +82,7 @@ export default function HomeScreen() {
           
         </KeyboardAvoidingView>
       </Screen>
+      <Footer />
     </View>
     </>
   );

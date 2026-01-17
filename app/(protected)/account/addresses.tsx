@@ -13,6 +13,8 @@ import {
   getAccountAddresses,
 } from "../../../src/services/accountApi";
 
+import Footer from "../../../src/components/Layout/Footer";
+
 import { ConfirmModal } from "../../../src/components/UI/ConfirmModal";
 import { theme } from "../../../src/theme";
 
@@ -86,6 +88,7 @@ export default function AddressesPage() {
   }
 
   return (
+    <>
     <View style={styles.page}>
       <View style={styles.container}>
         {/* Back */}
@@ -196,6 +199,8 @@ export default function AddressesPage() {
         onConfirm={confirmDelete}
       />
     </View>
+    <Footer />
+    </>
   );
 }
 

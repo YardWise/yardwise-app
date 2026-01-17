@@ -1,5 +1,6 @@
 import React from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
+import Footer from "../../src/components/Layout/Footer";
 import NavBar from "../../src/components/Layout/Navbar";
 import Screen from "../../src/components/Layout/Screen";
 import NewsLayout from "../../src/components/news/NewsLayout";
@@ -25,6 +26,8 @@ export default function NewsScreen() {
           </View>
         </ScrollView>
       </Screen>
+
+      <Footer />
     </>
   );
 }
