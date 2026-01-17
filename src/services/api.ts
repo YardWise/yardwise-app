@@ -66,12 +66,11 @@ export type ContactResponse = {
 export async function sendContactMessage(
   payload: ContactRequest,
 ): Promise<ContactResponse> {
-  
   const headers: Record<string, string> = {
     Accept: "application/json",
   };
 
-  const res = await axios.post(`http://localhost:3000/v1/contact`, payload, {
+  const res = await axios.post(`${BASE_URL}`, payload, {
     headers,
   });
 
