@@ -24,19 +24,16 @@ function normalizeAddress(raw: string): string {
 
   const decoded = decodeURIComponent(raw);
 
-  return decoded
-    .replace(/\s+/g, " ")
-    .replace(/,+/g, ",")
-    .trim();
+  return decoded.replace(/\s+/g, " ").replace(/,+/g, ",").trim();
 }
 
 export async function fetchRecommendation(
-  addressParam: string
+  addressParam: string,
 ): Promise<RecommendationResponse> {
   const address = normalizeAddress(addressParam);
   const encoded = encodeURIComponent(address);
 
-  const token = getAccessToken(); 
+  const token = getAccessToken();
 
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -46,12 +43,37 @@ export async function fetchRecommendation(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await axios.get(
-    `${BASE_URL}/recommendation?address=${encoded}`,
-    { headers }
-  );
+  const res = await axios.get(`${BASE_URL}/recommendation?address=${encoded}`, {
+    headers,
+  });
 
   console.log(res.data);
 
   return res.data as RecommendationResponse;
+}
+
+export type ContactRequest = {
+  name: string;
+  email: string;
+  message: string;
+  company?: string; // honeypot
+};
+
+export type ContactResponse = {
+  ok: true;
+};
+
+export async function sendContactMessage(
+  payload: ContactRequest,
+): Promise<ContactResponse> {
+  
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+  };
+
+  const res = await axios.post(`http://localhost:3000/v1/contact`, payload, {
+    headers,
+  });
+
+  return res.data as ContactResponse;
 }
