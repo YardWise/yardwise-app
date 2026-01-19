@@ -1,12 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import {
   deleteAccountAddress,
@@ -35,8 +29,7 @@ export default function AddressesPage() {
 
   // 🔴 Confirm modal state
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [targetAddress, setTargetAddress] =
-    useState<AddressDoc | null>(null);
+  const [targetAddress, setTargetAddress] = useState<AddressDoc | null>(null);
 
   useEffect(() => {
     loadAddresses();
@@ -75,9 +68,7 @@ export default function AddressesPage() {
     try {
       await deleteAccountAddress(targetAddress._id);
 
-      setAddresses((prev) =>
-        prev.filter((a) => a._id !== targetAddress._id)
-      );
+      setAddresses((prev) => prev.filter((a) => a._id !== targetAddress._id));
     } catch (err) {
       console.error("Failed to delete address", err);
     } finally {
@@ -89,117 +80,107 @@ export default function AddressesPage() {
 
   return (
     <>
-    <View style={styles.page}>
-      <View style={styles.container}>
-        {/* Back */}
-        <Pressable
-          onPress={() => router.push("/account")}
-          style={({ pressed }) => [
-            styles.backButton,
-            pressed && { opacity: 0.7 },
-          ]}
-        >
-          <Text style={styles.backButtonText}>
-            ← Back to account
-          </Text>
-        </Pressable>
+      <View style={styles.page}>
+        <View style={styles.container}>
+          {/* Back */}
+          <Pressable
+            onPress={() => router.push("/account")}
+            style={({ pressed }) => [
+              styles.backButton,
+              pressed && { opacity: 0.7 },
+            ]}
+          >
+            <Text style={styles.backButtonText}>← Back to account</Text>
+          </Pressable>
 
-        {/* Content */}
-        {loading ? (
-          <Text style={styles.muted}>Loading addresses…</Text>
-        ) : addresses.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyTitle}>
-              No saved addresses
-            </Text>
-            <Text style={styles.emptyDescription}>
-              Add an address to generate and save lawn reports.
-            </Text>
-
-            <Pressable
-              onPress={() => router.push("/")}
-              style={({ pressed }) => [
-                styles.buttonPrimary,
-                pressed && { opacity: 0.8 },
-              ]}
-            >
-              <Text style={styles.buttonText}>
-                Analyze your first lawn
+          {/* Content */}
+          {loading ? (
+            <Text style={styles.muted}>Loading addresses…</Text>
+          ) : addresses.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyTitle}>No saved addresses</Text>
+              <Text style={styles.emptyDescription}>
+                Add an address to generate and save lawn reports.
               </Text>
-            </Pressable>
-          </View>
-        ) : (
-          <View style={styles.listContainer}>
-            <ScrollView
-              showsVerticalScrollIndicator
-              contentContainerStyle={styles.listContent}
-            >
-              {addresses.map((address) => {
-                const deleting = deletingId === address._id;
 
-                return (
-                  <View key={address._id} style={styles.card}>
-                    <Text style={styles.cardTitle}>
-                      {address.address}
-                    </Text>
+              <Pressable
+                onPress={() => router.push("/")}
+                style={({ pressed }) => [
+                  styles.buttonPrimary,
+                  pressed && { opacity: 0.8 },
+                ]}
+              >
+                <Text style={styles.buttonText}>Analyze your first lawn</Text>
+              </Pressable>
+            </View>
+          ) : (
+            <View style={styles.listContainer}>
+              <ScrollView
+                showsVerticalScrollIndicator
+                contentContainerStyle={styles.listContent}
+              >
+                {addresses.map((address) => {
+                  const deleting = deletingId === address._id;
 
-                    {address.zip && (
-                      <Text style={styles.cardSubtitle}>
-                        ZIP {address.zip}
-                      </Text>
-                    )}
+                  return (
+                    <View key={address._id} style={styles.card}>
+                      <Text style={styles.cardTitle}>{address.address}</Text>
 
-                    <View style={styles.actions}>
-                      <Pressable
-                        onPress={() => handleAnalyze(address)}
-                        style={({ pressed }) => [
-                          styles.buttonPrimary,
-                          pressed && { opacity: 0.8 },
-                        ]}
-                      >
-                        <Text style={styles.buttonText}>
-                          Analyze again
+                      {address.zip && (
+                        <Text style={styles.cardSubtitle}>
+                          ZIP {address.zip}
                         </Text>
-                      </Pressable>
+                      )}
 
-                      <Pressable
-                        onPress={() => requestDelete(address)}
-                        disabled={deleting}
-                        style={({ pressed }) => [
-                          styles.buttonDanger,
-                          pressed && { opacity: 0.8 },
-                          deleting && { opacity: 0.5 },
-                        ]}
-                      >
-                        <Text style={styles.buttonDangerText}>
-                          {deleting ? "Deleting…" : "Delete"}
-                        </Text>
-                      </Pressable>
+                      <View style={styles.actions}>
+                        <Pressable
+                          onPress={() => handleAnalyze(address)}
+                          style={({ pressed }) => [
+                            styles.buttonPrimary,
+                            pressed && { opacity: 0.8 },
+                          ]}
+                        >
+                          <Text style={styles.buttonText}>Analyze again</Text>
+                        </Pressable>
+
+                        <Pressable
+                          onPress={() => requestDelete(address)}
+                          disabled={deleting}
+                          style={({ pressed }) => [
+                            styles.buttonDanger,
+                            pressed && { opacity: 0.8 },
+                            deleting && { opacity: 0.5 },
+                          ]}
+                        >
+                          <Text style={styles.buttonDangerText}>
+                            {deleting ? "Deleting…" : "Delete"}
+                          </Text>
+                        </Pressable>
+                      </View>
                     </View>
-                  </View>
-                );
-              })}
-            </ScrollView>
-          </View>
-        )}
-      </View>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
+        </View>
 
-      {/* 🔴 CONFIRM DELETE MODAL */}
-      <ConfirmModal
-        visible={confirmOpen}
-        title="Delete address?"
-        message="This address and its saved reports will be permanently removed."
-        confirmLabel="Delete"
-        destructive
-        loading={!!deletingId}
-        onCancel={() => {
-          setConfirmOpen(false);
-          setTargetAddress(null);
-        }}
-        onConfirm={confirmDelete}
-      />
-    </View>
-    <Footer />
+        {/* 🔴 CONFIRM DELETE MODAL */}
+        <ConfirmModal
+          visible={confirmOpen}
+          title="Delete address?"
+          message="This address and its saved reports will be permanently removed."
+          confirmLabel="Delete"
+          destructive
+          loading={!!deletingId}
+          onCancel={() => {
+            setConfirmOpen(false);
+            setTargetAddress(null);
+          }}
+          onConfirm={confirmDelete}
+        />
+      </View>
+      <Footer />
     </>
   );
 }
@@ -218,7 +199,7 @@ const styles = StyleSheet.create({
     maxWidth: 1100,
     alignSelf: "center",
     paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingTop: 100,
     paddingBottom: 40,
   },
 

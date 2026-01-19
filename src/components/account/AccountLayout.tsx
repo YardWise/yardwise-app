@@ -67,21 +67,11 @@ export function AccountLayout({
         onManage={onManageAddresses}
       />
 
-      <AccountReports
-        count={reportCount}
-        plan="Free"
-        onView={onViewReports}
-      />
+      <AccountReports count={reportCount} plan="Free" onView={onViewReports} />
 
-      <AccountPlanCard 
-        plan={plan} 
-        onUpgrade={onUpgrade} 
-      />
+      <AccountPlanCard plan={plan} onUpgrade={onUpgrade} />
 
-      <AccountProviders
-        providers={providers}
-        onManage={onManageProviders}
-      />
+      <AccountProviders providers={providers} onManage={onManageProviders} />
 
       <AccountSecurity
         onLogout={onLogout}
@@ -98,5 +88,6 @@ const styles = StyleSheet.create({
     width: "100%",
     padding: 16,
     gap: 24,
+    paddingTop: 100,
   },
 });

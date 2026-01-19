@@ -87,11 +87,7 @@ export function ProAccountLayout({
         onManage={onManageAddresses}
       />
 
-      <AccountReports
-        count={reportCount}
-        plan="Pro"
-        onView={onViewReports}
-      />
+      <AccountReports count={reportCount} plan="Pro" onView={onViewReports} />
 
       {/* <ProSavedReports reports={[]} onViewReports={onViewReports} /> */}
 
@@ -100,19 +96,14 @@ export function ProAccountLayout({
         currentPeriodEnd={subscriptionCurrentPeriodEnd}
         status={subscriptionStatus}
         cancelAtPeriodEnd={subscriptionCancelAtPeriodEnd}
-
         monthlyLimit={monthlyLimit}
         usedThisMonth={usedThisMonth}
         remainingThisMonth={remainingThisMonth}
-
         onCancel={onCancelSubscription}
         onResume={onResumeSubscription}
       />
 
-      <AccountProviders
-        providers={providers}
-        onManage={onManageProviders}
-      />
+      <AccountProviders providers={providers} onManage={onManageProviders} />
 
       <ProAccountSecurity
         onLogout={onLogout}
@@ -130,5 +121,6 @@ const styles = StyleSheet.create({
     width: "100%",
     padding: 16,
     gap: 24,
+    paddingTop: 100,
   },
 });
