@@ -19,12 +19,16 @@ import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteH
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
 export default function RootLayout() {
-  useFonts({
-    "Avenir-Heavy": Inter_900Black,
-    "Avenir-Demi": Inter_600SemiBold,
-    "Avenir-Regular": Inter_400Regular,
-    "Avenir-Light": Inter_300Light,
-  });
+  const isWeb = Platform.OS === "web";
+
+  if (!isWeb) {
+    useFonts({
+      "Avenir-Heavy": Inter_900Black,
+      "Avenir-Demi": Inter_600SemiBold,
+      "Avenir-Regular": Inter_400Regular,
+      "Avenir-Light": Inter_300Light,
+    });
+  }
 
   const pathname = usePathname();
 

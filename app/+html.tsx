@@ -1,23 +1,13 @@
 import { ScrollViewStyleReset } from "expo-router/html";
 import "../app/global.css";
 
-export default function Root({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function Root({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
         {/* BASIC META */}
         <meta charSet="utf-8" />
-        <meta
-          name="viewport"
-          content="width=device-width, initial-scale=1"
-        />
-
-        {/* TITLE */}
-        {/* <title>YardWise — Helping homeowners understand their soil</title> */}
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
 
         {/* DESCRIPTION */}
         <meta
@@ -36,10 +26,7 @@ export default function Root({
           sizes="96x96"
           href="/favicon-96x96.png"
         />
-        <link
-          rel="apple-touch-icon"
-          href="/apple-touch-icon.png"
-        />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
         {/* PWA */}
         <link rel="manifest" href="/site.webmanifest" />
@@ -72,39 +59,45 @@ export default function Root({
           content="/yardwise-owl-hp/web-app-manifest-512x512.png"
         />
 
-        {/* EXPO RESET */}
-        <ScrollViewStyleReset />
+        {/* PRELOAD VARIABLE FONT */}
+        <link
+          rel="preload"
+          href="/fonts/Inter-Variable.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
 
-        {/* BACKGROUND */}
+        {/* FONT DEFINITION */}
         <style>{`
+          @font-face {
+            font-family: "Avenir";
+            src: url("/fonts/Inter-Variable.woff2") format("woff2");
+            font-weight: 300 600 900;
+            font-style: normal;
+            font-display: swap;
+          }
+
           html, body {
             margin: 0;
             padding: 0;
             background-color: #F9F7F2;
+            overflow-y: auto;
+            min-height: 100%;
+          }
+
+          #root, [data-contents="true"] {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
           }
         `}</style>
+
+        {/* EXPO RESET */}
+        <ScrollViewStyleReset />
       </head>
 
       <body>{children}</body>
     </html>
   );
 }
-<style>{`
-  html, body {
-    margin: 0;
-    padding: 0;
-    background-color: #F9F7F2;
-    /* Force vertical scroll to be visible and functional */
-    overflow-y: auto !important; 
-    height: auto !important;
-    min-height: 100%;
-  }
-  
-  /* Ensure the root div created by Expo doesn't trap scroll */
-  #root, [data-contents="true"] {
-    display: flex;
-    flex-direction: column;
-    height: auto !important;
-    min-height: 100vh;
-  }
-`}</style>
