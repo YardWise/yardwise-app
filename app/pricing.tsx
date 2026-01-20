@@ -106,7 +106,7 @@ export default function PricingPage() {
       </View>
 
       <Text variant="h3">Pro Report Upgrade</Text>
-      <Text variant="h2" style={styles.price}>$9</Text>
+      <Text variant="h2" style={styles.price}>$19</Text>
       <Text variant="caption" style={styles.priceSub}>one-time</Text>
 
       <Text variant="body" style={styles.description}>
