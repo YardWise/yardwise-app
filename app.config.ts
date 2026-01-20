@@ -38,11 +38,7 @@ export default {
       favicon: "./public/favicon.ico",
     },
 
-    plugins: [
-      "expo-router",
-      "expo-font",
-      "expo-secure-store",
-    ],
+    plugins: ["expo-router", "expo-font", "expo-secure-store"],
 
     experiments: {
       typedRoutes: true,
