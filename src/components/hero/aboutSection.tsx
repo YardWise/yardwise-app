@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  Image,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -14,17 +9,9 @@ export default function SoilInsightsSection() {
 
   return (
     <View
-      style={[
-        styles.sectionWrapper,
-        isMobile && styles.sectionWrapperMobile,
-      ]}
+      style={[styles.sectionWrapper, isMobile && styles.sectionWrapperMobile]}
     >
-      <View
-        style={[
-          styles.row,
-          isMobile && styles.rowMobile,
-        ]}
-      >
+      <View style={[styles.row, isMobile && styles.rowMobile]}>
         {/* Report Preview Mockup */}
         <View
           style={[
@@ -34,10 +21,7 @@ export default function SoilInsightsSection() {
         >
           <Image
             source={require("../../../assets/images/landing/yardwise-reports-trans.png")}
-            style={[
-              styles.mockupImage,
-              isMobile && styles.mockupImageMobile,
-            ]}
+            style={[styles.mockupImage, isMobile && styles.mockupImageMobile]}
             resizeMode="contain"
           />
         </View>
@@ -53,14 +37,15 @@ export default function SoilInsightsSection() {
           </Text>
 
           <Text muted style={styles.paragraph}>
-            YardWise helps homeowners understand their soil and make better lawn decisions.
-            We translate soil conditions into straightforward insights and step-by-step care guidance.
+            YardWise helps homeowners understand their soil so they can make
+            better decisions for their lawn. We turn real soil conditions into
+            clear insights and practical care guidance you can actually follow.
           </Text>
 
           <Text muted style={styles.paragraph}>
-            Instead of guessing which grass, fertilizer, or watering schedule
-            might work, YardWise starts with the soil beneath your home and builds
-            a plan around it.
+            Instead of guessing what to do with your lawn, YardWise starts with
+            the soil beneath your home, real climate conditions, and historic
+            data to build a science backed plan around it.
           </Text>
 
           <Text style={styles.highlight}>
@@ -152,7 +137,7 @@ const styles = StyleSheet.create({
 
   highlight: {
     marginTop: theme.spacing.md,
-    fontFamily: "Avenir-Demi",
+    fontWeight: 500,
     color: theme.colors.deepForest,
   },
 });

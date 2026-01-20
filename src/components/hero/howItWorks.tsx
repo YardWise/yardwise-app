@@ -1,8 +1,4 @@
-import {
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { Text } from "../../components/UI/Text";
 import { theme } from "../../theme";
 
@@ -27,17 +23,18 @@ export function HowItWorks() {
         {/* STEP 1 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
-            01 — Enter Your Address
+            1. Enter Your Address
           </Text>
           <Text muted style={styles.stepText}>
-            We locate your lawn and gather the soil characteristics that matter. No testing kits or guesswork required.
+            We locate your lawn and gather the soil characteristics that matter.
+            No testing kits or guesswork required.
           </Text>
         </View>
 
         {/* STEP 2 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
-            02 — Analyze Your Soil
+            2. Analyze Your Soil
           </Text>
           <Text muted style={styles.stepText}>
             YardWise evaluates texture, drainage, horizons, organic matter, and
@@ -48,21 +45,22 @@ export function HowItWorks() {
         {/* STEP 3 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
-            03 — See Your Soil Profile
+            3. See Your Soil Profile
           </Text>
           <Text muted style={styles.stepText}>
-            Instantly view your soil score, grass compatibility, amendment needs,
-            and care insights.
+            Instantly view your soil score, grass compatibility, amendment
+            needs, and care insights.
           </Text>
         </View>
 
         {/* STEP 4 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
-            04 — Tailored Lawn Plan
+            4. Tailored Lawn Plan
           </Text>
           <Text muted style={styles.stepText}>
-            From grass selection to soil improvements and product suggestions, everything is tailored to your lawn’s unique conditions.
+            From grass selection to soil improvements and product suggestions,
+            everything is tailored to your lawn’s unique conditions.
           </Text>
         </View>
       </View>

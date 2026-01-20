@@ -1,5 +1,5 @@
 import { Link, useRouter } from "expo-router";
-import Head from 'expo-router/head';
+import Head from "expo-router/head";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 
@@ -25,8 +25,7 @@ export default function PricingPage() {
 
   const [summary, setSummary] = useState<AccountSummary | null>(null);
   const [authModalVisible, setAuthModalVisible] = useState(false);
-  const [pendingAction, setPendingAction] =
-    useState<null | (() => void)>(null);
+  const [pendingAction, setPendingAction] = useState<null | (() => void)>(null);
 
   /* ---------------- Effects ---------------- */
 
@@ -67,7 +66,9 @@ export default function PricingPage() {
   const FreeCard = (
     <View style={styles.card}>
       <Text variant="h3">Free Soil Report</Text>
-      <Text variant="h2" style={styles.price}>$0</Text>
+      <Text variant="h2" style={styles.price}>
+        $0
+      </Text>
 
       <Text variant="body" style={styles.description}>
         Get a clear baseline understanding of your soil and lawn conditions with
@@ -78,7 +79,7 @@ export default function PricingPage() {
         <Text variant="body">• Soil texture & drainage overview</Text>
         <Text variant="body">• Grass compatibility snapshot</Text>
         <Text variant="body">• Basic recommendations</Text>
-        <Text variant="body">• No exports or seasonal planning</Text>
+        <Text variant="body">• Designed as a starting point</Text>
       </View>
 
       <Link href="/recommend" asChild>
@@ -106,22 +107,33 @@ export default function PricingPage() {
       </View>
 
       <Text variant="h3">Pro Report Upgrade</Text>
-      <Text variant="h2" style={styles.price}>$19</Text>
-      <Text variant="caption" style={styles.priceSub}>one-time</Text>
+      <Text variant="h2" style={styles.price}>
+        $19
+      </Text>
+      <Text variant="caption" style={styles.priceSub}>
+        one-time
+      </Text>
 
       <Text variant="body" style={styles.description}>
-        Turn your soil data into a clear, step-by-step plan tailored to your lawn.
+        Turn your soil data into a clear, step-by-step plan tailored to your
+        lawn.
       </Text>
 
       <View style={styles.bullets}>
+        <Text variant="body">• Precise address-level soil matching</Text>
+        <Text variant="body">
+          • Real climate data interpretation for your location
+        </Text>
+        <Text variant="body">• Current month and next month care plan</Text>
         <Text variant="body">• Advanced soil interpretation</Text>
         <Text variant="body">• Grass-specific care guidance</Text>
+
         <Text variant="body">• Seasonal planning insights</Text>
         <Text variant="body">• Exportable PDF report</Text>
       </View>
 
       <Button
-        title={hasUnusedCredit ? "Use Pro Credit" : "Upgrade a Report"}
+        title={hasUnusedCredit ? "Use Pro Credit" : "Unlock Pro Report"}
         analyticsEvent="pricing_cta_clicked"
         analyticsParams={{
           plan: "pro_report",
@@ -132,9 +144,7 @@ export default function PricingPage() {
           card: "pro_report",
           has_unused_credit: hasUnusedCredit,
         }}
-        onPress={() =>
-          requireAuth(() => router.push("/buy/pro-credit"))
-        }
+        onPress={() => requireAuth(() => router.push("/buy/pro-credit"))}
       />
     </View>
   );
@@ -142,18 +152,36 @@ export default function PricingPage() {
   const SubscriptionCard = (
     <View style={styles.card}>
       <Text variant="h3">Pro Subscription</Text>
-      <Text variant="h2" style={styles.price}>$15</Text>
-      <Text variant="caption" style={styles.priceSub}>per month</Text>
+      <Text variant="h2" style={styles.price}>
+        $15
+      </Text>
+      <Text variant="caption" style={styles.priceSub}>
+        per month
+      </Text>
 
       <Text variant="body" style={styles.description}>
-        Ongoing guidance for homeowners managing multiple lawns or planning
-        season after season.
+        Ongoing guidance for homeowners who want clear direction month after
+        month.
       </Text>
 
       <View style={styles.bullets}>
-        <Text variant="body">• Multiple Pro reports per month</Text>
-        <Text variant="body">• Ongoing seasonal updates</Text>
-        <Text variant="body">• Multiple properties supported</Text>
+        <Text variant="body">• Precise address-level soil matching</Text>
+        <Text variant="body">
+          • Real climate data interpretation for your location
+        </Text>
+        <Text variant="body">• Advanced soil interpretation</Text>
+        <Text variant="body">• Grass-specific care guidance</Text>
+        <Text variant="body">• Current and next month care plans</Text>
+        <Text variant="body">• Seasonal planning insights</Text>
+        <Text variant="body">
+          • Clear month-to-month lawn care instructions
+        </Text>
+        <Text variant="body">
+          • Ongoing updates as seasons and conditions change
+        </Text>
+        <Text variant="body">• Multiple Pro reports each month</Text>
+        <Text variant="body">• Support for multiple properties</Text>
+        <Text variant="body">• Exportable PDF reports</Text>
         <Text variant="body">• Cancel anytime</Text>
       </View>
 
@@ -171,7 +199,7 @@ export default function PricingPage() {
         }}
         onPress={() =>
           requireAuth(() =>
-            router.push(isProSubscriber ? "/account" : "/buy/pro")
+            router.push(isProSubscriber ? "/account" : "/buy/pro"),
           )
         }
       />
@@ -184,23 +212,21 @@ export default function PricingPage() {
     <>
       <Head>
         <title>YardWise — Pricing</title>
-        <meta name="description" content="View our affordable lawn care and soil analysis plans." />
+        <meta
+          name="description"
+          content="View our affordable lawn care and soil analysis plans."
+        />
       </Head>
       <View style={styles.page}>
-        <View
-          style={[
-            styles.wrapper,
-            isMobile && { paddingVertical: 90 },
-          ]}
-        >
+        <View style={[styles.wrapper, isMobile && { paddingVertical: 90 }]}>
           <View style={[styles.header, isMobile && styles.headerMobile]}>
             <Text variant="h2">Pricing</Text>
             <Text
               variant="body"
               style={[styles.subtitle, isMobile && styles.subtitleMobile]}
             >
-              Every YardWise report starts free. Upgrade only when you’re ready for
-              deeper insight and actionable guidance.
+              Every YardWise report starts free. Upgrade only when you’re ready
+              for deeper insight and actionable guidance.
             </Text>
           </View>
 
@@ -222,8 +248,8 @@ export default function PricingPage() {
 
           <View style={styles.reassurance}>
             <Text variant="caption">
-              Not sure which to choose? Start with a Pro Report — you can upgrade to
-              a subscription anytime.
+              Not sure which to choose? Start with a Pro Report and move to a
+              subscription anytime.
             </Text>
           </View>
         </View>
@@ -337,6 +363,8 @@ const styles = StyleSheet.create({
   },
 
   description: {
+    fontSize: 16,
+    fontWeight: 600,
     marginBottom: 16,
     opacity: 0.85,
   },
