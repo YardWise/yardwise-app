@@ -40,9 +40,7 @@ export default function NavBar() {
   useEffect(() => {
     if (Platform.OS === "web" && !isMobile) {
       const el =
-        document.scrollingElement ||
-        document.documentElement ||
-        document.body;
+        document.scrollingElement || document.documentElement || document.body;
 
       const handler = () => scrollY.setValue(el.scrollTop);
       el.addEventListener("scroll", handler);
@@ -82,8 +80,7 @@ export default function NavBar() {
   useEffect(() => {
     if (Platform.OS !== "web") return;
 
-    document.body.style.overflow =
-      menuOpen && isMobile ? "hidden" : "";
+    document.body.style.overflow = menuOpen && isMobile ? "hidden" : "";
 
     return () => {
       document.body.style.overflow = "";
@@ -131,27 +128,14 @@ export default function NavBar() {
                   device: isMobile ? "mobile" : "desktop",
                 })
               }
-              style={[
-                styles.logoRow,
-                isMobile && styles.mobileBrandRow,
-              ]}
+              style={[styles.logoRow, isMobile && styles.mobileBrandRow]}
             >
               <Image
                 source={require("../../../assets/images/layout/yardwise-owl-trans.png")}
-                style={
-                  isMobile
-                    ? styles.mobileLogoImage
-                    : styles.logoImage
-                }
+                style={isMobile ? styles.mobileLogoImage : styles.logoImage}
                 resizeMode="contain"
               />
-              <Text
-                style={
-                  isMobile
-                    ? styles.mobileBrandText
-                    : styles.logo
-                }
-              >
+              <Text style={isMobile ? styles.mobileBrandText : styles.logo}>
                 YardWise
               </Text>
             </Link>
@@ -160,16 +144,49 @@ export default function NavBar() {
             {!isMobile && (
               <>
                 <View style={styles.desktopLinks}>
-                  <Link href="/how-it-works" onPress={() => trackNavClick({ name: "How It Works", href: "/how-it-works", device: "desktop" })}>
-                    <Pressable><Text>How It Works</Text></Pressable>
+                  <Link
+                    href="/how-it-works"
+                    onPress={() =>
+                      trackNavClick({
+                        name: "How It Works",
+                        href: "/how-it-works",
+                        device: "desktop",
+                      })
+                    }
+                  >
+                    <Pressable>
+                      <Text>How It Works</Text>
+                    </Pressable>
                   </Link>
 
-                  <Link href="/pricing" onPress={() => trackNavClick({ name: "Pricing", href: "/pricing", device: "desktop" })}>
-                    <Pressable><Text>Pricing</Text></Pressable>
+                  <Link
+                    href="/pricing"
+                    onPress={() =>
+                      trackNavClick({
+                        name: "Pricing",
+                        href: "/pricing",
+                        device: "desktop",
+                      })
+                    }
+                  >
+                    <Pressable>
+                      <Text>Pricing</Text>
+                    </Pressable>
                   </Link>
 
-                  <Link href="/about" onPress={() => trackNavClick({ name: "About", href: "/about", device: "desktop" })}>
-                    <Pressable><Text>About</Text></Pressable>
+                  <Link
+                    href="/about"
+                    onPress={() =>
+                      trackNavClick({
+                        name: "About",
+                        href: "/about",
+                        device: "desktop",
+                      })
+                    }
+                  >
+                    <Pressable>
+                      <Text>About</Text>
+                    </Pressable>
                   </Link>
 
                   <View
@@ -191,11 +208,33 @@ export default function NavBar() {
 
                     {learnOpen && (
                       <View style={styles.learnDropdown}>
-                        <Link href="/learn/articles" onPress={() => trackNavClick({ name: "Learn Articles", href: "/learn/articles", device: "desktop" })}>
-                          <Pressable style={styles.dropdownItem}><Text>Articles</Text></Pressable>
+                        <Link
+                          href="/learn/articles"
+                          onPress={() =>
+                            trackNavClick({
+                              name: "Learn Articles",
+                              href: "/learn/articles",
+                              device: "desktop",
+                            })
+                          }
+                        >
+                          <Pressable style={styles.dropdownItem}>
+                            <Text>Articles</Text>
+                          </Pressable>
                         </Link>
-                        <Link href="/learn/news" onPress={() => trackNavClick({ name: "Learn News", href: "/learn/news", device: "desktop" })}>
-                          <Pressable style={styles.dropdownItem}><Text>News</Text></Pressable>
+                        <Link
+                          href="/learn/news"
+                          onPress={() =>
+                            trackNavClick({
+                              name: "Learn News",
+                              href: "/learn/news",
+                              device: "desktop",
+                            })
+                          }
+                        >
+                          <Pressable style={styles.dropdownItem}>
+                            <Text>News</Text>
+                          </Pressable>
                         </Link>
                       </View>
                     )}
@@ -204,18 +243,52 @@ export default function NavBar() {
 
                 <View style={styles.desktopCTA}>
                   {user && (
-                    <Link href="/account" onPress={() => trackNavClick({ name: "Account", href: "/account", device: "desktop" })}>
-                      <Pressable><Text>Account</Text></Pressable>
+                    <Link
+                      href="/account"
+                      onPress={() =>
+                        trackNavClick({
+                          name: "Account",
+                          href: "/account",
+                          device: "desktop",
+                        })
+                      }
+                    >
+                      <Pressable>
+                        <Text>Account</Text>
+                      </Pressable>
                     </Link>
                   )}
                   {user ? (
-                    <Pressable onPress={handleLogout}><Text>Log out</Text></Pressable>
+                    <Pressable onPress={handleLogout}>
+                      <Text>Log out</Text>
+                    </Pressable>
                   ) : (
-                    <Link href="/login" onPress={() => trackNavClick({ name: "Log In", href: "/login", device: "desktop" })}>
-                      <Pressable><Text>Log in</Text></Pressable>
+                    <Link
+                      href="/login"
+                      onPress={() =>
+                        trackNavClick({
+                          name: "Log In",
+                          href: "/login",
+                          device: "desktop",
+                        })
+                      }
+                    >
+                      <Pressable>
+                        <Text>Log in</Text>
+                      </Pressable>
                     </Link>
                   )}
-                  <Link href="/recommend" onPress={() => trackNavClick({ name: "Get Report", href: "/recommend", device: "desktop", location: "cta" })}>
+                  <Link
+                    href="/recommend"
+                    onPress={() =>
+                      trackNavClick({
+                        name: "Get Report",
+                        href: "/recommend",
+                        device: "desktop",
+                        location: "cta",
+                      })
+                    }
+                  >
                     <Pressable style={styles.getStarted}>
                       <Text style={{ color: "#fff" }}>Get Report</Text>
                     </Pressable>
@@ -260,43 +333,148 @@ export default function NavBar() {
             </View>
 
             <View style={styles.mobileMenuInner}>
-              <Link href="/how-it-works" onPress={() => { trackNavClick({ name: "How It Works", href: "/how-it-works", device: "mobile" }); setMenuOpen(false); }}>
-                <Pressable><Text style={styles.mobileLink}>How It Works</Text></Pressable>
+              <Link
+                href="/how-it-works"
+                onPress={() => {
+                  trackNavClick({
+                    name: "How It Works",
+                    href: "/how-it-works",
+                    device: "mobile",
+                  });
+                  setMenuOpen(false);
+                }}
+              >
+                <Pressable>
+                  <Text style={styles.mobileLink}>How It Works</Text>
+                </Pressable>
               </Link>
 
-              <Link href="/pricing" onPress={() => { trackNavClick({ name: "Pricing", href: "/pricing", device: "mobile" }); setMenuOpen(false); }}>
-                <Pressable><Text style={styles.mobileLink}>Pricing</Text></Pressable>
+              <Link
+                href="/pricing"
+                onPress={() => {
+                  trackNavClick({
+                    name: "Pricing",
+                    href: "/pricing",
+                    device: "mobile",
+                  });
+                  setMenuOpen(false);
+                }}
+              >
+                <Pressable>
+                  <Text style={styles.mobileLink}>Pricing</Text>
+                </Pressable>
               </Link>
 
-              <Link href="/about" onPress={() => { trackNavClick({ name: "About", href: "/about", device: "mobile" }); setMenuOpen(false); }}>
-                <Pressable><Text style={styles.mobileLink}>About</Text></Pressable>
+              <Link
+                href="/about"
+                onPress={() => {
+                  trackNavClick({
+                    name: "About",
+                    href: "/about",
+                    device: "mobile",
+                  });
+                  setMenuOpen(false);
+                }}
+              >
+                <Pressable>
+                  <Text style={styles.mobileLink}>About</Text>
+                </Pressable>
               </Link>
 
               <View style={styles.divider} />
 
-              <Link href="/learn/articles" onPress={() => { trackNavClick({ name: "Learn Articles", href: "/learn/articles", device: "mobile" }); setMenuOpen(false); }}>
-                <Pressable><Text style={styles.mobileLink}>Articles</Text></Pressable>
+              <Link
+                href="/learn/articles"
+                onPress={() => {
+                  trackNavClick({
+                    name: "Learn Articles",
+                    href: "/learn/articles",
+                    device: "mobile",
+                  });
+                  setMenuOpen(false);
+                }}
+              >
+                <Pressable>
+                  <Text style={styles.mobileLink}>Articles</Text>
+                </Pressable>
               </Link>
 
-              <Link href="/learn/news" onPress={() => { trackNavClick({ name: "Learn News", href: "/learn/news", device: "mobile" }); setMenuOpen(false); }}>
-                <Pressable><Text style={styles.mobileLink}>News</Text></Pressable>
+              <Link
+                href="/learn/news"
+                onPress={() => {
+                  trackNavClick({
+                    name: "Learn News",
+                    href: "/learn/news",
+                    device: "mobile",
+                  });
+                  setMenuOpen(false);
+                }}
+              >
+                <Pressable>
+                  <Text style={styles.mobileLink}>News</Text>
+                </Pressable>
               </Link>
 
               <View style={styles.divider} />
 
-              {user ? (
-                <Pressable onPress={handleLogout}><Text style={styles.mobileLink}>Log out</Text></Pressable>
-              ) : (
-                <Link href="/login" onPress={() => { trackNavClick({ name: "Log In", href: "/login", device: "mobile" }); setMenuOpen(false); }}>
-                  <Pressable><Text style={styles.mobileLink}>Log in</Text></Pressable>
-                </Link>
-              )}
+                {user && (
+                  <Link
+                    href="/account"
+                    onPress={() => {
+                      trackNavClick({
+                        name: "Account",
+                        href: "/account",
+                        device: "mobile",
+                      });
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <Pressable>
+                      <Text style={styles.mobileLink}>Account</Text>
+                    </Pressable>
+                  </Link>
+                )}
 
-              <Link href="/recommend" onPress={() => { trackNavClick({ name: "Get Report", href: "/recommend", device: "mobile", location: "cta" }); setMenuOpen(false); }}>
+                {user ? (
+                  <Pressable
+                    onPress={async () => {
+                      await handleLogout();
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <Text style={styles.mobileLink}>Log out</Text>
+                  </Pressable>
+                ) : (
+                  <Link
+                    href="/login"
+                    onPress={() => {
+                      trackNavClick({
+                        name: "Log In",
+                        href: "/login",
+                        device: "mobile",
+                      });
+                      setMenuOpen(false);
+                    }}
+                  >
+                    <Pressable>
+                      <Text style={styles.mobileLink}>Log in</Text>
+                    </Pressable>
+                  </Link>
+                )}
+              <Link
+                href="/recommend"
+                onPress={() => {
+                  trackNavClick({
+                    name: "Get Report",
+                    href: "/recommend",
+                    device: "mobile",
+                    location: "cta",
+                  });
+                  setMenuOpen(false);
+                }}
+              >
                 <Pressable style={styles.mobileCTA}>
-                  <Text style={styles.mobileCTAText}>
-                    Get Your Soil Report
-                  </Text>
+                  <Text style={styles.mobileCTAText}>Get Your Soil Report</Text>
                 </Pressable>
               </Link>
             </View>
@@ -343,7 +521,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     display: "flex",
-    height: 42
+    height: 42,
   },
 
   logoImage: {
@@ -367,7 +545,7 @@ const styles = StyleSheet.create({
   mobileLogoImage: {
     width: 50,
     height: 50,
-    maxHeight: 50, 
+    maxHeight: 50,
   },
 
   mobileBrandText: {
@@ -474,7 +652,7 @@ const styles = StyleSheet.create({
     paddingTop: 14,
     paddingBottom: 14,
     paddingLeft: 15,
-    paddingRight: 15, 
+    paddingRight: 15,
   },
 
   mobileCTAText: {
