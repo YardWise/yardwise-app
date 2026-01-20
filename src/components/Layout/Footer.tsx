@@ -8,7 +8,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   useWindowDimensions,
-  View
+  View,
 } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
@@ -44,17 +44,17 @@ export default function Footer() {
             </Text>
 
             <View style={styles.socialRow}>
-              <SocialIcon 
-                name="logo-linkedin" 
-                href="https://www.linkedin.com/company/yardwisehq" 
-                />
-              <SocialIcon 
-                name="logo-instagram" 
-                href="https://www.instagram.com/getyardwise" 
+              <SocialIcon
+                name="logo-linkedin"
+                href="https://www.linkedin.com/company/yardwisehq"
               />
-              <SocialIcon 
-                name="logo-facebook" 
-                href="https://www.facebook.com/YardWiseHQ" 
+              <SocialIcon
+                name="logo-instagram"
+                href="https://www.instagram.com/getyardwise"
+              />
+              <SocialIcon
+                name="logo-facebook"
+                href="https://www.facebook.com/YardWiseHQ"
               />
             </View>
           </View>
@@ -99,7 +99,10 @@ export default function Footer() {
 
           <View style={styles.legalLinks}>
             <FooterLinkSmall label="Privacy Policy" href="/privacy-policy" />
-            <FooterLinkSmall label="Terms of Service" href="/terms-of-service" />
+            <FooterLinkSmall
+              label="Terms of Service"
+              href="/terms-of-service"
+            />
           </View>
         </View>
       </View>
@@ -149,12 +152,7 @@ function SocialIcon({
       accessibilityRole="link"
       accessibilityLabel={name}
     >
-      <Ionicons
-        name={name}
-        size={20}
-        color="white"
-        style={{ opacity: 0.85 }}
-      />
+      <Ionicons name={name} size={20} color="white" style={{ opacity: 0.85 }} />
     </TouchableOpacity>
   );
 }
@@ -208,10 +206,11 @@ const styles = StyleSheet.create({
   /* Stronger column titles */
   columnTitle: {
     fontSize: 16,
-    fontFamily: "Avenir-Demi",
+    // fontFamily: "Avenir-Demi",
     color: "white",
     marginBottom: 12,
     letterSpacing: 0.3,
+    fontWeight: "600",
   },
 
   link: {

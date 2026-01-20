@@ -155,7 +155,7 @@ export default function NavBar() {
                     }
                   >
                     <Pressable>
-                      <Text>How It Works</Text>
+                      <Text style={styles.desktopNavText}>How It Works</Text>
                     </Pressable>
                   </Link>
 
@@ -170,7 +170,7 @@ export default function NavBar() {
                     }
                   >
                     <Pressable>
-                      <Text>Pricing</Text>
+                      <Text style={styles.desktopNavText}>Pricing</Text>
                     </Pressable>
                   </Link>
 
@@ -185,7 +185,7 @@ export default function NavBar() {
                     }
                   >
                     <Pressable>
-                      <Text>About</Text>
+                      <Text style={styles.desktopNavText}>About</Text>
                     </Pressable>
                   </Link>
 
@@ -195,7 +195,7 @@ export default function NavBar() {
                     onMouseLeave={() => setLearnOpen(false)}
                   >
                     <Pressable style={styles.learnTrigger}>
-                      <Text>Learn</Text>
+                      <Text style={styles.desktopNavText}>Learn</Text>
                       <Ionicons
                         name="chevron-down-outline"
                         size={16}
@@ -219,7 +219,7 @@ export default function NavBar() {
                           }
                         >
                           <Pressable style={styles.dropdownItem}>
-                            <Text>Articles</Text>
+                            <Text style={styles.desktopNavText}>Articles</Text>
                           </Pressable>
                         </Link>
                         <Link
@@ -233,7 +233,7 @@ export default function NavBar() {
                           }
                         >
                           <Pressable style={styles.dropdownItem}>
-                            <Text>News</Text>
+                            <Text style={styles.desktopNavText}>News</Text>
                           </Pressable>
                         </Link>
                       </View>
@@ -254,13 +254,13 @@ export default function NavBar() {
                       }
                     >
                       <Pressable>
-                        <Text>Account</Text>
+                        <Text style={styles.desktopNavText}>Account</Text>
                       </Pressable>
                     </Link>
                   )}
                   {user ? (
                     <Pressable onPress={handleLogout}>
-                      <Text>Log out</Text>
+                      <Text style={styles.desktopNavText}>Log out</Text>
                     </Pressable>
                   ) : (
                     <Link
@@ -274,7 +274,7 @@ export default function NavBar() {
                       }
                     >
                       <Pressable>
-                        <Text>Log in</Text>
+                        <Text style={styles.desktopNavText}>Log in</Text>
                       </Pressable>
                     </Link>
                   )}
@@ -290,7 +290,9 @@ export default function NavBar() {
                     }
                   >
                     <Pressable style={styles.getStarted}>
-                      <Text style={{ color: "#fff" }}>Get Report</Text>
+                      <Text style={{ color: "#fff", fontWeight: "600" }}>
+                        Get Report
+                      </Text>
                     </Pressable>
                   </Link>
                 </View>
@@ -417,50 +419,50 @@ export default function NavBar() {
 
               <View style={styles.divider} />
 
-                {user && (
-                  <Link
-                    href="/account"
-                    onPress={() => {
-                      trackNavClick({
-                        name: "Account",
-                        href: "/account",
-                        device: "mobile",
-                      });
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <Pressable>
-                      <Text style={styles.mobileLink}>Account</Text>
-                    </Pressable>
-                  </Link>
-                )}
-
-                {user ? (
-                  <Pressable
-                    onPress={async () => {
-                      await handleLogout();
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <Text style={styles.mobileLink}>Log out</Text>
+              {user && (
+                <Link
+                  href="/account"
+                  onPress={() => {
+                    trackNavClick({
+                      name: "Account",
+                      href: "/account",
+                      device: "mobile",
+                    });
+                    setMenuOpen(false);
+                  }}
+                >
+                  <Pressable>
+                    <Text style={styles.mobileLink}>Account</Text>
                   </Pressable>
-                ) : (
-                  <Link
-                    href="/login"
-                    onPress={() => {
-                      trackNavClick({
-                        name: "Log In",
-                        href: "/login",
-                        device: "mobile",
-                      });
-                      setMenuOpen(false);
-                    }}
-                  >
-                    <Pressable>
-                      <Text style={styles.mobileLink}>Log in</Text>
-                    </Pressable>
-                  </Link>
-                )}
+                </Link>
+              )}
+
+              {user ? (
+                <Pressable
+                  onPress={async () => {
+                    await handleLogout();
+                    setMenuOpen(false);
+                  }}
+                >
+                  <Text style={styles.mobileLink}>Log out</Text>
+                </Pressable>
+              ) : (
+                <Link
+                  href="/login"
+                  onPress={() => {
+                    trackNavClick({
+                      name: "Log In",
+                      href: "/login",
+                      device: "mobile",
+                    });
+                    setMenuOpen(false);
+                  }}
+                >
+                  <Pressable>
+                    <Text style={styles.mobileLink}>Log in</Text>
+                  </Pressable>
+                </Link>
+              )}
               <Link
                 href="/recommend"
                 onPress={() => {
@@ -558,6 +560,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 32,
     alignItems: "center",
+  },
+
+  desktopNavText: {
+    // fontSize: 15,
+    fontWeight: "500",
   },
 
   desktopCTA: {
