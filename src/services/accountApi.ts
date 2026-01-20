@@ -3,8 +3,6 @@ import { getAccessToken } from "./tokenStorage";
 
 const API_BASE = "https://api.getyardwise.com/v1";
 
-
-
 export type AccountProvider = "magic" | "google" | "microsoft";
 
 interface AuthProvidersResponse {
@@ -25,11 +23,13 @@ interface AuthProvidersResponse {
 export async function getAuthProviders(): Promise<AccountProvider[]> {
   const token = getAccessToken();
   const res = await axios.get<AuthProvidersResponse>(
-    `${API_BASE}/auth/providers`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
+    `${API_BASE}/auth/providers`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     },
-});
+  );
 
   const providers: AccountProvider[] = [];
 
@@ -48,7 +48,6 @@ export async function getAuthProviders(): Promise<AccountProvider[]> {
   return providers;
 }
 
-  
 export async function getAccountEntitlement() {
   const token = getAccessToken();
   if (!token) throw new Error("No access token");
@@ -61,7 +60,6 @@ export async function getAccountEntitlement() {
 
   return res.data.entitlement;
 }
-
 
 export type AccountSummary = {
   entitlement:
@@ -77,9 +75,9 @@ export type AccountSummary = {
             cancelAtPeriodEnd: boolean;
           };
         };
-        canGenerateProReport: boolean;      
-        remainingProReports: number | null; 
-        proCredits: number | null;           
+        canGenerateProReport: boolean;
+        remainingProReports: number | null;
+        proCredits: number | null;
       }
     | {
         plan: "free";
@@ -95,9 +93,7 @@ export type AccountSummary = {
   };
 };
 
-
 export async function getAccountSummary(): Promise<AccountSummary> {
-  
   const token = getAccessToken();
   if (!token) throw new Error("No access token");
 
@@ -107,11 +103,10 @@ export async function getAccountSummary(): Promise<AccountSummary> {
     },
   });
 
-  console.log("Fetched account summary:", res.data);
+  // console.log("Fetched account summary:", res.data);
 
   return res.data;
 }
-
 
 export async function saveAccountAddress(payload: {
   label?: string;
@@ -129,7 +124,6 @@ export async function saveAccountAddress(payload: {
 
   // console.log("Saved address to account api called");
 }
-
 
 export type SaveReportResult = {
   saved: boolean;
@@ -175,21 +169,18 @@ export async function getAccountAddresses(): Promise<{
 }
 
 export async function deleteAccountAddress(
-  addressId: string
+  addressId: string,
 ): Promise<{ success: boolean; skipped: boolean }> {
   const token = getAccessToken();
   if (!token) throw new Error("Not authenticated");
 
-  const res = await fetch(
-    `${API_BASE}/account/addresses/${addressId}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    }
-  );
+  const res = await fetch(`${API_BASE}/account/addresses/${addressId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
 
   if (!res.ok) {
     throw new Error("Failed to delete address");
@@ -221,25 +212,21 @@ export async function getAccountReports(): Promise<{
   return res.json();
 }
 
-
 export async function deleteAccountReport(
-  reportId: string
+  reportId: string,
 ): Promise<{ success: boolean }> {
   const token = getAccessToken();
   if (!token) {
     throw new Error("Not authenticated");
   }
 
-  const res = await fetch(
-    `${API_BASE}/account/reports/${reportId}`,
-    {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    }
-  );
+  const res = await fetch(`${API_BASE}/account/reports/${reportId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+  });
 
   if (!res.ok) {
     throw new Error("Failed to delete report");
@@ -249,21 +236,18 @@ export async function deleteAccountReport(
 }
 
 export async function getAccountReportById(
-  reportId: string
+  reportId: string,
 ): Promise<{ report: any }> {
   const token = getAccessToken();
   if (!token) {
     throw new Error("Not authenticated");
   }
 
-  const res = await axios.get(
-    `${API_BASE}/account/reports/${reportId}`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  const res = await axios.get(`${API_BASE}/account/reports/${reportId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
   // console.log("Fetched report by ID:", res.data);
   return res.data;
 }
@@ -282,7 +266,7 @@ export async function exportAccountReport(reportId: string) {
         Authorization: `Bearer ${token}`,
       },
       responseType: "blob", // IMPORTANT
-    }
+    },
   );
 
   // console.log("Exported report, got blob:", res.data);
@@ -301,7 +285,7 @@ export async function cancelSubscription() {
     {},
     {
       headers: { Authorization: `Bearer ${token}` },
-    }
+    },
   );
 }
 
@@ -314,7 +298,7 @@ export async function resumeSubscription() {
     {},
     {
       headers: { Authorization: `Bearer ${token}` },
-    }
+    },
   );
 }
 
@@ -327,7 +311,7 @@ export async function consumeProCredit(reportId: string) {
     {},
     {
       headers: { Authorization: `Bearer ${token}` },
-    }
+    },
   );
 
   return res.data;

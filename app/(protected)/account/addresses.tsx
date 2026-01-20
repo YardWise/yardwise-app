@@ -40,7 +40,7 @@ export default function AddressesPage() {
       const res = await getAccountAddresses();
       setAddresses(res.addresses || []);
     } catch (err) {
-      console.error("Failed to load addresses", err);
+      // console.error("Failed to load addresses", err);
     } finally {
       setLoading(false);
     }
@@ -70,7 +70,7 @@ export default function AddressesPage() {
 
       setAddresses((prev) => prev.filter((a) => a._id !== targetAddress._id));
     } catch (err) {
-      console.error("Failed to delete address", err);
+      // console.error("Failed to delete address", err);
     } finally {
       setDeletingId(null);
       setConfirmOpen(false);

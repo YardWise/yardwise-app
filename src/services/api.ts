@@ -47,7 +47,7 @@ export async function fetchRecommendation(
     headers,
   });
 
-  console.log(res.data);
+  // console.log(res.data);
 
   return res.data as RecommendationResponse;
 }

@@ -64,7 +64,7 @@ export default function ReportsPage() {
       const res = await getAccountReports();
       setReports(res.reports ?? []);
     } catch (err) {
-      console.error("[account/reports] load failed", err);
+      // console.error("[account/reports] load failed", err);
     } finally {
       setLoading(false);
     }
@@ -90,7 +90,7 @@ export default function ReportsPage() {
         prev.filter((r) => r._id !== targetReport._id)
       );
     } catch (err) {
-      console.error("[account/reports] delete failed", err);
+      // console.error("[account/reports] delete failed", err);
     } finally {
       setDeletingId(null);
       setConfirmOpen(false);
