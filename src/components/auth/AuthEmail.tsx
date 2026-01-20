@@ -23,7 +23,7 @@ export default function AuthEmail() {
       await requestMagicLink(email);
       setSent(true);
     } catch (err) {
-      console.error(err);
+      // console.error(err);
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);

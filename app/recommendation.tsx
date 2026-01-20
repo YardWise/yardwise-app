@@ -1,6 +1,6 @@
 // app/recommendation.tsx
 import { router, useLocalSearchParams } from "expo-router";
-import Head from 'expo-router/head';
+import Head from "expo-router/head";
 import React, { useEffect, useState } from "react";
 import { ScrollView } from "react-native";
 import { useAuth } from "../src/auth/AuthContext";
@@ -18,18 +18,23 @@ import RecommendationTabs from "../src/components/recommendation/RecommendationT
 import TrustSection from "../src/components/recommendation/TrustSection";
 import AppLoader from "../src/components/UI/AppLoader";
 
-
-import { saveAccountAddress, saveAccountReport } from "../src/services/accountApi";
-import { fetchRecommendation, RecommendationResponse } from "../src/services/api";
-
+import {
+  saveAccountAddress,
+  saveAccountReport,
+} from "../src/services/accountApi";
+import {
+  fetchRecommendation,
+  RecommendationResponse,
+} from "../src/services/api";
 
 export default function RecommendationScreen() {
-
   const { user } = useAuth();
 
   // SAFELY READ PARAM (array or string)
   const params = useLocalSearchParams();
-  const raw = Array.isArray(params.address) ? params.address[0] : params.address;
+  const raw = Array.isArray(params.address)
+    ? params.address[0]
+    : params.address;
 
   const [data, setData] = useState<RecommendationResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -86,13 +91,12 @@ export default function RecommendationScreen() {
 
           if (!reportSave.saved) {
             // friction signal (you can later show a UI banner/toast here)
-            console.warn("Report not saved:", reportSave.reason);
+            // console.warn("Report not saved:", reportSave.reason);
           }
         } catch (e) {
           // Silent failure — do not block recommendation UX
-          console.warn("Failed to save account address/report", e);
+          // console.warn("Failed to save account address/report", e);
         }
-
       } catch (err: any) {
         if (active) setError(err.message ?? "Failed to load data.");
       } finally {
@@ -108,20 +112,20 @@ export default function RecommendationScreen() {
 
   // LOADING
   if (loading) {
-    return (<AppLoader message="Analyzing soil data…" />);
+    return <AppLoader message="Analyzing soil data…" />;
   }
 
   // ERROR
   if (error || !data) {
     return (
       <>
-      <Screen>
-        <Card>
-          <Text variant="h2">Error</Text>
-          <Text muted>{error ?? "Unexpected error occurred."}</Text>
-        </Card>
-      </Screen>
-      <Footer />
+        <Screen>
+          <Card>
+            <Text variant="h2">Error</Text>
+            <Text muted>{error ?? "Unexpected error occurred."}</Text>
+          </Card>
+        </Screen>
+        <Footer />
       </>
     );
   }
@@ -136,11 +140,13 @@ export default function RecommendationScreen() {
     <>
       <Head>
         <title>Yardwise — Soil Report</title>
-        <meta name="description" content="View your custom lawn care plan and soil analysis. Get precise instructions on how to improve your grass based on your local environment." />
+        <meta
+          name="description"
+          content="View your custom lawn care plan and soil analysis. Get precise instructions on how to improve your grass based on your local environment."
+        />
       </Head>
       <Screen>
         <ScrollView>
-          
           <RecommendationHeader
             inputAddress={raw}
             geocode={geocode}
@@ -152,13 +158,12 @@ export default function RecommendationScreen() {
           <RecommendationTabs data={data} />
 
           <Divider />
-          
+
           <TrustSection data={data} />
-          
+
           <SectionDivider />
           <Divider />
           <FullReportCTA onPress={() => router.push("/full-report")} />
-
         </ScrollView>
       </Screen>
       <Footer />

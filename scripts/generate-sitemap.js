@@ -28,4 +28,4 @@ const xml = await streamToPromise(sitemap).then((data) =>
 
 writeFileSync("public/sitemap.xml", xml);
 
-console.log("✅ sitemap.xml generated");
+// console.log("✅ sitemap.xml generated");

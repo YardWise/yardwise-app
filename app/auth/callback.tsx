@@ -36,7 +36,7 @@ export default function AuthCallback() {
 
         router.replace(returnTo ?? "/account");
       } catch (err) {
-        console.error("Magic verify failed", err);
+        // console.error("Magic verify failed", err);
         setError("This login link is invalid or expired.");
       }
     }
