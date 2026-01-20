@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import Head from 'expo-router/head';
+import Head from "expo-router/head";
 import { useCallback } from "react";
 import {
   StyleSheet,
@@ -26,7 +26,7 @@ export default function BuyProCreditPage() {
       if (!user) {
         router.replace("/login");
       }
-    }, [user])
+    }, [user]),
   );
 
   if (!user) {
@@ -39,26 +39,26 @@ export default function BuyProCreditPage() {
     <>
       <Head>
         <title>Yardwise — Pro Credit</title>
-        <meta name="description" content="Unlock YardWise Pro for advanced soil metrics, seasonal scheduling, and priority support." />
+        <meta
+          name="description"
+          content="Unlock YardWise Pro for advanced soil metrics, seasonal scheduling, and priority support."
+        />
       </Head>
-      <View
-        style={[
-          styles.container,
-          isMobile && { paddingTop: 90 },
-        ]}
-      >
+      <View style={[styles.container, isMobile && { paddingTop: 90 }]}>
         <View style={styles.header}>
           <Text variant="h2">Buy Pro Report Credit</Text>
           <Text variant="body" style={styles.subtitle}>
-            Pro Report Credits let you unlock advanced analysis and recommendations
-            for one existing report.
+            Pro Report Credits let you unlock advanced analysis and
+            recommendations for one existing report.
           </Text>
         </View>
 
         <View style={styles.card}>
           <Text variant="h3">Pro Report Credit</Text>
 
-          <Text variant="h2" style={styles.price}>$9</Text>
+          <Text variant="h2" style={styles.price}>
+            $19
+          </Text>
           <Text variant="caption" style={styles.priceSub}>
             one-time purchase
           </Text>
@@ -70,10 +70,7 @@ export default function BuyProCreditPage() {
             <Text variant="body">• Credit never expires</Text>
           </View>
 
-          <Button
-            title="Continue to Checkout"
-            onPress={checkoutProCredit}
-          />
+          <Button title="Continue to Checkout" onPress={checkoutProCredit} />
 
           <TouchableOpacity
             onPress={() => router.push("/pricing")}
@@ -89,7 +86,6 @@ export default function BuyProCreditPage() {
     </>
   );
 }
-
 
 /* ---------------- Styles ---------------- */
 
