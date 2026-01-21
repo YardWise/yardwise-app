@@ -54,17 +54,15 @@ export function trackPageView(pathname: string) {
     cleanPath
       .replace("/", "")
       .split("-")
-      .map(w => w.charAt(0).toUpperCase() + w.slice(1))
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
       .join(" ");
 
-  if (
-    cleanPath === "/recommendation" &&
-    search.includes("address=")
-  ) {
+  if (cleanPath === "/recommendation" && search.includes("address=")) {
     pageTitle = "Recommendation – Address Provided";
   }
 
-  window.gtag("config", GA_ID, {
+  window.gtag("event", "page_view", {
+    send_to: GA_ID,
     page_path: cleanPath,
     page_title: pageTitle,
   });
@@ -72,24 +70,34 @@ export function trackPageView(pathname: string) {
 
 export function trackEvent(
   eventName: string,
-  params: Record<string, any> = {}
+  params: Record<string, any> = {},
 ) {
   if (typeof window === "undefined") return;
   if (!window.gtag) return;
 
-  window.gtag("event", eventName, params);
+  const GA_ID = process.env.EXPO_PUBLIC_GA_MEASUREMENT_ID;
+  if (!GA_ID) return;
+
+  window.gtag("event", eventName, {
+    send_to: GA_ID,
+    ...params,
+  });
 }
 
 export function trackNavClick(params: {
-  name: string;          // "Pricing", "Get Report", etc
-  href?: string;         // "/pricing"
+  name: string; // "Pricing", "Get Report", etc
+  href?: string; // "/pricing"
   device: "desktop" | "mobile";
   location?: "navbar" | "menu" | "cta";
 }) {
   if (typeof window === "undefined") return;
   if (!window.gtag) return;
 
+  const GA_ID = process.env.EXPO_PUBLIC_GA_MEASUREMENT_ID;
+  if (!GA_ID) return;
+
   window.gtag("event", "nav_click", {
+    send_to: GA_ID,
     name: params.name,
     href: params.href,
     device: params.device,
