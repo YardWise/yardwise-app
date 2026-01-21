@@ -1,0 +1,147 @@
+import { router } from "expo-router";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+
+import { theme } from "../../theme";
+import Footer from "../Layout/Footer";
+import NavBar from "../Layout/Navbar";
+import Screen from "../Layout/Screen";
+import { Text } from "../UI/Text";
+import NewsHeroBanner from "./NewsHeroBanner";
+
+interface Props {
+  title: string;
+  date: string;
+  summary?: string;
+  author?: string;
+  content: string[];
+}
+
+export default function NewsPostLayout({
+  title,
+  date,
+  summary,
+  author,
+  content,
+}: Props) {
+  return (
+    <>
+      <NavBar />
+      <NewsHeroBanner title={title} subtitle={summary} />
+
+      <Screen>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.article}>
+            <View style={styles.body}>
+              {content.map((line, i) => {
+                const isBullet = line.startsWith("- ");
+
+                if (isBullet) {
+                  return (
+                    <View key={i} style={styles.bulletRow}>
+                      <Text style={styles.bulletSymbol}>•</Text>
+                      <Text variant="body" style={styles.bulletText}>
+                        {line.replace("- ", "")}
+                      </Text>
+                    </View>
+                  );
+                }
+
+                return (
+                  <Text key={i} variant="body" style={styles.paragraph}>
+                    {line}
+                  </Text>
+                );
+              })}
+            </View>
+
+            <View style={styles.metaBlock}>
+              <Text variant="caption" style={styles.meta}>
+                {date}
+              </Text>
+
+              {author && (
+                <Text variant="caption" style={styles.meta}>
+                  Written by {author}
+                </Text>
+              )}
+            </View>
+
+            <Pressable
+              onPress={() => router.push("/learn/news")}
+              style={styles.back}
+            >
+              <Text style={styles.backText}>← Back to news</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </Screen>
+
+      <Footer />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: {
+    paddingHorizontal: 24,
+    paddingVertical: 80,
+    alignItems: "center",
+  },
+
+  article: {
+    width: "100%",
+    maxWidth: 1000,
+  },
+
+  body: {
+    gap: 20,
+  },
+
+  paragraph: {
+    lineHeight: 24,
+  },
+
+  /* ---------- BULLETS ---------- */
+
+  bulletRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    marginLeft: 16,
+  },
+
+  bulletSymbol: {
+    lineHeight: 24,
+    color: theme.colors.deepForest,
+  },
+
+  bulletText: {
+    flex: 1,
+    lineHeight: 24,
+  },
+
+  /* ---------- META ---------- */
+
+  metaBlock: {
+    marginTop: 50,
+    gap: 4,
+  },
+
+  meta: {
+    color: theme.colors.muted,
+    fontWeight: 400,
+    fontSize: 16,
+  },
+
+  back: {
+    marginTop: 48,
+  },
+
+  backText: {
+    color: theme.colors.deepForest,
+    fontWeight: "500",
+  },
+});

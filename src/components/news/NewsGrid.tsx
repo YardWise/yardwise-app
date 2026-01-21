@@ -8,15 +8,20 @@ import NewsCard from "./NewsCard";
  * TODO:
  * Replace with real updates once release notes / announcements are live
  */
-const NEWS: any[] = [];
+const NEWS = [
+  {
+    id: "yardwise-launch",
+    title: "YardWise Is Live",
+    excerpt:
+      "Personalized lawn insights, based on real soil data, are now available nationwide.",
+    href: "/learn/news/yardwise-launch",
+  },
+];
 
 export default function NewsGrid() {
   const { width } = useWindowDimensions();
 
-  const columns =
-    width < 640 ? 1 :
-    width < 1024 ? 2 :
-    4;
+  const columns = width < 640 ? 1 : width < 1024 ? 2 : 4;
 
   /* ---------------- Empty State ---------------- */
 
@@ -40,10 +45,7 @@ export default function NewsGrid() {
   return (
     <View style={styles.grid}>
       {NEWS.map((item) => (
-        <View
-          key={item.id}
-          style={{ width: `${100 / columns}%` }}
-        >
+        <View key={item.id} style={{ width: `${100 / columns}%` }}>
           <NewsCard item={item} />
         </View>
       ))}

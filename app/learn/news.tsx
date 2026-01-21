@@ -3,6 +3,7 @@ import { ScrollView, useWindowDimensions, View } from "react-native";
 import Footer from "../../src/components/Layout/Footer";
 import NavBar from "../../src/components/Layout/Navbar";
 import Screen from "../../src/components/Layout/Screen";
+import NewsHeroBanner from "../../src/components/news/NewsHeroBanner";
 import NewsLayout from "../../src/components/news/NewsLayout";
 
 export default function NewsScreen() {
@@ -12,7 +13,10 @@ export default function NewsScreen() {
   return (
     <>
       <NavBar />
-
+      <NewsHeroBanner
+        title="News"
+        subtitle="Product updates, platform announcements, and important YardWise news."
+      />
       <Screen>
         <ScrollView
           contentContainerStyle={{
