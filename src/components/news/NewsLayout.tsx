@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import NewsGrid from "./NewsGrid";
-import NewsHero from "./NewsHero";
+
 import NewsPagination from "./NewsPagination";
 import NewsToolbar from "./NewsToolbar";
 
@@ -20,7 +20,6 @@ export default function NewsLayout() {
           },
         ]}
       >
-        <NewsHero />
         <NewsToolbar />
         <NewsGrid />
         <NewsPagination />
