@@ -44,7 +44,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         />
         <meta
           property="og:image"
-          content="/yardwise-owl-hp/web-app-manifest-512x512.png"
+          content="https://getyardwise.com/og/yardwise-launch.png"
         />
         <meta property="og:url" content="https://getyardwise.com" />
 
@@ -56,7 +56,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
         />
         <meta
           name="twitter:image"
-          content="/yardwise-owl-hp/web-app-manifest-512x512.png"
+          content="https://getyardwise.com/og/yardwise-launch.png"
         />
 
         {/* Google Analytics bootstrap */}
