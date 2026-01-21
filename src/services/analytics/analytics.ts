@@ -43,6 +43,9 @@ export function trackPageView(pathname: string) {
   if (typeof window === "undefined") return;
   if (!window.gtag) return;
 
+  const GA_ID = process.env.EXPO_PUBLIC_GA_MEASUREMENT_ID;
+  if (!GA_ID) return;
+
   const cleanPath = normalizePath(pathname);
   const search = window.location.search;
 
@@ -61,7 +64,7 @@ export function trackPageView(pathname: string) {
     pageTitle = "Recommendation – Address Provided";
   }
 
-  window.gtag("event", "page_view", {
+  window.gtag("config", GA_ID, {
     page_path: cleanPath,
     page_title: pageTitle,
   });
