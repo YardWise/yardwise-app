@@ -59,6 +59,23 @@ export default function Root({ children }: { children: React.ReactNode }) {
           content="/yardwise-owl-hp/web-app-manifest-512x512.png"
         />
 
+        {/* Google Analytics bootstrap */}
+        <script
+          async
+          src="https://www.googletagmanager.com/gtag/js?id=G-9G05QCHMWD"
+        />
+
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-9G05QCHMWD', { send_page_view: false });
+            `,
+          }}
+        />
+
         {/* PRELOAD VARIABLE FONT */}
         <link
           rel="preload"
