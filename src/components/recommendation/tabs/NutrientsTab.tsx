@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
+import AffiliateProductCard from "../../UI/ProductCard";
 import { Text } from "../../UI/Text";
 import { resolveNutrientsCopy } from "../helpers/resolveNutrientsCopy";
 import { capitalizeFirst } from "../helpers/textFormat";
@@ -10,8 +11,24 @@ export default function NutrientsTab({ data, isPro }) {
   const nutrients = data?.recommendations?.nutrients;
   if (!nutrients) return null;
 
-  const { needs, warnings, notes, upgradeHint } =
-    resolveNutrientsCopy({ nutrients, isPro });
+  const affiliateCategories = data?.affiliate?.data?.categories ?? [];
+
+  const nitrogenCategory = affiliateCategories.find(
+    (c) => c.intent === "nitrogen_support",
+  );
+
+  const nitrogenProducts = nitrogenCategory?.products ?? [];
+
+  const phosphorusCategory = affiliateCategories.find(
+    (c) => c.intent === "phosphorus_support",
+  );
+
+  const phosphorusProducts = phosphorusCategory?.products ?? [];
+
+  const { needs, warnings, notes, upgradeHint } = resolveNutrientsCopy({
+    nutrients,
+    isPro,
+  });
 
   return (
     <View style={{ gap: spacing.xxl }}>
@@ -55,7 +72,7 @@ export default function NutrientsTab({ data, isPro }) {
       )}
 
       {/* FREE → PRO UPGRADE */}
-      {!isPro && upgradeHint && (
+      {/* {!isPro && upgradeHint && (
         <ReportSection title="Upgrade for Verified Nutrient Guidance">
           <Text muted>{capitalizeFirst(upgradeHint.message)}</Text>
 
@@ -64,6 +81,34 @@ export default function NutrientsTab({ data, isPro }) {
               <Text key={idx} muted>
                 • {capitalizeFirst(u)}
               </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )} */}
+
+      {nitrogenProducts.length > 0 && (
+        <ReportSection title="Products Aligned With Nitrogen Needs">
+          {/* <Text muted style={{ marginBottom: spacing.sm }}>
+            {nitrogenCategory?.reason}
+          </Text> */}
+
+          <View style={{ gap: spacing.md }}>
+            {nitrogenProducts.map((product) => (
+              <AffiliateProductCard key={product._id} product={product} />
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {phosphorusProducts.length > 0 && (
+        <ReportSection title="Products for Targeted Phosphorus Support">
+          {/* <Text muted style={{ marginBottom: spacing.sm }}>
+            {phosphorusCategory?.reason}
+          </Text> */}
+
+          <View style={{ gap: spacing.md }}>
+            {phosphorusProducts.map((product) => (
+              <AffiliateProductCard key={product._id} product={product} />
             ))}
           </View>
         </ReportSection>

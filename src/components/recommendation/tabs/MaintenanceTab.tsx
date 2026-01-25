@@ -2,6 +2,7 @@ import React from "react";
 import { View } from "react-native";
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
+import AffiliateProductCard from "../../UI/ProductCard";
 import { Text } from "../../UI/Text";
 import { resolveMaintenanceCopy } from "../helpers/resolveMaintenanceCopy";
 import { capitalizeFirst } from "../helpers/textFormat";
@@ -14,6 +15,14 @@ export default function MaintenanceTab({ data, isPro }) {
   if (!resolved) return null;
 
   const { currentMonth, nextMonth, notes } = resolved;
+
+  const affiliateCategories = data?.affiliate?.data?.categories ?? [];
+
+  const stressCategory = affiliateCategories.find(
+    (c) => c.intent === "stress_tolerance",
+  );
+
+  const stressProducts = stressCategory?.products ?? [];
 
   return (
     <View style={{ gap: spacing.xxl }}>
@@ -109,6 +118,20 @@ export default function MaintenanceTab({ data, isPro }) {
               — {capitalizeFirst(n)}
             </Text>
           ))}
+        </ReportSection>
+      )}
+
+      {stressProducts.length > 0 && (
+        <ReportSection title="Optional Products for Stress Tolerance">
+          {/* <Text muted style={{ marginBottom: spacing.sm }}>
+            {stressCategory?.reason}
+          </Text> */}
+
+          <View style={{ gap: spacing.md }}>
+            {stressProducts.map((product) => (
+              <AffiliateProductCard key={product._id} product={product} />
+            ))}
+          </View>
         </ReportSection>
       )}
     </View>

@@ -2,11 +2,20 @@ import React from "react";
 import { View } from "react-native";
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
+import AffiliateProductCard from "../../UI/ProductCard";
 import { Text } from "../../UI/Text";
 
 export default function GrassTab({ data, isPro }) {
   const grass = data?.recommendations?.grass;
   if (!grass) return null;
+
+  const affiliateCategories = data?.affiliate?.data?.categories ?? [];
+
+  const rootDevCategory = affiliateCategories.find(
+    (c) => c.intent === "root_development",
+  );
+
+  const rootDevProducts = rootDevCategory?.products ?? [];
 
   return (
     <View style={{ gap: spacing.xl }}>
@@ -30,9 +39,7 @@ export default function GrassTab({ data, isPro }) {
       <ReportSection title="Turf Care Guidance">
         {grass.careProfiles.map((p) => (
           <View key={p.grass} style={{ marginBottom: spacing.md }}>
-            <Text style={{ fontWeight: "600" }}>
-              {p.displayName}
-            </Text>
+            <Text style={{ fontWeight: "600" }}>{p.displayName}</Text>
 
             <Text muted>{p.careSummary}</Text>
 
@@ -41,8 +48,8 @@ export default function GrassTab({ data, isPro }) {
             </Text>
 
             <Text muted>
-              • Increase mowing height by{" "}
-              {p.mowing.heatAdjustmentInches} inch during peak heat
+              • Increase mowing height by {p.mowing.heatAdjustmentInches} inch
+              during peak heat
             </Text>
 
             <Text muted>• {p.watering.note}</Text>
@@ -82,7 +89,7 @@ export default function GrassTab({ data, isPro }) {
       )}
 
       {/* FREE → PRO UPGRADE */}
-      {!isPro && grass.upgradeHint && (
+      {/* {!isPro && grass.upgradeHint && (
         <ReportSection title="Upgrade for Higher Confidence">
           <Text muted>{grass.upgradeHint.message}</Text>
 
@@ -92,13 +99,25 @@ export default function GrassTab({ data, isPro }) {
             </Text>
           ))}
         </ReportSection>
+      )} */}
+
+      {rootDevProducts.length > 0 && (
+        <ReportSection title="Products That Help Reduce Turf Stress">
+          {/* <Text muted style={{ marginBottom: spacing.sm }}>
+            {rootDevCategory?.reason}
+          </Text> */}
+
+          <View style={{ gap: spacing.md }}>
+            {rootDevProducts.map((product) => (
+              <AffiliateProductCard key={product._id} product={product} />
+            ))}
+          </View>
+        </ReportSection>
       )}
     </View>
   );
 }
 
 function formatGrassName(value: string) {
-  return value
-    .replace(/_/g, " ")
-    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }
