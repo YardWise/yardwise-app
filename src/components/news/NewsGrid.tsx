@@ -10,6 +10,13 @@ import NewsCard from "./NewsCard";
  */
 const NEWS = [
   {
+    id: "yardwise-1-5",
+    title: "YardWise 1.5 Is Live",
+    excerpt:
+      "Improved recommendations and the first iteration of YardWise’s product matching engine are now live.",
+    href: "/learn/news/yardwise-1-5-release",
+  },
+  {
     id: "yardwise-launch",
     title: "YardWise Is Live",
     excerpt:
