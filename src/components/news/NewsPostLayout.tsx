@@ -16,6 +16,15 @@ interface Props {
   content: string[];
 }
 
+function isSectionTitle(line: string) {
+  if (line.startsWith("- ")) return false;
+  if (line.length > 60) return false;
+  if (/[.!?]$/.test(line)) return false;
+
+  // Basic signal: title-style capitalization
+  return /^[A-Z]/.test(line);
+}
+
 export default function NewsPostLayout({
   title,
   date,
@@ -36,9 +45,7 @@ export default function NewsPostLayout({
           <View style={styles.article}>
             <View style={styles.body}>
               {content.map((line, i) => {
-                const isBullet = line.startsWith("- ");
-
-                if (isBullet) {
+                if (line.startsWith("- ")) {
                   return (
                     <View key={i} style={styles.bulletRow}>
                       <Text style={styles.bulletSymbol}>•</Text>
@@ -46,6 +53,14 @@ export default function NewsPostLayout({
                         {line.replace("- ", "")}
                       </Text>
                     </View>
+                  );
+                }
+
+                if (isSectionTitle(line)) {
+                  return (
+                    <Text key={i} style={styles.sectionTitle}>
+                      {line}
+                    </Text>
                   );
                 }
 
@@ -102,6 +117,16 @@ const styles = StyleSheet.create({
 
   paragraph: {
     lineHeight: 24,
+  },
+
+  /* ---------- SECTION TITLES ---------- */
+
+  sectionTitle: {
+    marginTop: 32,
+    marginBottom: 4,
+    fontSize: 20,
+    fontWeight: "600",
+    color: theme.colors.deepForest,
   },
 
   /* ---------- BULLETS ---------- */
