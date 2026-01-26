@@ -4,7 +4,6 @@ import { StyleSheet, TouchableOpacity, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-
 function handleStartSoilCheck() {
   router.push("/recommend");
 }
@@ -17,7 +16,8 @@ export default function CTASection({ onPress }: { onPress?: () => void }) {
       </Text>
 
       <Text muted style={styles.subtitle}>
-        Your soil has a story. Let’s uncover it and build a healthier, greener yard.
+        Your soil has a story. Let’s uncover it and build a healthier, greener
+        yard.
       </Text>
 
       <TouchableOpacity style={styles.button} onPress={handleStartSoilCheck}>
@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 12,
     color: theme.colors.deepForest,
+    fontSize: 26,
   },
 
   subtitle: {
@@ -56,8 +57,8 @@ const styles = StyleSheet.create({
 
   button: {
     backgroundColor: theme.colors.deepForest,
-    paddingVertical: 16,
-    paddingHorizontal: 40,
+    paddingVertical: 10,
+    paddingHorizontal: 30,
     borderRadius: 12,
   },
 

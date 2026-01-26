@@ -8,13 +8,12 @@ import { HowItWorks } from "@/src/components/hero/howItWorks";
 import AboutSection from "../src/components/hero/aboutSection";
 import HeroSection from "../src/components/hero/heroSection";
 import SectionDivider from "../src/components/hero/sectionDivider";
+import SoilInsightPrompt from "../src/components/hero/soilInsightPrompt";
 import SoilReassuranceSection from "../src/components/hero/soilReassurance";
 import ValueProps from "../src/components/hero/valueProps";
 import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import { theme } from "../src/theme";
-
-
 
 export default function HomeScreen() {
   const [address, setAddress] = useState("");
@@ -27,14 +26,15 @@ export default function HomeScreen() {
       }
     });
   }, []);
-  
+
   const onSubmit = (manualAddress?: string) => {
     // 1. Prioritize the passed string, then fallback to state
-    const currentAddress = typeof manualAddress === 'string' ? manualAddress : address;
+    const currentAddress =
+      typeof manualAddress === "string" ? manualAddress : address;
     // console.log("Submitting address:", currentAddress);
     const finalAddress = currentAddress?.trim();
     // console.log("Final address after trimming:", finalAddress);
-    
+
     if (!finalAddress) {
       console.warn("Submit blocked: Address is empty");
       return;
@@ -51,15 +51,13 @@ export default function HomeScreen() {
       <Head>
         <title>YardWise — Helping homeowners understand their soil</title>
       </Head>
-      <View >
-      <Screen scrollable={true} style={{ backgroundColor: theme.colors.bg }}>
-       
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          style={{ flex: 1 }}
-        >
-          
-          {/* Scrollable content wrapper (fixes scroll listener issues) */}
+      <View>
+        <Screen scrollable={true} style={{ backgroundColor: theme.colors.bg }}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            style={{ flex: 1 }}
+          >
+            {/* Scrollable content wrapper (fixes scroll listener issues) */}
             <HeroSection
               address={address}
               setAddress={setAddress}
@@ -67,6 +65,8 @@ export default function HomeScreen() {
             />
 
             <HowItWorks />
+
+            <SoilInsightPrompt />
 
             <SectionDivider />
 
@@ -77,13 +77,10 @@ export default function HomeScreen() {
             <SoilReassuranceSection />
 
             <CTASection onPress={onSubmit} />
-
-
-          
-        </KeyboardAvoidingView>
-      </Screen>
-      <Footer />
-    </View>
+          </KeyboardAvoidingView>
+        </Screen>
+        <Footer />
+      </View>
     </>
   );
 }

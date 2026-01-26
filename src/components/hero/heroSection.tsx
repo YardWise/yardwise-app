@@ -88,19 +88,19 @@ export default function HeroSection({
               textAlign: isMobile ? "center" : "left",
             }}
           >
-            Know Your Soil.{"\n"}Grow Your Best Lawn.
+            Start With Your Soil.{"\n"}Fix Lawn Problems at the Source.
           </Text>
 
           <Text
             style={{
               marginBottom: 32,
-              fontSize: 16,
+              fontSize: 18,
               color: theme.colors.textSecondary,
               textAlign: isMobile ? "center" : "left",
             }}
           >
-            YardWise analyzes the soil beneath your home and delivers personalized
-            lawn care recommendations.
+            YardWise analyzes real soil data beneath your address to explain why
+            your lawn behaves the way it does and what to do next.
           </Text>
 
           {/* Invisible focus anchor (Safari quirk) */}
@@ -125,7 +125,13 @@ export default function HeroSection({
               position: "relative",
             }}
           >
-            <View style={{ flex: 1, position: "relative", zIndex: 50 }}>
+            <View
+              style={{
+                flex: 1,
+                position: "relative",
+                zIndex: 50,
+              }}
+            >
               {ready && (
                 <AddressAutoComplete
                   ref={autocompleteRef}
@@ -135,6 +141,20 @@ export default function HeroSection({
                   onDropdownOpen={setDropdownOpen}
                 />
               )}
+
+              {/* Helper text */}
+              <Text
+                style={{
+                  marginTop: 10,
+                  fontSize: 13,
+                  marginLeft: 8,
+                  color: theme.colors.textSecondary,
+                  // opacity: 0.8,
+                  textAlign: isMobile ? "center" : "left",
+                }}
+              >
+                No test kits. No guesswork. Takes under 60 seconds.
+              </Text>
             </View>
 
             <View
@@ -143,6 +163,7 @@ export default function HeroSection({
                 zIndex: isMobile ? 1 : 10,
                 pointerEvents: dropdownOpen && isMobile ? "none" : "auto",
                 alignSelf: isMobile ? "stretch" : "center",
+                marginBottom: isMobile ? 0 : 32,
               }}
             >
               <Button

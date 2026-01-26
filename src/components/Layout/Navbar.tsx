@@ -291,7 +291,7 @@ export default function NavBar() {
                   >
                     <Pressable style={styles.getStarted}>
                       <Text style={{ color: "#fff", fontWeight: "600" }}>
-                        Get Report
+                        Check Your Soil
                       </Text>
                     </Pressable>
                   </Link>
@@ -476,7 +476,7 @@ export default function NavBar() {
                 }}
               >
                 <Pressable style={styles.mobileCTA}>
-                  <Text style={styles.mobileCTAText}>Get Your Soil Report</Text>
+                  <Text style={styles.mobileCTAText}>Check Your Soil</Text>
                 </Pressable>
               </Link>
             </View>
