@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   },
 
   actionCol: {
-    alignItems: "flex-start",
+    alignItems: "center",
   },
 
   actionColMobile: {

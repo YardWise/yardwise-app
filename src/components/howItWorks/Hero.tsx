@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  Image,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { theme } from "../../theme";
 import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
@@ -28,15 +23,10 @@ export default function HowItWorksHero() {
       </View>
 
       {/* STEPS */}
-      <View
-        style={[
-          styles.stepsRow,
-          isMobile && styles.stepsRowMobile,
-        ]}
-      >
+      <View style={[styles.stepsRow, isMobile && styles.stepsRowMobile]}>
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-1.transparent.png")}
-          title="Locate Your Soil"
+          title="Find Your Soil Data"
           desc="We match your address to nationally maintained soil and environmental datasets."
           isMobile={isMobile}
           showArrow
@@ -44,7 +34,7 @@ export default function HowItWorksHero() {
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-2-transparent.png")}
-          title="Analyze Soil Conditions"
+          title="Understand Your Conditions"
           desc="YardWise evaluates texture, drainage, horizons, organic matter, and climate context."
           isMobile={isMobile}
           showArrow
@@ -52,7 +42,7 @@ export default function HowItWorksHero() {
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-3-transparent.png")}
-          title="Build Your Soil Profile"
+          title="See What Your Soil Supports"
           desc="Raw data is translated into a clear soil profile that explains what your lawn can support."
           isMobile={isMobile}
           showArrow
@@ -60,8 +50,8 @@ export default function HowItWorksHero() {
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-4-transparent.png")}
-          title="Tailored Lawn Guidance"
-          desc="Recommendations are generated only when they fit your soil — never generic advice."
+          title="Get Guidance That Fits"
+          desc="Only recommendations that fit your soil. Never generic advice."
           isMobile={isMobile}
         />
       </View>
@@ -81,24 +71,10 @@ type StepProps = {
   showArrow?: boolean;
 };
 
-function Step({
-  imageSource,
-  title,
-  desc,
-  isMobile,
-  showArrow,
-}: StepProps) {
+function Step({ imageSource, title, desc, isMobile, showArrow }: StepProps) {
   return (
-    <View 
-      style={[styles.stepWrapper,
-        isMobile && { paddingTop: 16 }
-      ]}>
-      <View
-        style={[
-          styles.step,
-          isMobile && styles.stepMobile,
-        ]}
-      >
+    <View style={[styles.stepWrapper, isMobile && { paddingTop: 16 }]}>
+      <View style={[styles.step, isMobile && styles.stepMobile]}>
         <View style={styles.imageWrapper}>
           <Image
             source={imageSource}
