@@ -52,6 +52,10 @@ export async function fetchRecommendation(
   return res.data as RecommendationResponse;
 }
 
+// 
+// Contact form types and function
+// 
+
 export type ContactRequest = {
   name: string;
   email: string;
