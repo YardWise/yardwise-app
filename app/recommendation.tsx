@@ -9,6 +9,10 @@ import Screen from "../src/components/Layout/Screen";
 import AppLoader from "../src/components/UI/AppLoader";
 import { Text } from "../src/components/UI/Text";
 
+import QuestionController from "../src/components/recommendation/questions/QuestionController";
+import type { RecommendationContext } from "../src/components/recommendation/questions/types";
+
+
 type FlowStep = "questions" | "building" | "results";
 
 export default function RecommendationScreen() {
@@ -27,7 +31,11 @@ export default function RecommendationScreen() {
   }, [raw]);
 
   const [step, setStep] = useState<FlowStep>("questions");
-  const [context, setContext] = useState({ address: raw });
+
+  const [context, setContext] = useState<RecommendationContext>({
+    address: raw as string,
+  });
+
   const [data, setData] = useState<RecommendationResponse | null>(null);
 
   return (
@@ -40,7 +48,15 @@ export default function RecommendationScreen() {
         />
       </Head>
       <Screen>
-        {step === "questions" && <Text>Question flow goes here</Text>}
+        {step === "questions" && (
+          <QuestionController
+            initialContext={context}
+            onComplete={(finalContext) => {
+              setContext(finalContext);
+              setStep("building");
+            }}
+          />
+        )}
 
         {step === "building" && (
           <AppLoader message="Building your recommendation…" />
