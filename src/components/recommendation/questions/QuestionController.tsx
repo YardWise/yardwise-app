@@ -1,5 +1,12 @@
 import { useState } from "react";
-import type { RecommendationContext } from "./types";
+
+import type {
+  LawnStage,
+  PrimaryGoal,
+  PriorityFocus,
+  RecommendationContext,
+  TimeHorizon,
+} from "./types";
 
 import GrassTypeStep from "./steps/GrassTypeStep";
 import LawnStageStep from "./steps/LawnStageStep";
@@ -7,27 +14,49 @@ import PrimaryGoalStep from "./steps/PrimaryGoalStep";
 import PriorityFocusStep from "./steps/PriorityFocusStep";
 import TimeHorizonStep from "./steps/TimeHorizonStep";
 
-const STEPS = [
-  "lawnStage",
-  "primaryGoal",
-  "grassType",
-  "priorities",
-  "timeHorizon",
-] as const;
+type StepKey =
+  | "lawnStage"
+  | "grassType"
+  | "primaryGoal"
+  | "priorityFocus"
+  | "timeHorizon";
 
-type StepKey = (typeof STEPS)[number];
+const STEP_ORDER: StepKey[] = [
+  "lawnStage",
+  "grassType",
+  "primaryGoal",
+  "priorityFocus",
+  "timeHorizon",
+];
 
 export default function QuestionController({
-  initialContext,
+  address,
   onComplete,
 }: {
-  initialContext: RecommendationContext;
-  onComplete: (context: RecommendationContext) => void;
+  address: string;
+  onComplete: (ctx: RecommendationContext) => void;
 }) {
   const [stepIndex, setStepIndex] = useState(0);
-  const [context, setContext] = useState<RecommendationContext>(initialContext);
 
-  const step: StepKey = STEPS[stepIndex];
+  const [context, setContext] = useState<RecommendationContext>({
+    address,
+    lawnStage: "unknown",
+    grassType: undefined,
+    primaryGoal: "health",
+    priorities: [],
+    timeHorizon: "seasonal",
+  });
+
+  const stepKey = STEP_ORDER[stepIndex];
+
+  function next() {
+    if (stepIndex < STEP_ORDER.length - 1) {
+      setStepIndex((i) => i + 1);
+    } else {
+      console.log("✅ Recommendation context ready:", context);
+      onComplete(context);
+    }
+  }
 
   function update<K extends keyof RecommendationContext>(
     key: K,
@@ -36,22 +65,21 @@ export default function QuestionController({
     setContext((prev) => ({ ...prev, [key]: value }));
   }
 
-  function next() {
-    // IMPORTANT: ensure latest context is used
-    if (stepIndex === STEPS.length - 1) onComplete(context);
-    else setStepIndex((i) => i + 1);
-  }
-
-  function back() {
-    setStepIndex((i) => Math.max(i - 1, 0));
-  }
-
-  switch (step) {
+  switch (stepKey) {
     case "lawnStage":
       return (
         <LawnStageStep
           value={context.lawnStage}
-          onChange={(v) => update("lawnStage", v)}
+          onChange={(v: LawnStage) => update("lawnStage", v)}
+          onNext={next}
+        />
+      );
+
+    case "grassType":
+      return (
+        <GrassTypeStep
+          value={context.grassType}
+          onChange={(v: string | undefined) => update("grassType", v)}
           onNext={next}
         />
       );
@@ -60,29 +88,17 @@ export default function QuestionController({
       return (
         <PrimaryGoalStep
           value={context.primaryGoal}
-          onChange={(v) => update("primaryGoal", v)}
+          onChange={(v: PrimaryGoal) => update("primaryGoal", v)}
           onNext={next}
-          onBack={back}
         />
       );
 
-    case "grassType": // ✅ wired
-      return (
-        <GrassTypeStep
-          value={context.grassType}
-          onChange={(v) => update("grassType", v)}
-          onNext={next}
-          onBack={back}
-        />
-      );
-
-    case "priorities":
+    case "priorityFocus":
       return (
         <PriorityFocusStep
           value={context.priorities}
-          onChange={(v) => update("priorities", v)}
+          onChange={(v: PriorityFocus[]) => update("priorities", v)}
           onNext={next}
-          onBack={back}
         />
       );
 
@@ -90,10 +106,12 @@ export default function QuestionController({
       return (
         <TimeHorizonStep
           value={context.timeHorizon}
-          onChange={(v) => update("timeHorizon", v)}
+          onChange={(v: TimeHorizon) => update("timeHorizon", v)}
           onNext={next}
-          onBack={back}
         />
       );
+
+    default:
+      return null;
   }
 }

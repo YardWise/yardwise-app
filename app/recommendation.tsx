@@ -12,7 +12,6 @@ import { Text } from "../src/components/UI/Text";
 import QuestionController from "../src/components/recommendation/questions/QuestionController";
 import type { RecommendationContext } from "../src/components/recommendation/questions/types";
 
-
 type FlowStep = "questions" | "building" | "results";
 
 export default function RecommendationScreen() {
@@ -22,7 +21,7 @@ export default function RecommendationScreen() {
     ? params.address[0]
     : params.address;
 
-  console.log("RecommendationScreen rendered with address:", raw);
+  // console.log("RecommendationScreen rendered with address:", raw);
 
   useEffect(() => {
     if (!raw) {
@@ -38,6 +37,12 @@ export default function RecommendationScreen() {
 
   const [data, setData] = useState<RecommendationResponse | null>(null);
 
+  useEffect(() => {
+    if (step === "building") {
+      console.log("🚧 Entered building step with context:", context);
+    }
+  }, [step]);
+
   return (
     <>
       <Head>
@@ -52,6 +57,8 @@ export default function RecommendationScreen() {
           <QuestionController
             initialContext={context}
             onComplete={(finalContext) => {
+              console.log("✅ Recommendation context ready:", finalContext);
+
               setContext(finalContext);
               setStep("building");
             }}
