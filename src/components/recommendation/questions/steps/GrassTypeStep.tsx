@@ -1,62 +1,51 @@
-import { Pressable, View } from "react-native";
-import { Text } from "../../../UI/Text";
 import type { QuestionStepProps } from "../types";
+import OptionButton from "../ui/OptionButton";
+import QuestionLayout from "../ui/QuestionLayout";
 
 const COMMON = [
-  "Bermuda",
-  "St. Augustine",
-  "Zoysia",
-  "Fescue",
-  "Ryegrass",
-  "Bluegrass",
+  { value: "Bermuda", icon: "🌱" },
+  { value: "St. Augustine", icon: "🌿" },
+  { value: "Zoysia", icon: "🌾" },
+  { value: "Fescue", icon: "🍃" },
+  { value: "Ryegrass", icon: "🌲" },
+  { value: "Bluegrass", icon: "💧" },
 ];
 
 export default function GrassTypeStep({
-  value,
   onChange,
   onNext,
   onBack,
 }: QuestionStepProps<string>) {
-  return (
-    <View>
-      <Text variant="h2">Do you know your grass type?</Text>
-      <Text muted>If not, we can still make recommendations.</Text>
+  function select(value: string) {
+    onChange(value);
+    onNext();
+  }
 
-      {COMMON.map((g) => (
-        <Pressable
-          key={g}
-          onPress={() => {
-            onChange(g);
-            onNext();
-          }}
-        >
-          <Text>{g}</Text>
-        </Pressable>
+  return (
+    <QuestionLayout
+      title="Do you know your grass type?"
+      subtitle="If not, we can still make accurate recommendations."
+    >
+      {COMMON.map(({ value, icon }) => (
+        <OptionButton
+          key={value}
+          icon={icon}
+          label={value}
+          onPress={() => select(value)}
+        />
       ))}
 
-      <Pressable
-        onPress={() => {
-          onChange("unknown");
-          onNext();
-        }}
-      >
-        <Text>Not sure</Text>
-      </Pressable>
+      <OptionButton
+        icon="🤷"
+        label="Not sure"
+        onPress={() => select("unknown")}
+      />
 
-      <Pressable
-        onPress={() => {
-          onChange("none_yet");
-          onNext();
-        }}
-      >
-        <Text>I don’t have grass yet</Text>
-      </Pressable>
-
-      {onBack && (
-        <Pressable onPress={onBack}>
-          <Text>← Back</Text>
-        </Pressable>
-      )}
-    </View>
+      <OptionButton
+        icon="🚫"
+        label="I don’t have grass yet"
+        onPress={() => select("none_yet")}
+      />
+    </QuestionLayout>
   );
 }
