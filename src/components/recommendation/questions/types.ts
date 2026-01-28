@@ -18,7 +18,6 @@ export type TimeHorizon = "immediate" | "seasonal" | "long_term";
 
 export type RecommendationContext = {
   address: string;
-
   lawnStage?: LawnStage;
   primaryGoal?: PrimaryGoal;
   grassType?: string;

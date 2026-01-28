@@ -12,6 +12,8 @@ import { Text } from "../src/components/UI/Text";
 import QuestionController from "../src/components/recommendation/questions/QuestionController";
 import type { RecommendationContext } from "../src/components/recommendation/questions/types";
 
+import { fetchRecommendation } from "../src/services/api";
+
 type FlowStep = "questions" | "building" | "results";
 
 export default function RecommendationScreen() {
@@ -20,8 +22,6 @@ export default function RecommendationScreen() {
   const raw = Array.isArray(params.address)
     ? params.address[0]
     : params.address;
-
-  // console.log("RecommendationScreen rendered with address:", raw);
 
   useEffect(() => {
     if (!raw) {
@@ -38,9 +38,38 @@ export default function RecommendationScreen() {
   const [data, setData] = useState<RecommendationResponse | null>(null);
 
   useEffect(() => {
-    if (step === "building") {
-      console.log("🚧 Entered building step with context:", context);
+    if (step !== "building") return;
+
+    let cancelled = false;
+
+    async function run() {
+      try {
+        console.log("📡 Sending recommendation payload:", context);
+
+        const result = await fetchRecommendation({
+          address: context.address,
+          lawnStage: context.lawnStage,
+          grassType: context.grassType,
+          primaryGoal: context.primaryGoal,
+          priorities: context.priorities,
+          timeHorizon: context.timeHorizon,
+        });
+
+        if (cancelled) return;
+
+        setData(result);
+        setStep("results");
+      } catch (err) {
+        console.error("❌ Recommendation fetch failed:", err);
+        // later: set error state + retry UI
+      }
     }
+
+    run();
+
+    return () => {
+      cancelled = true;
+    };
   }, [step]);
 
   return (
@@ -55,10 +84,8 @@ export default function RecommendationScreen() {
       <Screen>
         {step === "questions" && (
           <QuestionController
-            initialContext={context}
+            address={context.address}
             onComplete={(finalContext) => {
-              console.log("✅ Recommendation context ready:", finalContext);
-
               setContext(finalContext);
               setStep("building");
             }}

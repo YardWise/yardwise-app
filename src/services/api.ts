@@ -2,7 +2,7 @@
 import axios from "axios";
 import { getAccessToken } from "./tokenStorage";
 
-const BASE_URL = "https://api.getyardwise.com/v1";
+const BASE_URL = "http://localhost:3000/v1";
 
 export interface RecommendationResponse {
   query: { address: string };
@@ -18,43 +18,76 @@ export interface RecommendationResponse {
   metadata: any;
 }
 
-// Normalize incoming route param
-function normalizeAddress(raw: string): string {
-  if (!raw) return "";
-
-  const decoded = decodeURIComponent(raw);
-
-  return decoded.replace(/\s+/g, " ").replace(/,+/g, ",").trim();
-}
+export type RecommendationRequest = {
+  address: string;
+  lawnStage?: string;
+  grassType?: string;
+  primaryGoal?: string;
+  priorities?: string[];
+  timeHorizon?: string;
+};
 
 export async function fetchRecommendation(
-  addressParam: string,
+  payload: RecommendationRequest,
 ): Promise<RecommendationResponse> {
-  const address = normalizeAddress(addressParam);
-  const encoded = encodeURIComponent(address);
-
   const token = getAccessToken();
 
   const headers: Record<string, string> = {
     Accept: "application/json",
+    "Content-Type": "application/json",
   };
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await axios.get(`${BASE_URL}/recommendation?address=${encoded}`, {
+  const res = await axios.post(`${BASE_URL}/recommendation/free`, payload, {
     headers,
   });
-
-  // console.log(res.data);
 
   return res.data as RecommendationResponse;
 }
 
-// 
+// Normalize incoming route param
+// function normalizeAddress(raw: string): string {
+//   if (!raw) return "";
+
+//   const decoded = decodeURIComponent(raw);
+
+//   return decoded.replace(/\s+/g, " ").replace(/,+/g, ",").trim();
+// }
+
+// export async function fetchRecommendation(
+//   addressParam: string,
+// ): Promise<RecommendationResponse> {
+//   const address = normalizeAddress(addressParam);
+//   const encoded = encodeURIComponent(address);
+
+//   const token = getAccessToken();
+
+//   const headers: Record<string, string> = {
+//     Accept: "application/json",
+//   };
+
+//   if (token) {
+//     headers.Authorization = `Bearer ${token}`;
+//   }
+
+//   const res = await axios.get(
+//     `${BASE_URL}/recommendation/free?address=${encoded}`,
+//     {
+//       headers,
+//     },
+//   );
+
+//   // console.log(res.data);
+
+//   return res.data as RecommendationResponse;
+// }
+
+//
 // Contact form types and function
-// 
+//
 
 export type ContactRequest = {
   name: string;
