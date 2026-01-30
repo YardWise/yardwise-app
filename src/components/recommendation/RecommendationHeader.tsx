@@ -1,10 +1,5 @@
 import React from "react";
-import {
-  Image,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -23,49 +18,30 @@ export default function RecommendationHeader() {
         >
           {/* LEFT COLUMN (unchanged on desktop) */}
           <View
-            style={[
-              styles.leftColumn,
-              isMobile && styles.leftColumnMobile,
-            ]}
+            style={[styles.leftColumn, isMobile && styles.leftColumnMobile]}
           >
             <Text variant="h2" style={styles.title}>
               Your Detailed Report
             </Text>
 
-            <Text style={styles.description}>
+            {/* <Text style={styles.description}>
               An organized view of your soil insights and personalized lawn
               guidance. This report distills complex soil data into clear,
               practical explanations tailored to your property.
-            </Text>
+            </Text> */}
 
             <Text style={styles.description}>
               Each section is designed to help you understand the conditions
               beneath your yard and how they influence growth.
             </Text>
 
-            <Text style={styles.description}>
+            {/* <Text style={styles.description}>
               Use these insights to make informed decisions and build a
               healthier, more resilient lawn over time.
-            </Text>
+            </Text> */}
           </View>
 
           {/* RIGHT COLUMN */}
-          <View
-            style={[
-              styles.rightColumn,
-              isMobile && styles.rightColumnMobile,
-            ]}
-          >
-            <Image
-              /* 🔧 Reliable placeholder — you will replace this */
-              source={require("../../../assets/images/landing/yardwise-reports-trans.png")}
-              style={[
-                styles.reportImage,
-                isMobile && styles.reportImageMobile,
-              ]}
-              resizeMode="contain"
-            />
-          </View>
         </View>
 
         {/* Separator (unchanged) */}
@@ -80,7 +56,7 @@ export default function RecommendationHeader() {
 const styles = StyleSheet.create({
   section: {
     paddingTop: 120,
-    paddingBottom: 60,
+    paddingBottom: 10,
     backgroundColor: theme.colors.bg,
     width: "100%",
   },
@@ -140,28 +116,28 @@ const styles = StyleSheet.create({
 
   /* ---------- Image ---------- */
 
-  reportImage: {
-    width: 400,   
-    height: 300,
-    borderRadius: 16,
-  },
+  // reportImage: {
+  //   width: 400,
+  //   height: 300,
+  //   borderRadius: 16,
+  // },
 
-  reportImageMobile: {
-    marginBottom: theme.spacing.xxl + 20,
-  },
+  // reportImageMobile: {
+  //   marginBottom: theme.spacing.xxl + 20,
+  // },
 
   /* ---------- Separator ---------- */
 
   separatorWrapper: {
     width: "100%",
     alignItems: "center",
-    marginTop: 80,
+    marginTop: 10,
   },
 
   separator: {
     width: 80,
     height: 2,
     backgroundColor: theme.colors.moss,
-    opacity: 0.25,
+    opacity: 0.35,
   },
 });

@@ -1,31 +1,60 @@
-export function resolveMaintenanceCopy({
-  maintenance,
-  isPro,
-}: {
-  maintenance: any;
-  isPro: boolean;
-}) {
-  if (!maintenance) return null;
+// helpers/resolveMaintenanceCopy.ts
 
-  const gateMonth = (month: any) => ({
-    month: month.month,
-    actions: Array.isArray(month.actions) ? month.actions : [],
-    avoid: Array.isArray(month.avoid) ? month.avoid : [],
-    notes:
-      isPro && Array.isArray(month.notes)
-        ? month.notes
-        : [],
-  });
+type EngineMaintenance = {
+  climate?: string;
+  month?: string;
+  certainty?: string;
+  source?: string;
+};
 
-  return {
-    climate: maintenance.climate,
-    currentMonth: gateMonth(maintenance.currentMonth),
-    nextMonth: gateMonth(maintenance.nextMonth),
+export function resolveMaintenanceHeadline(
+  maintenance: EngineMaintenance | null | undefined,
+) {
+  if (!maintenance) return "Maintenance guidance";
 
-    // 🔒 PRO-ONLY CONTEXT
-    notes:
-      isPro && Array.isArray(maintenance.notes)
-        ? maintenance.notes
-        : [],
-  };
+  if (maintenance.month) {
+    return `Maintenance guidance for ${maintenance.month}`;
+  }
+
+  return "Maintenance guidance";
+}
+
+export function resolveMaintenanceSubhead(
+  maintenance: EngineMaintenance | null | undefined,
+) {
+  if (!maintenance) return "";
+
+  const parts: string[] = [];
+
+  if (maintenance.climate) {
+    parts.push(`Climate: ${maintenance.climate}`);
+  }
+
+  if (maintenance.certainty) {
+    parts.push(`Certainty: ${maintenance.certainty}`);
+  }
+
+  if (maintenance.source) {
+    parts.push(`Source: ${maintenance.source}`);
+  }
+
+  return parts.join(" • ");
+}
+
+/**
+ * High-level framing copy shown near the top of the tab.
+ * Intentionally reinforces restraint and protection.
+ */
+export function resolveMaintenanceExplanation(
+  maintenance: EngineMaintenance | null | undefined,
+) {
+  if (!maintenance) {
+    return "Maintenance guidance adapts to seasonal conditions and turf activity.";
+  }
+
+  if (maintenance.certainty === "low") {
+    return "Guidance is conservative due to limited confirmation. Focus on protection and avoid forcing changes.";
+  }
+
+  return "Maintenance actions are designed to preserve turf health and prevent damage during this period.";
 }

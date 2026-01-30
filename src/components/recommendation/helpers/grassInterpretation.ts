@@ -10,6 +10,44 @@ export type GrassRecommendation = {
   source?: string | null;
 };
 
+// Engine 2.0 grass node (subset used by the UI)
+export type EngineGrassRecommendation = {
+  summary?: {
+    headline?: string | null;
+    confidence?: string | null;
+    basis?: string[] | null;
+  } | null;
+  strategy?: {
+    grass?: {
+      type?: string | null;
+      key?: GrassKey | null;
+      status?: string | null;
+      source?: string | null;
+      userInput?: string | null;
+    } | null;
+  } | null;
+  actions?: {
+    doNow?: Array<{ title: string; why?: string; detail?: string; impact?: string }> | null;
+    doThisSeason?: Array<{ title: string; why?: string; detail?: string; impact?: string }> | null;
+    avoid?: Array<{ title: string; why?: string; detail?: string; impact?: string }> | null;
+  } | null;
+  care?: {
+    mowing?: { baseHeightInches?: number | null; heatAdjustmentInches?: number | null } | null;
+    watering?: { strategy?: string | null; note?: string | null } | null;
+    careSummary?: string | null;
+  } | null;
+  newTurfGuidance?: string[] | null;
+  careProfiles?: Array<{
+    grass: GrassKey;
+    displayName: string;
+    careSummary?: string;
+    mowing?: { baseHeightInches?: number; heatAdjustmentInches?: number };
+    watering?: { strategy?: string; note?: string };
+  }> | null;
+  certainty?: string | null;
+  source?: string | null;
+};
+
 export type SoilFactors = {
   texture?: { texture?: string | null; score?: number | null } | null;
   drainage?: { drainage?: string | null; score?: number | null } | null;
@@ -43,6 +81,7 @@ export type GrassInterpretation = {
 
 export type GrassCareProfile = {
   grass: GrassKey;
+  displayName?: string;
   careSummary: string;
   mowing: {
     baseHeightInches: number;
@@ -60,7 +99,6 @@ export type GrassGuidance = {
     reason: string;
   }[];
 };
-
 
 function isClayLike(texture: string | null | undefined) {
   if (!texture) return true; // unknown => assume fine-textured risk (conservative)
@@ -92,9 +130,6 @@ export function interpretGrass(
 
   for (const g of likely) {
     const key = String(g);
-
-    // If we *think* rooting is limited, mark a couple grasses as "conditional"
-    // (this is just an example rule to prove the interpreter is active)
     if (shallowRoots && (key === "st_augustine" || key === "zoysia")) {
       conditionalCandidates.push(key);
     } else {
@@ -104,36 +139,35 @@ export function interpretGrass(
 
   const reasonBullets: string[] = [];
 
-  // Build explanation bullets dynamically from cross-data
   if (drainage) {
     reasonBullets.push(
-      `Drainage is ${drainage}, so irrigation timing matters more than volume.`
+      `Drainage is ${drainage}, so irrigation timing matters more than volume.`,
     );
   } else {
     reasonBullets.push(
-      "Drainage characteristics are estimated, so recommendations stay conservative."
+      "Drainage characteristics are estimated, so recommendations stay conservative.",
     );
   }
 
   if (shallowRoots) {
     reasonBullets.push(
-      "Rooting depth appears limited, which can increase heat and drought stress."
+      "Rooting depth appears limited, which can increase heat and drought stress.",
     );
   } else {
     reasonBullets.push(
-      "Rooting depth supports stronger drought resilience with deep watering."
+      "Rooting depth supports stronger drought resilience with deep watering.",
     );
   }
 
   if (clayLike) {
     reasonBullets.push(
-      "Fine-textured soil can compact under traffic, affecting establishment and recovery."
+      "Fine-textured soil can compact under traffic, affecting establishment and recovery.",
     );
   }
 
   if (!isPro && hasNearbySoilProfile) {
     reasonBullets.push(
-      "Higher-resolution soil data is available nearby and can further narrow grass selection in Pro."
+      "Higher-resolution soil data is available nearby and can further narrow grass selection in Pro.",
     );
   }
 
@@ -152,11 +186,8 @@ export function interpretGrass(
   };
 }
 
-export function deriveGrassGuidance(
-  interp: GrassInterpretation
-): GrassGuidance {
-  const { strongCandidates, conditionalCandidates, highRisk, explanation } =
-    interp;
+export function deriveGrassGuidance(interp: GrassInterpretation): GrassGuidance {
+  const { strongCandidates, conditionalCandidates, highRisk, explanation } = interp;
 
   const commonGrasses = [...strongCandidates, ...conditionalCandidates];
 
@@ -186,6 +217,53 @@ export function deriveGrassGuidance(
     reason:
       "This grass struggles with heat tolerance, rooting depth, or drainage patterns common in this soil.",
   }));
+
+  return {
+    commonGrasses,
+    careProfiles,
+    newTurfGuidance,
+    avoid,
+  };
+}
+
+/**
+ * Engine 2.0 adapter: derive UI-friendly guidance from the grass node.
+ *
+ * This is intentionally conservative: it doesn't invent grass candidates.
+ * Instead it surfaces the care profiles and guidance the engine already provides.
+ */
+export function deriveGrassGuidanceFromEngine(
+  grass: EngineGrassRecommendation | null | undefined,
+): GrassGuidance {
+  const profiles = grass?.careProfiles ?? [];
+
+  const commonGrasses = profiles.map((p) => p.grass);
+
+  const careProfiles: GrassCareProfile[] = profiles.map((p) => ({
+    grass: p.grass,
+    displayName: p.displayName,
+    careSummary:
+      p.careSummary ??
+      grass?.care?.careSummary ??
+      "Care guidance is tailored to your grass and local conditions.",
+    mowing: {
+      baseHeightInches:
+        p.mowing?.baseHeightInches ??
+        grass?.care?.mowing?.baseHeightInches ??
+        2,
+      heatAdjustmentInches:
+        p.mowing?.heatAdjustmentInches ??
+        grass?.care?.mowing?.heatAdjustmentInches ??
+        1,
+    },
+    wateringNote: p.watering?.note ?? grass?.care?.watering?.note ?? "",
+  }));
+
+  const newTurfGuidance = grass?.newTurfGuidance ?? [];
+
+  // Engine 2.0 no longer returns "grasses to avoid" in this node.
+  // Keep this field for backwards compatibility.
+  const avoid: GrassGuidance["avoid"] = [];
 
   return {
     commonGrasses,

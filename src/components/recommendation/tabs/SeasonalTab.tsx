@@ -1,134 +1,112 @@
 import React from "react";
 import { View } from "react-native";
+
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
-import { resolveSeasonalCopy } from "../helpers/resolveSeasonalCopy";
-import { capitalizeFirst } from "../helpers/textFormat";
+
+type EngineSeasonal = {
+  month?: string;
+  season?: string;
+  focus?: string;
+  actions?: string[];
+  avoid?: string[];
+  notes?: string[];
+  certainty?: string;
+  source?: string;
+};
 
 export default function SeasonalTab({ data, isPro }) {
-  const seasonal = data?.recommendations?.seasonal;
+  const seasonal: EngineSeasonal | undefined =
+    data?.recommendations?.seasonal;
+
   if (!seasonal) return null;
 
-  const resolved = resolveSeasonalCopy({ seasonal, isPro });
-  if (!resolved) return null;
-
-  const { currentMonth, nextMonth, notes, upgradeHint } = resolved;
+  const {
+    month,
+    season,
+    focus,
+    actions = [],
+    avoid = [],
+    notes = [],
+    certainty,
+    source,
+  } = seasonal;
 
   return (
-    <View style={{ gap: spacing.xxl }}>
-      {/* INTRO */}
-      <Text muted>
-        This seasonal plan outlines what to focus on now and what to prepare for
-        next, based on typical turf behavior and timing in your climate.
-      </Text>
-
-      {/* CURRENT MONTH */}
-      <ReportSection title={`This Month: ${currentMonth.month}`}>
-        <Text style={{ fontWeight: "600" }}>
-          {capitalizeFirst(currentMonth.focus)}
+    <View style={{ gap: spacing.xl }}>
+      {/* OVERVIEW */}
+      <ReportSection title="Seasonal Overview">
+        <Text style={{ fontWeight: "700" }}>
+          {month && season
+            ? `${month} • ${capitalize(season)}`
+            : "Seasonal guidance"}
         </Text>
 
-        {currentMonth.actions.length > 0 && (
-          <>
-            <Text muted style={{ marginTop: spacing.sm }}>
-              What to do:
-            </Text>
-            {currentMonth.actions.map((action, idx) => (
-              <Text key={idx} muted>
-                • {capitalizeFirst(action)}
-              </Text>
-            ))}
-          </>
+        {(focus || certainty || source) && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            {focus ? `Focus: ${focus}` : ""}
+            {certainty ? ` • Certainty: ${certainty}` : ""}
+            {source ? ` • Source: ${source}` : ""}
+          </Text>
         )}
 
-        {currentMonth.avoid.length > 0 && (
-          <>
-            <Text muted style={{ marginTop: spacing.sm }}>
-              What to avoid:
-            </Text>
-            {currentMonth.avoid.map((item, idx) => (
-              <Text key={idx} muted>
-                • {capitalizeFirst(item)}
-              </Text>
-            ))}
-          </>
-        )}
+        <Text muted style={{ marginTop: spacing.sm }}>
+          Seasonal guidance reflects how turf and soil typically behave
+          during this part of the year, helping you avoid actions that
+          cause long-term setbacks.
+        </Text>
 
-        {currentMonth.notes.length > 0 && (
-          <View style={{ marginTop: spacing.sm }}>
-            {currentMonth.notes.map((note, idx) => (
-              <Text key={idx} muted>
-                — {capitalizeFirst(note)}
-              </Text>
-            ))}
-          </View>
+        {!isPro && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            Pro reports refine seasonal timing using verified soil
+            behavior and grass-specific growth thresholds.
+          </Text>
         )}
       </ReportSection>
 
-      {/* NEXT MONTH */}
-      <ReportSection title={`Coming Up: ${nextMonth.month}`}>
-        <Text style={{ fontWeight: "600" }}>
-          {capitalizeFirst(nextMonth.focus)}
-        </Text>
+      {/* WHAT TO EXPECT / DO */}
+      {actions.length > 0 && (
+        <ReportSection title="What to Expect This Season">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These activities are appropriate and low-risk right now.
+          </Text>
 
-        {nextMonth.actions.length > 0 && (
-          <>
-            <Text muted style={{ marginTop: spacing.sm }}>
-              Prepare to:
-            </Text>
-            {nextMonth.actions.map((action, idx) => (
-              <Text key={idx} muted>
-                • {capitalizeFirst(action)}
-              </Text>
-            ))}
-          </>
-        )}
-
-        {nextMonth.avoid.length > 0 && (
-          <>
-            <Text muted style={{ marginTop: spacing.sm }}>
-              Continue to avoid:
-            </Text>
-            {nextMonth.avoid.map((item, idx) => (
-              <Text key={idx} muted>
-                • {capitalizeFirst(item)}
-              </Text>
-            ))}
-          </>
-        )}
-
-        {nextMonth.notes.length > 0 && (
-          <View style={{ marginTop: spacing.sm }}>
-            {nextMonth.notes.map((note, idx) => (
-              <Text key={idx} muted>
-                — {capitalizeFirst(note)}
+          <View style={{ gap: spacing.sm }}>
+            {actions.map((item, i) => (
+              <Text key={`action-${i}`} muted>
+                • {item}
               </Text>
             ))}
           </View>
-        )}
-      </ReportSection>
-
-      {/* ADDITIONAL CONTEXT (PRO ONLY, DATA-GATED) */}
-      {notes.length > 0 && (
-        <ReportSection title="Why Timing Matters">
-          {notes.map((note, idx) => (
-            <Text key={idx} muted>
-              — {capitalizeFirst(note)}
-            </Text>
-          ))}
         </ReportSection>
       )}
 
-      {/* FREE → PRO UPGRADE */}
-      {!isPro && upgradeHint && (
-        <ReportSection title="Upgrade for Full Seasonal Guidance">
-          <Text muted>{capitalizeFirst(upgradeHint.message)}</Text>
+      {/* WHAT TO AVOID */}
+      {avoid.length > 0 && (
+        <ReportSection title="Avoid This Season">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These actions commonly cause damage or wasted effort during
+            this period.
+          </Text>
 
-          <View style={{ marginTop: spacing.xs }}>
-            {upgradeHint.unlocks.map((u, idx) => (
-              <Text key={idx} muted>
-                • {capitalizeFirst(u)}
+          <View style={{ gap: spacing.sm }}>
+            {avoid.map((item, i) => (
+              <Text key={`avoid-${i}`} muted>
+                ⚠ {item}
+              </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {/* SEASONAL CONTEXT */}
+      {notes.length > 0 && (
+        <ReportSection title="Seasonal Context">
+          <View style={{ gap: spacing.sm }}>
+            {notes.map((note, i) => (
+              <Text key={`note-${i}`} muted>
+                • {note}
               </Text>
             ))}
           </View>
@@ -136,4 +114,9 @@ export default function SeasonalTab({ data, isPro }) {
       )}
     </View>
   );
+}
+
+function capitalize(value: string) {
+  if (!value) return value;
+  return value.charAt(0).toUpperCase() + value.slice(1);
 }

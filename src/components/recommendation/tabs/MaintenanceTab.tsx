@@ -1,135 +1,111 @@
 import React from "react";
 import { View } from "react-native";
+
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
-import AffiliateProductCard from "../../UI/ProductCard";
 import { Text } from "../../UI/Text";
-import { resolveMaintenanceCopy } from "../helpers/resolveMaintenanceCopy";
-import { capitalizeFirst } from "../helpers/textFormat";
+
+type EngineMaintenance = {
+  climate?: string;
+  month?: string;
+  actions?: string[];
+  avoid?: string[];
+  notes?: string[];
+  certainty?: string;
+  source?: string;
+};
 
 export default function MaintenanceTab({ data, isPro }) {
-  const maintenance = data?.recommendations?.maintenance;
+  const maintenance: EngineMaintenance | undefined =
+    data?.recommendations?.maintenance;
+
   if (!maintenance) return null;
 
-  const resolved = resolveMaintenanceCopy({ maintenance, isPro });
-  if (!resolved) return null;
-
-  const { currentMonth, nextMonth, notes } = resolved;
-
-  const affiliateCategories = data?.affiliate?.data?.categories ?? [];
-
-  const stressCategory = affiliateCategories.find(
-    (c) => c.intent === "stress_tolerance",
-  );
-
-  const stressProducts = stressCategory?.products ?? [];
+  const {
+    climate,
+    month,
+    actions = [],
+    avoid = [],
+    notes = [],
+    certainty,
+    source,
+  } = maintenance;
 
   return (
-    <View style={{ gap: spacing.xxl }}>
-      {/* INTRO */}
-      <Text muted>
-        This maintenance plan focuses on consistent execution and avoiding
-        actions that cause long-term stress or damage to your lawn.
-      </Text>
+    <View style={{ gap: spacing.xl }}>
+      {/* OVERVIEW */}
+      <ReportSection title="Maintenance Overview">
+        <Text style={{ fontWeight: "700" }}>
+          {month
+            ? `Maintenance guidance for ${month}`
+            : "Maintenance guidance"}
+        </Text>
 
-      {/* CURRENT MONTH */}
-      <ReportSection title={`Maintenance This Month (${currentMonth.month})`}>
-        {currentMonth.actions.length > 0 && (
-          <>
-            <Text muted style={{ marginBottom: spacing.xs }}>
-              What to do:
-            </Text>
-            {currentMonth.actions.map((a, i) => (
-              <Text key={i} muted>
-                • {capitalizeFirst(a)}
-              </Text>
-            ))}
-          </>
+        {(climate || certainty || source) && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            {climate ? `Climate: ${climate}` : ""}
+            {certainty ? ` • Certainty: ${certainty}` : ""}
+            {source ? ` • Source: ${source}` : ""}
+          </Text>
         )}
 
-        {currentMonth.avoid.length > 0 && (
-          <>
-            <Text muted style={{ marginTop: spacing.sm }}>
-              What to avoid:
-            </Text>
-            {currentMonth.avoid.map((a, i) => (
-              <Text key={i} muted>
-                • {capitalizeFirst(a)}
-              </Text>
-            ))}
-          </>
-        )}
+        <Text muted style={{ marginTop: spacing.sm }}>
+          Maintenance guidance focuses on protecting turf health and
+          preventing avoidable damage under current conditions.
+        </Text>
 
-        {currentMonth.notes.length > 0 && (
-          <View style={{ marginTop: spacing.sm }}>
-            {currentMonth.notes.map((n, i) => (
-              <Text key={i} muted>
-                — {capitalizeFirst(n)}
-              </Text>
-            ))}
-          </View>
+        {!isPro && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            Pro reports refine maintenance timing using verified soil
+            behavior and seasonal transitions.
+          </Text>
         )}
       </ReportSection>
 
-      {/* NEXT MONTH */}
-      <ReportSection title={`Prepare for ${nextMonth.month}`}>
-        {nextMonth.actions.length > 0 && (
-          <>
-            <Text muted style={{ marginBottom: spacing.xs }}>
-              Upcoming actions:
-            </Text>
-            {nextMonth.actions.map((a, i) => (
-              <Text key={i} muted>
-                • {capitalizeFirst(a)}
-              </Text>
-            ))}
-          </>
-        )}
+      {/* WHAT TO DO */}
+      {actions.length > 0 && (
+        <ReportSection title="Recommended Actions">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These actions help preserve lawn health without forcing
+            growth.
+          </Text>
 
-        {nextMonth.avoid.length > 0 && (
-          <>
-            <Text muted style={{ marginTop: spacing.sm }}>
-              Continue to avoid:
-            </Text>
-            {nextMonth.avoid.map((a, i) => (
-              <Text key={i} muted>
-                • {capitalizeFirst(a)}
-              </Text>
-            ))}
-          </>
-        )}
-
-        {nextMonth.notes.length > 0 && (
-          <View style={{ marginTop: spacing.sm }}>
-            {nextMonth.notes.map((n, i) => (
-              <Text key={i} muted>
-                — {capitalizeFirst(n)}
+          <View style={{ gap: spacing.sm }}>
+            {actions.map((item, i) => (
+              <Text key={`action-${i}`} muted>
+                • {item}
               </Text>
             ))}
           </View>
-        )}
-      </ReportSection>
-
-      {/* PRO CONTEXT */}
-      {notes.length > 0 && (
-        <ReportSection title="Why This Schedule Works">
-          {notes.map((n, i) => (
-            <Text key={i} muted>
-              — {capitalizeFirst(n)}
-            </Text>
-          ))}
         </ReportSection>
       )}
 
-      {stressProducts.length > 0 && (
-        <ReportSection title="Optional Products for Stress Tolerance">
-          {/* <Text muted style={{ marginBottom: spacing.sm }}>
-            {stressCategory?.reason}
-          </Text> */}
+      {/* WHAT TO AVOID */}
+      {avoid.length > 0 && (
+        <ReportSection title="Avoid Right Now">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These activities commonly cause damage or setbacks during
+            this period.
+          </Text>
 
-          <View style={{ gap: spacing.md }}>
-            {stressProducts.map((product) => (
-              <AffiliateProductCard key={product._id} product={product} />
+          <View style={{ gap: spacing.sm }}>
+            {avoid.map((item, i) => (
+              <Text key={`avoid-${i}`} muted>
+                ⚠ {item}
+              </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {/* CONTEXT NOTES */}
+      {notes.length > 0 && (
+        <ReportSection title="Why This Matters">
+          <View style={{ gap: spacing.sm }}>
+            {notes.map((note, i) => (
+              <Text key={`note-${i}`} muted>
+                • {note}
+              </Text>
             ))}
           </View>
         </ReportSection>

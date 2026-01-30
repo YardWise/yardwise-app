@@ -1,72 +1,156 @@
 import React from "react";
 import { View } from "react-native";
+
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
-import { resolveAmendmentsCopy } from "../helpers/resolveAmendmentsCopy";
-import { capitalizeFirst } from "../helpers/textFormat";
 
-export default function AmendmentsTab({ data }) {
-  const amendments = data?.recommendations?.amendments;
+type AmendmentAction = {
+  key: string;
+  label: string;
+  category?: string;
+  priority?: "low" | "medium" | "high" | string;
+};
+
+type EngineAmendments = {
+  posture?: string;
+  actions?: AmendmentAction[];
+  avoid?: string[];
+  notes?: string[];
+  certainty?: string;
+  source?: string;
+  upgradeHint?: {
+    message?: string;
+    unlocks?: string[];
+  };
+};
+
+export default function AmendmentsTab({ data, isPro }) {
+  const amendments: EngineAmendments | undefined =
+    data?.recommendations?.amendments;
+
   if (!amendments) return null;
 
-  const { actions, avoid, notes } =
-    resolveAmendmentsCopy({ amendments });
+  const {
+    posture = "optional",
+    actions = [],
+    avoid = [],
+    notes = [],
+    certainty,
+    source,
+    upgradeHint,
+  } = amendments;
 
   return (
-    <View style={{ gap: spacing.xxl }}>
-      {/* INTRO */}
-      <Text muted>
-        Soil amendments are used to improve physical structure, organic matter,
-        and long-term soil performance. Incorrect amendments can cause permanent
-        damage and should be applied carefully.
-      </Text>
+    <View style={{ gap: spacing.xl }}>
+      {/* OVERVIEW */}
+      <ReportSection title="Soil Amendments">
+        <Text style={{ fontWeight: "700" }}>
+          Amendment posture: {resolvePostureLabel(posture)}
+        </Text>
 
-      {/* RECOMMENDED ACTIONS */}
+        {(certainty || source) && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            {certainty ? `Certainty: ${certainty}` : ""}
+            {source ? ` • Source: ${source}` : ""}
+          </Text>
+        )}
+
+        <Text muted style={{ marginTop: spacing.sm }}>
+          Amendments change soil behavior. When applied incorrectly, they
+          can create long-term problems that are difficult to reverse.
+        </Text>
+      </ReportSection>
+
+      {/* RECOMMENDED / OPTIONAL ACTIONS */}
       {actions.length > 0 && (
-        <ReportSection title="Recommended Amendments">
-          {actions.map((a, idx) => (
-            <View key={idx} style={{ marginBottom: spacing.sm }}>
-              <Text style={{ fontWeight: "600" }}>
-                {capitalizeFirst(a.amendment)}
-                {a.priority === "high" ? " (High Priority)" : ""}
-              </Text>
+        <ReportSection title="Potential Improvements">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These amendments can improve soil structure when timed and
+            applied correctly.
+          </Text>
 
-              <Text muted style={{ marginTop: spacing.xs }}>
-                {capitalizeFirst(a.purpose)}
+          <View style={{ gap: spacing.sm }}>
+            {actions.map((a, i) => (
+              <Text key={`action-${i}`} muted>
+                • {a.label}
+                {a.category ? ` (${a.category})` : ""}
+                {a.priority ? ` • Priority: ${a.priority}` : ""}
               </Text>
-
-              {a.how && (
-                <Text muted style={{ marginTop: spacing.xs }}>
-                  How to apply: {capitalizeFirst(a.how)}
-                </Text>
-              )}
-            </View>
-          ))}
+            ))}
+          </View>
         </ReportSection>
       )}
 
-      {/* AVOID */}
+      {/* WHAT TO AVOID */}
       {avoid.length > 0 && (
-        <ReportSection title="Avoid These Amendments">
-          {avoid.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item.replace(/_/g, " "))}
-            </Text>
-          ))}
+        <ReportSection title="Avoid Without Testing">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These amendments are commonly misused and should never be
+            applied without verified soil chemistry.
+          </Text>
+
+          <View style={{ gap: spacing.sm }}>
+            {avoid.map((item, i) => (
+              <Text key={`avoid-${i}`} muted>
+                ⚠ {humanizeKey(item)}
+              </Text>
+            ))}
+          </View>
         </ReportSection>
       )}
 
-      {/* PRO CONTEXT */}
+      {/* NOTES */}
       {notes.length > 0 && (
-        <ReportSection title="Why These Recommendations Matter">
-          {notes.map((note, idx) => (
-            <Text key={idx} muted>
-              — {capitalizeFirst(note)}
+        <ReportSection title="Why Amendment Restraint Matters">
+          <View style={{ gap: spacing.sm }}>
+            {notes.map((note, i) => (
+              <Text key={`note-${i}`} muted>
+                • {note}
+              </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {/* PRO UPGRADE */}
+      {!isPro && upgradeHint && (
+        <ReportSection title="Improve Accuracy">
+          {upgradeHint.message && (
+            <Text muted style={{ marginBottom: spacing.sm }}>
+              {upgradeHint.message}
             </Text>
-          ))}
+          )}
+
+          {Array.isArray(upgradeHint.unlocks) &&
+            upgradeHint.unlocks.length > 0 && (
+              <View style={{ gap: spacing.sm }}>
+                {upgradeHint.unlocks.map((item, i) => (
+                  <Text key={`unlock-${i}`} muted>
+                    • {item}
+                  </Text>
+                ))}
+              </View>
+            )}
         </ReportSection>
       )}
     </View>
   );
+}
+
+function resolvePostureLabel(posture: string) {
+  switch (posture) {
+    case "recommended":
+      return "Recommended";
+    case "optional":
+      return "Optional";
+    case "avoid":
+      return "Avoid";
+    default:
+      return posture;
+  }
+}
+
+function humanizeKey(value: string) {
+  return value.replace(/_/g, " ");
 }

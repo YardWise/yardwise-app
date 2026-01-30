@@ -1,42 +1,59 @@
-export function resolveFertilizerCopy({
-  fertilizer,
-}: {
-  fertilizer: any;
-}) {
-  if (!fertilizer) {
-    return {
-      currentActions: [],
-      upcomingActions: [],
-      warnings: [],
-      avoid: [],
-      notes: [],
-      productHints: [],
-    };
+// helpers/resolveFertilizerCopy.ts
+
+type EngineFertilizer = {
+  posture?: string;
+  certainty?: string;
+  source?: string;
+};
+
+export function resolveFertilizerHeadline() {
+  return "Fertilizer guidance";
+}
+
+export function resolveFertilizerSubhead(
+  fertilizer: EngineFertilizer | null | undefined,
+) {
+  if (!fertilizer) return "";
+
+  const parts: string[] = [];
+
+  if (fertilizer.posture) {
+    parts.push(`Posture: ${fertilizer.posture}`);
   }
 
-  return {
-    currentActions: Array.isArray(fertilizer.currentActions)
-      ? fertilizer.currentActions
-      : [],
+  if (fertilizer.certainty) {
+    parts.push(`Certainty: ${fertilizer.certainty}`);
+  }
 
-    upcomingActions: Array.isArray(fertilizer.upcomingActions)
-      ? fertilizer.upcomingActions
-      : [],
+  if (fertilizer.source) {
+    parts.push(`Source: ${fertilizer.source}`);
+  }
 
-    warnings: Array.isArray(fertilizer.warnings)
-      ? fertilizer.warnings
-      : [],
+  return parts.join(" • ");
+}
 
-    avoid: Array.isArray(fertilizer.avoid)
-      ? fertilizer.avoid
-      : [],
+/**
+ * High-level framing copy.
+ * The posture is the most important signal.
+ */
+export function resolveFertilizerExplanation(
+  fertilizer: EngineFertilizer | null | undefined,
+) {
+  if (!fertilizer) {
+    return "Fertilizer guidance depends on timing, soil conditions, and turf activity.";
+  }
 
-    notes: Array.isArray(fertilizer.notes)
-      ? fertilizer.notes
-      : [],
+  if (fertilizer.posture === "avoid") {
+    return "Fertilizer is not recommended right now. Applying nutrients during this period can damage turf and soil health.";
+  }
 
-    productHints: Array.isArray(fertilizer.productHints)
-      ? fertilizer.productHints
-      : [],
-  };
+  if (fertilizer.posture === "optional") {
+    return "Fertilizer may be applied cautiously, but benefits depend heavily on timing and rate.";
+  }
+
+  if (fertilizer.posture === "recommended") {
+    return "Fertilizer can support growth when applied correctly at this time.";
+  }
+
+  return "Fertilizer guidance is provided conservatively to reduce risk.";
 }

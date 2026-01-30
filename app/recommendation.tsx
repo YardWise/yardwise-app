@@ -7,7 +7,6 @@ import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import AppLoader from "../src/components/UI/AppLoader";
 import { ConfirmModal } from "../src/components/UI/ConfirmModal";
-import { Text } from "../src/components/UI/Text";
 
 import QuestionController from "../src/components/recommendation/questions/QuestionController";
 import type { RecommendationContext } from "../src/components/recommendation/questions/types";
@@ -17,6 +16,9 @@ import { fetchRecommendation } from "../src/services/api";
 
 import { saveAccountReport } from "../src/services/accountApi";
 import { saveCachedRecommendation } from "../src/services/recommendationCache";
+
+import RecommendationHeader from "../src/components/recommendation/RecommendationHeader";
+import RecommendationTabs from "../src/components/recommendation/RecommendationTabs";
 
 type FlowStep = "questions" | "building" | "results";
 
@@ -141,7 +143,12 @@ export default function RecommendationScreen() {
           <AppLoader message="Building your recommendation…" />
         )}
 
-        {step === "results" && data && <Text>Results go here</Text>}
+        {step === "results" && data && (
+          <>
+            <RecommendationHeader />
+            <RecommendationTabs data={data} />
+          </>
+        )}
       </Screen>
 
       {/* NOTE: many RN modals use `visible`, not `open` */}
