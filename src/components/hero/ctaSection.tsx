@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 12,
     color: theme.colors.deepForest,
-    fontSize: 26,
+    fontSize: 18,
   },
 
   subtitle: {
