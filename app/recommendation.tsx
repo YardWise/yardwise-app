@@ -1,41 +1,52 @@
 // app/recommendation.tsx
 import { router, useLocalSearchParams } from "expo-router";
 import Head from "expo-router/head";
-import React, { useEffect, useState } from "react";
-// import { useAuth } from "../src/auth/AuthContext";
+import React, { useEffect, useMemo, useState } from "react";
 
 import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import AppLoader from "../src/components/UI/AppLoader";
+import { ConfirmModal } from "../src/components/UI/ConfirmModal";
 import { Text } from "../src/components/UI/Text";
 
 import QuestionController from "../src/components/recommendation/questions/QuestionController";
 import type { RecommendationContext } from "../src/components/recommendation/questions/types";
 
+import type { RecommendationResponse } from "../src/services/api";
 import { fetchRecommendation } from "../src/services/api";
+
+import { saveAccountReport } from "../src/services/accountApi";
+import { saveCachedRecommendation } from "../src/services/recommendationCache";
 
 type FlowStep = "questions" | "building" | "results";
 
 export default function RecommendationScreen() {
-  // SAFELY READ PARAM (array or string)
   const params = useLocalSearchParams();
   const raw = Array.isArray(params.address)
     ? params.address[0]
     : params.address;
 
-  useEffect(() => {
-    if (!raw) {
-      router.replace("/");
-    }
-  }, [raw]);
+  const [recommendationId] = useState(() => `rec_${Date.now().toString(36)}`);
 
   const [step, setStep] = useState<FlowStep>("questions");
-
   const [context, setContext] = useState<RecommendationContext>({
     address: raw as string,
   });
 
   const [data, setData] = useState<RecommendationResponse | null>(null);
+
+  // This becomes true ONLY when saveAccountReport fails
+  const [shouldPromptAuth, setShouldPromptAuth] = useState(false);
+
+  // Modal is allowed to show ONLY after we are in results
+  const authModalVisible = useMemo(
+    () => step === "results" && shouldPromptAuth,
+    [step, shouldPromptAuth],
+  );
+
+  useEffect(() => {
+    if (!raw) router.replace("/");
+  }, [raw]);
 
   useEffect(() => {
     if (step !== "building") return;
@@ -44,7 +55,7 @@ export default function RecommendationScreen() {
 
     async function run() {
       try {
-        console.log("📡 Sending recommendation payload:", context);
+        console.log("📡 [Recommendation] Sending payload:", context);
 
         const result = await fetchRecommendation({
           address: context.address,
@@ -57,11 +68,42 @@ export default function RecommendationScreen() {
 
         if (cancelled) return;
 
+        console.log("✅ [Recommendation] Engine result received");
+
+        // 1) Cache locally (write-only)
+        console.log("💾 [Cache] Saving recommendation to local cache");
+        await saveCachedRecommendation({
+          recommendationId,
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 1000 * 60 * 60 * 24,
+          address: context.address,
+          payload: result,
+        });
+        console.log("✅ [Cache] Recommendation cached");
+
+        // 2) Attempt save to account (auth probe)
+        try {
+          console.log("👤 [Account] Attempting to save report");
+          await saveAccountReport({
+            addressKey: context.address,
+            report: result,
+          });
+          console.log("✅ [Account] Report saved to account");
+
+          // Ensure prompt is off on success
+          if (!cancelled) setShouldPromptAuth(false);
+        } catch (err) {
+          console.warn("🔒 [Account] Save failed — will prompt auth", err);
+
+          // IMPORTANT: don't show modal yet; we show it only in results step
+          if (!cancelled) setShouldPromptAuth(true);
+        }
+
+        // Move to results LAST, so modal can't appear before results
         setData(result);
         setStep("results");
       } catch (err) {
-        console.error("❌ Recommendation fetch failed:", err);
-        // later: set error state + retry UI
+        console.error("❌ [Recommendation] Fetch failed:", err);
       }
     }
 
@@ -81,11 +123,14 @@ export default function RecommendationScreen() {
           content="View your custom lawn care plan and soil analysis. Get precise instructions on how to improve your grass based on your local environment."
         />
       </Head>
+
       <Screen>
         {step === "questions" && (
           <QuestionController
             address={context.address}
             onComplete={(finalContext) => {
+              console.log("🧭 [Flow] Questions complete → building");
+              setShouldPromptAuth(false); // reset any prior prompt
               setContext(finalContext);
               setStep("building");
             }}
@@ -98,6 +143,25 @@ export default function RecommendationScreen() {
 
         {step === "results" && data && <Text>Results go here</Text>}
       </Screen>
+
+      {/* NOTE: many RN modals use `visible`, not `open` */}
+      <ConfirmModal
+        visible={authModalVisible}
+        title="Save your lawn report"
+        message="Create a free account to save this report and access it anytime."
+        confirmLabel="Create account"
+        cancelLabel="Not now"
+        onConfirm={() => {
+          console.log("➡️ [Auth Prompt] User chose to create account");
+          setShouldPromptAuth(false);
+          router.push("/login");
+        }}
+        onCancel={() => {
+          console.log("⏸️ [Auth Prompt] User dismissed prompt");
+          setShouldPromptAuth(false);
+        }}
+      />
+
       <Footer />
     </>
   );
