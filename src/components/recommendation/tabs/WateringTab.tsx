@@ -5,6 +5,21 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
 
+/* ---------------- Blur Wrapper ---------------- */
+
+function BlurredRow({
+  blurred,
+  children,
+}: {
+  blurred: boolean;
+  children: React.ReactNode;
+}) {
+  if (!blurred) return <>{children}</>;
+  return <View style={{ filter: "blur(6px)" as any }}>{children}</View>;
+}
+
+/* ---------------- Types ---------------- */
+
 type Impact = "low" | "medium" | "high" | string;
 
 type ActionItem = {
@@ -35,8 +50,7 @@ type EngineWatering = {
 };
 
 export default function WateringTab({ data, isPro }) {
-  const watering: EngineWatering | undefined =
-    data?.recommendations?.watering;
+  const watering: EngineWatering | undefined = data?.recommendations?.watering;
 
   if (!watering) return null;
 
@@ -44,17 +58,13 @@ export default function WateringTab({ data, isPro }) {
   const doThisSeason = watering?.actions?.doThisSeason ?? [];
   const avoid = watering?.actions?.avoid ?? [];
 
-  const headline =
-    watering?.summary?.headline ?? "Watering guidance";
+  const headline = watering?.summary?.headline ?? "Watering guidance";
   const dominantRisk =
-    watering?.summary?.dominantRisk ??
-    watering?.dominantRisk?.type;
+    watering?.summary?.dominantRisk ?? watering?.dominantRisk?.type;
   const riskLevel =
-    watering?.summary?.riskLevel ??
-    watering?.dominantRisk?.severity;
+    watering?.summary?.riskLevel ?? watering?.dominantRisk?.severity;
   const explanation =
-    watering?.summary?.explanation ??
-    watering?.dominantRisk?.explanation;
+    watering?.summary?.explanation ?? watering?.dominantRisk?.explanation;
 
   return (
     <View style={{ gap: spacing.xl }}>
@@ -77,8 +87,8 @@ export default function WateringTab({ data, isPro }) {
 
         {!isPro && (
           <Text muted style={{ marginTop: spacing.sm }}>
-            Watering guidance is behavior-based. Pro reports unlock
-            verified schedules tuned to soil intake and turf demand.
+            Watering guidance is behavior-based. Pro reports unlock verified
+            schedules tuned to soil intake and turf demand.
           </Text>
         )}
       </ReportSection>
@@ -90,7 +100,9 @@ export default function WateringTab({ data, isPro }) {
             <View style={{ marginBottom: spacing.md, gap: spacing.sm }}>
               <Text style={{ fontWeight: "600" }}>Do now</Text>
               {doNow.map((a, i) => (
-                <ActionRow key={`now-${i}`} item={a} />
+                <BlurredRow key={`now-${i}`} blurred={!isPro && i >= 2}>
+                  <ActionRow item={a} prefixLock={!isPro && i >= 2} />
+                </BlurredRow>
               ))}
             </View>
           )}
@@ -99,7 +111,9 @@ export default function WateringTab({ data, isPro }) {
             <View style={{ gap: spacing.sm }}>
               <Text style={{ fontWeight: "600" }}>This season</Text>
               {doThisSeason.map((a, i) => (
-                <ActionRow key={`season-${i}`} item={a} />
+                <BlurredRow key={`season-${i}`} blurred={!isPro && i >= 2}>
+                  <ActionRow item={a} prefixLock={!isPro && i >= 2} />
+                </BlurredRow>
               ))}
             </View>
           )}
@@ -110,13 +124,15 @@ export default function WateringTab({ data, isPro }) {
       {avoid.length > 0 && (
         <ReportSection title="Avoid Right Now">
           <Text muted style={{ marginBottom: spacing.sm }}>
-            These habits commonly cause turf decline under your
-            current conditions.
+            These habits commonly cause turf decline under your current
+            conditions.
           </Text>
 
           <View style={{ gap: spacing.sm }}>
             {avoid.map((a, i) => (
-              <ActionRow key={`avoid-${i}`} item={a} bullet="⚠" />
+              <BlurredRow key={`avoid-${i}`} blurred={!isPro && i >= 2}>
+                <ActionRow item={a} bullet="⚠" prefixLock={!isPro && i >= 2} />
+              </BlurredRow>
             ))}
           </View>
         </ReportSection>
@@ -125,20 +141,18 @@ export default function WateringTab({ data, isPro }) {
       {/* SCHEDULE STATUS */}
       <ReportSection title="Watering Schedule">
         {watering?.schedule ? (
-          <Text muted>
-            A schedule is available and tailored to your lawn.
-          </Text>
+          <Text muted>A schedule is available and tailored to your lawn.</Text>
         ) : (
           <Text muted>
-            No fixed schedule is recommended right now. Water only
-            in response to real dryness, not the calendar.
+            No fixed schedule is recommended right now. Water only in response
+            to real dryness, not the calendar.
           </Text>
         )}
 
         {!isPro && (
           <Text muted style={{ marginTop: spacing.sm }}>
-            Pro reports generate verified watering windows based on
-            soil intake rate, root depth, and seasonal demand.
+            Pro reports generate verified watering windows based on soil intake
+            rate, root depth, and seasonal demand.
           </Text>
         )}
       </ReportSection>
@@ -146,24 +160,29 @@ export default function WateringTab({ data, isPro }) {
   );
 }
 
+/* ---------------- Components ---------------- */
+
 function ActionRow({
   item,
   bullet = "•",
+  prefixLock = false,
 }: {
   item: ActionItem;
   bullet?: string;
+  prefixLock?: boolean;
 }) {
   const impact = item?.impact ? String(item.impact) : null;
 
   return (
     <View style={{ gap: 2 }}>
       <Text muted>
+        {prefixLock ? "🔒 " : ""}
         {bullet} {item.title}
         {impact ? ` (${impact})` : ""}
       </Text>
 
-      {item.detail && <Text muted>  {item.detail}</Text>}
-      {item.why && <Text muted>  Why: {item.why}</Text>}
+      {item.detail && <Text muted>{item.detail}</Text>}
+      {item.why && <Text muted>Why: {item.why}</Text>}
     </View>
   );
 }

@@ -5,6 +5,21 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
 
+/* ---------------- Blur Wrapper ---------------- */
+
+function BlurredRow({
+  blurred,
+  children,
+}: {
+  blurred: boolean;
+  children: React.ReactNode;
+}) {
+  if (!blurred) return <>{children}</>;
+  return <View style={{ filter: "blur(6px)" as any }}>{children}</View>;
+}
+
+/* ---------------- Types ---------------- */
+
 type EngineSeasonal = {
   month?: string;
   season?: string;
@@ -17,8 +32,7 @@ type EngineSeasonal = {
 };
 
 export default function SeasonalTab({ data, isPro }) {
-  const seasonal: EngineSeasonal | undefined =
-    data?.recommendations?.seasonal;
+  const seasonal: EngineSeasonal | undefined = data?.recommendations?.seasonal;
 
   if (!seasonal) return null;
 
@@ -52,20 +66,20 @@ export default function SeasonalTab({ data, isPro }) {
         )}
 
         <Text muted style={{ marginTop: spacing.sm }}>
-          Seasonal guidance reflects how turf and soil typically behave
-          during this part of the year, helping you avoid actions that
-          cause long-term setbacks.
+          Seasonal guidance reflects how turf and soil typically behave during
+          this part of the year, helping you avoid actions that cause long-term
+          setbacks.
         </Text>
 
         {!isPro && (
           <Text muted style={{ marginTop: spacing.sm }}>
-            Pro reports refine seasonal timing using verified soil
-            behavior and grass-specific growth thresholds.
+            Pro reports refine seasonal timing using verified soil behavior and
+            grass-specific growth thresholds.
           </Text>
         )}
       </ReportSection>
 
-      {/* WHAT TO EXPECT / DO */}
+      {/* WHAT TO EXPECT */}
       {actions.length > 0 && (
         <ReportSection title="What to Expect This Season">
           <Text muted style={{ marginBottom: spacing.sm }}>
@@ -73,11 +87,21 @@ export default function SeasonalTab({ data, isPro }) {
           </Text>
 
           <View style={{ gap: spacing.sm }}>
-            {actions.map((item, i) => (
-              <Text key={`action-${i}`} muted>
-                • {item}
-              </Text>
-            ))}
+            {actions.map((item, i) => {
+              const locked = !isPro && i >= 2;
+
+              return (
+                <View
+                  key={`action-${i}`}
+                  style={{ flexDirection: "row", gap: spacing.xs }}
+                >
+                  {locked && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={locked}>
+                    <Text muted>• {item}</Text>
+                  </BlurredRow>
+                </View>
+              );
+            })}
           </View>
         </ReportSection>
       )}
@@ -86,16 +110,26 @@ export default function SeasonalTab({ data, isPro }) {
       {avoid.length > 0 && (
         <ReportSection title="Avoid This Season">
           <Text muted style={{ marginBottom: spacing.sm }}>
-            These actions commonly cause damage or wasted effort during
-            this period.
+            These actions commonly cause damage or wasted effort during this
+            period.
           </Text>
 
           <View style={{ gap: spacing.sm }}>
-            {avoid.map((item, i) => (
-              <Text key={`avoid-${i}`} muted>
-                ⚠ {item}
-              </Text>
-            ))}
+            {avoid.map((item, i) => {
+              const locked = !isPro && i >= 2;
+
+              return (
+                <View
+                  key={`avoid-${i}`}
+                  style={{ flexDirection: "row", gap: spacing.xs }}
+                >
+                  {locked && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={locked}>
+                    <Text muted>⚠ {item}</Text>
+                  </BlurredRow>
+                </View>
+              );
+            })}
           </View>
         </ReportSection>
       )}
@@ -105,9 +139,15 @@ export default function SeasonalTab({ data, isPro }) {
         <ReportSection title="Seasonal Context">
           <View style={{ gap: spacing.sm }}>
             {notes.map((note, i) => (
-              <Text key={`note-${i}`} muted>
-                • {note}
-              </Text>
+              <View
+                key={`note-${i}`}
+                style={{ flexDirection: "row", gap: spacing.xs }}
+              >
+                {!isPro && <Text muted>🔒</Text>}
+                <BlurredRow blurred={!isPro}>
+                  <Text muted>• {note}</Text>
+                </BlurredRow>
+              </View>
             ))}
           </View>
         </ReportSection>

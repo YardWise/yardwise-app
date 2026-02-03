@@ -21,7 +21,7 @@ export default function RecommendationHeader() {
             style={[styles.leftColumn, isMobile && styles.leftColumnMobile]}
           >
             <Text variant="h2" style={styles.title}>
-              Your Detailed Report
+              Your Lawn Report Preview (Nearby Conditions)
             </Text>
 
             {/* <Text style={styles.description}>
@@ -31,8 +31,8 @@ export default function RecommendationHeader() {
             </Text> */}
 
             <Text style={styles.description}>
-              Each section is designed to help you understand the conditions
-              beneath your yard and how they influence growth.
+              Each section below shows what YardWise can infer about lawns near
+              your address, and how those conditions typically influence growth.
             </Text>
 
             {/* <Text style={styles.description}>

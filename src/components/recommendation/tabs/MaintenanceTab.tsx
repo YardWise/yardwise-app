@@ -5,6 +5,21 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
 
+/* ---------------- Blur Wrapper ---------------- */
+
+function BlurredRow({
+  blurred,
+  children,
+}: {
+  blurred: boolean;
+  children: React.ReactNode;
+}) {
+  if (!blurred) return <>{children}</>;
+  return <View style={{ filter: "blur(6px)" as any }}>{children}</View>;
+}
+
+/* ---------------- Types ---------------- */
+
 type EngineMaintenance = {
   climate?: string;
   month?: string;
@@ -36,9 +51,7 @@ export default function MaintenanceTab({ data, isPro }) {
       {/* OVERVIEW */}
       <ReportSection title="Maintenance Overview">
         <Text style={{ fontWeight: "700" }}>
-          {month
-            ? `Maintenance guidance for ${month}`
-            : "Maintenance guidance"}
+          {month ? `Maintenance guidance for ${month}` : "Maintenance guidance"}
         </Text>
 
         {(climate || certainty || source) && (
@@ -50,14 +63,14 @@ export default function MaintenanceTab({ data, isPro }) {
         )}
 
         <Text muted style={{ marginTop: spacing.sm }}>
-          Maintenance guidance focuses on protecting turf health and
-          preventing avoidable damage under current conditions.
+          Maintenance guidance focuses on protecting turf health and preventing
+          avoidable damage under current conditions.
         </Text>
 
         {!isPro && (
           <Text muted style={{ marginTop: spacing.sm }}>
-            Pro reports refine maintenance timing using verified soil
-            behavior and seasonal transitions.
+            Pro reports refine maintenance timing using verified soil behavior
+            and seasonal transitions.
           </Text>
         )}
       </ReportSection>
@@ -66,15 +79,16 @@ export default function MaintenanceTab({ data, isPro }) {
       {actions.length > 0 && (
         <ReportSection title="Recommended Actions">
           <Text muted style={{ marginBottom: spacing.sm }}>
-            These actions help preserve lawn health without forcing
-            growth.
+            These actions help preserve lawn health without forcing growth.
           </Text>
 
           <View style={{ gap: spacing.sm }}>
             {actions.map((item, i) => (
-              <Text key={`action-${i}`} muted>
-                • {item}
-              </Text>
+              <BlurredRow key={`action-${i}`} blurred={!isPro && i >= 2}>
+                <Text muted>
+                  {!isPro && i >= 2 ? "🔒 " : ""}• {item}
+                </Text>
+              </BlurredRow>
             ))}
           </View>
         </ReportSection>
@@ -84,15 +98,17 @@ export default function MaintenanceTab({ data, isPro }) {
       {avoid.length > 0 && (
         <ReportSection title="Avoid Right Now">
           <Text muted style={{ marginBottom: spacing.sm }}>
-            These activities commonly cause damage or setbacks during
-            this period.
+            These activities commonly cause damage or setbacks during this
+            period.
           </Text>
 
           <View style={{ gap: spacing.sm }}>
             {avoid.map((item, i) => (
-              <Text key={`avoid-${i}`} muted>
-                ⚠ {item}
-              </Text>
+              <BlurredRow key={`avoid-${i}`} blurred={!isPro && i >= 2}>
+                <Text muted>
+                  {!isPro && i >= 2 ? "🔒 " : ""}⚠ {item}
+                </Text>
+              </BlurredRow>
             ))}
           </View>
         </ReportSection>
@@ -103,9 +119,11 @@ export default function MaintenanceTab({ data, isPro }) {
         <ReportSection title="Why This Matters">
           <View style={{ gap: spacing.sm }}>
             {notes.map((note, i) => (
-              <Text key={`note-${i}`} muted>
-                • {note}
-              </Text>
+              <BlurredRow key={`note-${i}`} blurred={!isPro}>
+                <Text muted>
+                  {!isPro ? "🔒 " : ""}• {note}
+                </Text>
+              </BlurredRow>
             ))}
           </View>
         </ReportSection>

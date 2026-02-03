@@ -5,6 +5,21 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
 
+/* ---------------- Blur Wrapper ---------------- */
+
+function BlurredRow({
+  blurred,
+  children,
+}: {
+  blurred: boolean;
+  children: React.ReactNode;
+}) {
+  if (!blurred) return <>{children}</>;
+  return <View style={{ filter: "blur(6px)" as any }}>{children}</View>;
+}
+
+/* ---------------- Types ---------------- */
+
 type EngineNutrients = {
   needs?: string[];
   warnings?: string[];
@@ -70,16 +85,26 @@ export default function NutrientsTab({ data, isPro }) {
       {needs.length > 0 && (
         <ReportSection title="Potential Needs">
           <Text muted style={{ marginBottom: spacing.sm }}>
-            These needs are inferred from soil structure and behavior.
-            They are optional and timing-dependent.
+            These needs are inferred from soil structure and behavior. They are
+            optional and timing-dependent.
           </Text>
 
           <View style={{ gap: spacing.sm }}>
-            {needs.map((item, i) => (
-              <Text key={`need-${i}`} muted>
-                • {item}
-              </Text>
-            ))}
+            {needs.map((item, i) => {
+              const locked = !isPro && i >= 2;
+
+              return (
+                <View
+                  key={`need-${i}`}
+                  style={{ flexDirection: "row", gap: spacing.xs }}
+                >
+                  {locked && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={locked}>
+                    <Text muted>• {item}</Text>
+                  </BlurredRow>
+                </View>
+              );
+            })}
           </View>
         </ReportSection>
       )}
@@ -88,16 +113,26 @@ export default function NutrientsTab({ data, isPro }) {
       {warnings.length > 0 && (
         <ReportSection title="Important Warnings">
           <Text muted style={{ marginBottom: spacing.sm }}>
-            Applying nutrients incorrectly is a common cause of long-term
-            lawn problems.
+            Applying nutrients incorrectly is a common cause of long-term lawn
+            problems.
           </Text>
 
           <View style={{ gap: spacing.sm }}>
-            {warnings.map((item, i) => (
-              <Text key={`warn-${i}`} muted>
-                ⚠ {item}
-              </Text>
-            ))}
+            {warnings.map((item, i) => {
+              const locked = !isPro && i >= 2;
+
+              return (
+                <View
+                  key={`warn-${i}`}
+                  style={{ flexDirection: "row", gap: spacing.xs }}
+                >
+                  {locked && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={locked}>
+                    <Text muted>⚠ {item}</Text>
+                  </BlurredRow>
+                </View>
+              );
+            })}
           </View>
         </ReportSection>
       )}
@@ -107,9 +142,15 @@ export default function NutrientsTab({ data, isPro }) {
         <ReportSection title="Why Restraint Matters">
           <View style={{ gap: spacing.sm }}>
             {notes.map((note, i) => (
-              <Text key={`note-${i}`} muted>
-                • {note}
-              </Text>
+              <View
+                key={`note-${i}`}
+                style={{ flexDirection: "row", gap: spacing.xs }}
+              >
+                {!isPro && <Text muted>🔒</Text>}
+                <BlurredRow blurred={!isPro}>
+                  <Text muted>• {note}</Text>
+                </BlurredRow>
+              </View>
             ))}
           </View>
         </ReportSection>
