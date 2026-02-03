@@ -1,8 +1,8 @@
 // src/services/api.ts
 import axios from "axios";
-import { getAccessToken } from "./tokenStorage";
 
-const BASE_URL = "http://localhost:3000/v1";
+const BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL ?? "https://api.getyardwise.com/v1";
 
 export interface RecommendationResponse {
   query: { address: string };
@@ -30,20 +30,23 @@ export type RecommendationRequest = {
 export async function fetchRecommendation(
   payload: RecommendationRequest,
 ): Promise<RecommendationResponse> {
-  const token = getAccessToken();
-
   const headers: Record<string, string> = {
     Accept: "application/json",
     "Content-Type": "application/json",
   };
 
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
+  console.log(
+    "📡 Sending recommendation payload:",
+    `${BASE_URL}/recommendation/free`,
+    payload,
+  );
 
-  const res = await axios.post(`${BASE_URL}/recommendation/free`, payload, {
+  const res = await axios.post(`${BASE_URL}/recommendation/free`, {
     headers,
+    context: { payload },
   });
+
+  console.log("📩 Received recommendation response:", res.data);
 
   return res.data as RecommendationResponse;
 }
