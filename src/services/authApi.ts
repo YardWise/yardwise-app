@@ -8,7 +8,6 @@ type AuthTokens = {
   refreshToken: string;
 };
 
-
 /**
  * Request magic login link
  */
@@ -19,9 +18,7 @@ export async function requestMagicLink(email: string): Promise<void> {
 /**
  * Verify magic link token
  */
-export async function verifyMagicLink(
-  token: string
-): Promise<{
+export async function verifyMagicLink(token: string): Promise<{
   user: any;
   accessToken: string;
   refreshToken: string;
@@ -29,14 +26,13 @@ export async function verifyMagicLink(
   const res = await axios.post(`${API_BASE}/auth/magic-verify`, { token });
   // console.log("Res URL: ", res)
   return res.data;
-
 }
 
 /**
  * Refresh access token using refresh token
  */
 export async function refreshSession(
-  refreshToken: string
+  refreshToken: string,
 ): Promise<AuthTokens> {
   const res = await axios.post(`${API_BASE}/auth/refresh`, {
     refreshToken,
@@ -60,9 +56,7 @@ export async function fetchMe(accessToken: string) {
 /**
  * Logout session (invalidate refresh token server-side)
  */
-export async function logoutSession(
-  refreshToken: string
-): Promise<void> {
+export async function logoutSession(refreshToken: string): Promise<void> {
   await axios.post(`${API_BASE}/auth/logout`, {
     refreshToken,
   });
@@ -81,7 +75,7 @@ export async function deleteAccount(accessToken: string): Promise<void> {
 }
 
 /**
- * Oath Providers Endpoints. 
+ * Oath Providers Endpoints.
  */
 export const OAUTH_PROVIDERS = {
   google: {

@@ -1,131 +1,188 @@
 import React from "react";
 import { View } from "react-native";
+
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
-import { resolveWateringCopy } from "../helpers/resolveWateringCopy";
-import { capitalizeFirst } from "../helpers/textFormat";
+
+/* ---------------- Blur Wrapper ---------------- */
+
+function BlurredRow({
+  blurred,
+  children,
+}: {
+  blurred: boolean;
+  children: React.ReactNode;
+}) {
+  if (!blurred) return <>{children}</>;
+  return <View style={{ filter: "blur(6px)" as any }}>{children}</View>;
+}
+
+/* ---------------- Types ---------------- */
+
+type Impact = "low" | "medium" | "high" | string;
+
+type ActionItem = {
+  title: string;
+  why?: string | null;
+  detail?: string | null;
+  impact?: Impact | null;
+};
+
+type EngineWatering = {
+  summary?: {
+    headline?: string;
+    dominantRisk?: string;
+    riskLevel?: string;
+    explanation?: string;
+  };
+  actions?: {
+    doNow?: ActionItem[];
+    doThisSeason?: ActionItem[];
+    avoid?: ActionItem[];
+  };
+  schedule?: any | null;
+  dominantRisk?: {
+    type?: string;
+    severity?: string;
+    explanation?: string;
+  };
+};
 
 export default function WateringTab({ data, isPro }) {
-  const watering = data?.recommendations?.watering;
+  const watering: EngineWatering | undefined = data?.recommendations?.watering;
+
   if (!watering) return null;
 
-  const {
-    recommended,
-    avoid,
-    notes,
-    schedule,
-  } = resolveWateringCopy({ watering, isPro });
+  const doNow = watering?.actions?.doNow ?? [];
+  const doThisSeason = watering?.actions?.doThisSeason ?? [];
+  const avoid = watering?.actions?.avoid ?? [];
+
+  const headline = watering?.summary?.headline ?? "Watering guidance";
+  const dominantRisk =
+    watering?.summary?.dominantRisk ?? watering?.dominantRisk?.type;
+  const riskLevel =
+    watering?.summary?.riskLevel ?? watering?.dominantRisk?.severity;
+  const explanation =
+    watering?.summary?.explanation ?? watering?.dominantRisk?.explanation;
 
   return (
-    <View style={{ gap: spacing.xxl }}>
-      {/* INTRO */}
-      <Text muted>
-        These watering instructions are tailored to how your soil and turf
-        handle moisture, with the goal of improving root strength and long-term
-        lawn resilience.
-      </Text>
+    <View style={{ gap: spacing.xl }}>
+      {/* SUMMARY */}
+      <ReportSection title="Watering Overview">
+        <Text style={{ fontWeight: "700" }}>{headline}</Text>
 
-      {/* STRATEGY */}
-      {watering.strategy && (
-        <ReportSection title="Watering Strategy">
-          <Text>
-            <Text style={{ fontWeight: "600" }}>
-              {capitalizeFirst(formatStrategy(watering.strategy))}
-            </Text>{" "}
-            watering is recommended for your lawn.
+        {(dominantRisk || riskLevel) && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            Dominant risk: {dominantRisk ?? "—"}
+            {riskLevel ? ` • Risk level: ${riskLevel}` : ""}
           </Text>
-        </ReportSection>
-      )}
+        )}
+
+        {explanation && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            {explanation}
+          </Text>
+        )}
+
+        {!isPro && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            Watering guidance is behavior-based. Pro reports unlock verified
+            schedules tuned to soil intake and turf demand.
+          </Text>
+        )}
+      </ReportSection>
 
       {/* WHAT TO DO */}
-      {recommended.length > 0 && (
-        <ReportSection title="What To Do">
-          {recommended.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
+      {(doNow.length > 0 || doThisSeason.length > 0) && (
+        <ReportSection title="What to Do">
+          {doNow.length > 0 && (
+            <View style={{ marginBottom: spacing.md, gap: spacing.sm }}>
+              <Text style={{ fontWeight: "600" }}>Do now</Text>
+              {doNow.map((a, i) => (
+                <BlurredRow key={`now-${i}`} blurred={!isPro && i >= 2}>
+                  <ActionRow item={a} prefixLock={!isPro && i >= 2} />
+                </BlurredRow>
+              ))}
+            </View>
+          )}
+
+          {doThisSeason.length > 0 && (
+            <View style={{ gap: spacing.sm }}>
+              <Text style={{ fontWeight: "600" }}>This season</Text>
+              {doThisSeason.map((a, i) => (
+                <BlurredRow key={`season-${i}`} blurred={!isPro && i >= 2}>
+                  <ActionRow item={a} prefixLock={!isPro && i >= 2} />
+                </BlurredRow>
+              ))}
+            </View>
+          )}
         </ReportSection>
       )}
 
       {/* WHAT TO AVOID */}
       {avoid.length > 0 && (
-        <ReportSection title="What To Avoid">
-          {avoid.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
-        </ReportSection>
-      )}
-
-      {/* WEEKLY SCHEDULE (PRO ONLY, DATA-GATED) */}
-      {schedule && (
-        <ReportSection title="Suggested Weekly Schedule">
-          <Text muted>
-            Aim for {schedule.frequencyPerWeek} watering days per week,
-            totaling about {schedule.depthInchesPerWeek} inch of water.
+        <ReportSection title="Avoid Right Now">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These habits commonly cause turf decline under your current
+            conditions.
           </Text>
 
-          <View style={{ marginTop: spacing.sm }}>
-            {schedule.daily.map((d, idx) => (
-              <Text key={idx} muted>
-                • {formatDay(d.dayIndex)}: {d.cycles} cycle
-                {d.cycles > 1 ? "s" : ""} at {d.depthInchesPerCycle} inch
-                {d.depthInchesPerCycle > 1 ? "es" : ""} per cycle
-              </Text>
+          <View style={{ gap: spacing.sm }}>
+            {avoid.map((a, i) => (
+              <BlurredRow key={`avoid-${i}`} blurred={!isPro && i >= 2}>
+                <ActionRow item={a} bullet="⚠" prefixLock={!isPro && i >= 2} />
+              </BlurredRow>
             ))}
           </View>
         </ReportSection>
       )}
 
-      {/* ADDITIONAL CONTEXT (PRO ONLY, DATA-GATED) */}
-      {notes.length > 0 && (
-        <ReportSection title="Additional Context">
-          {notes.map((note, idx) => (
-            <Text key={idx} muted>
-              — {capitalizeFirst(note)}
-            </Text>
-          ))}
-        </ReportSection>
-      )}
-
-      {/* FREE → PRO UPGRADE */}
-      {!isPro && watering.upgradeHint && (
-        <ReportSection title="Upgrade for Smarter Watering">
+      {/* SCHEDULE STATUS */}
+      <ReportSection title="Watering Schedule">
+        {watering?.schedule ? (
+          <Text muted>A schedule is available and tailored to your lawn.</Text>
+        ) : (
           <Text muted>
-            {capitalizeFirst(watering.upgradeHint.message)}
+            No fixed schedule is recommended right now. Water only in response
+            to real dryness, not the calendar.
           </Text>
+        )}
 
-          <View style={{ marginTop: spacing.xs }}>
-            {watering.upgradeHint.unlocks.map((u, idx) => (
-              <Text key={idx} muted>
-                • {capitalizeFirst(u)}
-              </Text>
-            ))}
-          </View>
-        </ReportSection>
-      )}
+        {!isPro && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            Pro reports generate verified watering windows based on soil intake
+            rate, root depth, and seasonal demand.
+          </Text>
+        )}
+      </ReportSection>
     </View>
   );
 }
 
-/* ---------------- Helpers ---------------- */
+/* ---------------- Components ---------------- */
 
-function formatStrategy(value: string) {
-  return value.replace(/_/g, ", ");
-}
+function ActionRow({
+  item,
+  bullet = "•",
+  prefixLock = false,
+}: {
+  item: ActionItem;
+  bullet?: string;
+  prefixLock?: boolean;
+}) {
+  const impact = item?.impact ? String(item.impact) : null;
 
-function formatDay(index: number) {
-  const days = [
-    "Sunday",
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-  ];
-  return days[index] ?? "Scheduled Day";
+  return (
+    <View style={{ gap: 2 }}>
+      <Text muted>
+        {prefixLock ? "🔒 " : ""}
+        {bullet} {item.title}
+        {impact ? ` (${impact})` : ""}
+      </Text>
+
+      {item.detail && <Text muted>{item.detail}</Text>}
+      {item.why && <Text muted>Why: {item.why}</Text>}
+    </View>
+  );
 }

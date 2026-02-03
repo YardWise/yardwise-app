@@ -1,141 +1,124 @@
 // app/recommendation.tsx
 import { router, useLocalSearchParams } from "expo-router";
 import Head from "expo-router/head";
-import React, { useEffect, useState } from "react";
-import { ScrollView } from "react-native";
-import { useAuth } from "../src/auth/AuthContext";
+import React, { useEffect, useMemo, useState } from "react";
 
-import { Card } from "../src/components/Layout/Card";
 import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
-import { Text } from "../src/components/UI/Text";
+import AppLoader from "../src/components/UI/AppLoader";
+import { ConfirmModal } from "../src/components/UI/ConfirmModal";
 
-import SectionDivider from "@/src/components/recommendation/sectionDivider";
-import Divider from "@/src/components/recommendation/seperator";
-import FullReportCTA from "../src/components/recommendation/FullReportCTA";
+import QuestionController from "../src/components/recommendation/questions/QuestionController";
+import type { RecommendationContext } from "../src/components/recommendation/questions/types";
+
+import type { RecommendationResponse } from "../src/services/api";
+import { fetchRecommendation } from "../src/services/api";
+
+import { saveAccountReport } from "../src/services/accountApi";
+import { saveCachedRecommendation } from "../src/services/recommendationCache";
+
+import CTASection from "../src/components/recommendation/FullReportCTA";
 import RecommendationHeader from "../src/components/recommendation/RecommendationHeader";
 import RecommendationTabs from "../src/components/recommendation/RecommendationTabs";
+import Divider from "../src/components/recommendation/seperator";
 import TrustSection from "../src/components/recommendation/TrustSection";
-import AppLoader from "../src/components/UI/AppLoader";
 
-import {
-  saveAccountAddress,
-  saveAccountReport,
-} from "../src/services/accountApi";
-import {
-  fetchRecommendation,
-  RecommendationResponse,
-} from "../src/services/api";
+type FlowStep = "questions" | "building" | "results";
 
 export default function RecommendationScreen() {
-  const { user } = useAuth();
-
-  // SAFELY READ PARAM (array or string)
   const params = useLocalSearchParams();
   const raw = Array.isArray(params.address)
     ? params.address[0]
     : params.address;
 
+  const [recommendationId] = useState(() => `rec_${Date.now().toString(36)}`);
+
+  const [step, setStep] = useState<FlowStep>("questions");
+  const [context, setContext] = useState<RecommendationContext>({
+    address: raw as string,
+  });
+
   const [data, setData] = useState<RecommendationResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  function extractUSZip(formatted: string): string | null {
-    // Matches 78729 or 78729-1234
-    const match = formatted.match(/\b\d{5}(?:-\d{4})?\b/);
-    return match ? match[0] : null;
-  }
-  function normalizeAddressKey(address: string, zip: string) {
-    return `${zip}|${address}`.toLowerCase().trim().replace(/\s+/g, " ");
-  }
+  // This becomes true ONLY when saveAccountReport fails
+  const [shouldPromptAuth, setShouldPromptAuth] = useState(false);
 
-  // FETCH
+  // Modal is allowed to show ONLY after we are in results
+  const authModalVisible = useMemo(
+    () => step === "results" && shouldPromptAuth,
+    [step, shouldPromptAuth],
+  );
+
   useEffect(() => {
-    let active = true;
+    if (!raw) router.replace("/");
+  }, [raw]);
 
-    async function load() {
-      if (!raw) {
-        setError("No address provided.");
-        setLoading(false);
-        return;
-      }
+  useEffect(() => {
+    if (step !== "building") return;
 
+    let cancelled = false;
+
+    async function run() {
       try {
-        const res = await fetchRecommendation(raw);
+        console.log("📡 [Recommendation] Sending payload:", context);
 
-        if (active) setData(res);
+        const result = await fetchRecommendation({
+          address: context.address,
+          lawnStage: context.lawnStage,
+          grassType: context.grassType,
+          primaryGoal: context.primaryGoal,
+          priorities: context.priorities,
+          timeHorizon: context.timeHorizon,
+        });
 
+        if (cancelled) return;
+
+        console.log("✅ [Recommendation] Engine result received");
+
+        // 1) Cache locally (write-only)
+        console.log("💾 [Cache] Saving recommendation to local cache");
+        await saveCachedRecommendation({
+          recommendationId,
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 1000 * 60 * 60 * 24,
+          address: context.address,
+          payload: result,
+        });
+        console.log("✅ [Cache] Recommendation cached");
+
+        // 2) Attempt save to account (auth probe)
         try {
-          // Only save address/report if user is authenticated
-          if (!user) return;
-
-          const formatted = res?.geocode?.formatted;
-          if (!formatted) return;
-
-          const zip = extractUSZip(formatted);
-          if (!zip) return;
-
-          // Save address (idempotent / deduped server-side)
-          await saveAccountAddress({
-            address: formatted,
-            zip,
+          console.log("👤 [Account] Attempting to save report");
+          await saveAccountReport({
+            addressKey: context.address,
+            report: result,
           });
+          console.log("✅ [Account] Report saved to account");
 
-          // Save report (up to 3 for free users)
-          const addressKey = normalizeAddressKey(formatted, zip);
+          // Ensure prompt is off on success
+          if (!cancelled) setShouldPromptAuth(false);
+        } catch (err) {
+          console.warn("🔒 [Account] Save failed — will prompt auth", err);
 
-          const reportSave = await saveAccountReport({
-            addressKey,
-            report: res, // this is the generated recommendation payload
-          });
-
-          if (!reportSave.saved) {
-            // friction signal (you can later show a UI banner/toast here)
-            // console.warn("Report not saved:", reportSave.reason);
-          }
-        } catch (e) {
-          // Silent failure — do not block recommendation UX
-          // console.warn("Failed to save account address/report", e);
+          // IMPORTANT: don't show modal yet; we show it only in results step
+          if (!cancelled) setShouldPromptAuth(true);
         }
-      } catch (err: any) {
-        if (active) setError(err.message ?? "Failed to load data.");
-      } finally {
-        if (active) setLoading(false);
+
+        // Move to results LAST, so modal can't appear before results
+        setData(result);
+        setStep("results");
+      } catch (err) {
+        console.error("❌ [Recommendation] Fetch failed:", err);
       }
     }
 
-    load();
+    run();
+
     return () => {
-      active = false;
+      cancelled = true;
     };
-  }, [raw]);
+  }, [step]);
 
-  // LOADING
-  if (loading) {
-    return <AppLoader message="Analyzing soil data…" />;
-  }
-
-  // ERROR
-  if (error || !data) {
-    return (
-      <>
-        <Screen>
-          <Card>
-            <Text variant="h2">Error</Text>
-            <Text muted>{error ?? "Unexpected error occurred."}</Text>
-          </Card>
-        </Screen>
-        <Footer />
-      </>
-    );
-  }
-
-  // DATA EXTRACT
-  const { geocode, scores } = data;
-
-  // -----------------------------------
-  // UI
-  // -----------------------------------
   return (
     <>
       <Head>
@@ -145,27 +128,57 @@ export default function RecommendationScreen() {
           content="View your custom lawn care plan and soil analysis. Get precise instructions on how to improve your grass based on your local environment."
         />
       </Head>
+
       <Screen>
-        <ScrollView>
-          <RecommendationHeader
-            inputAddress={raw}
-            geocode={geocode}
-            scores={scores}
+        {step === "questions" && (
+          <QuestionController
+            address={context.address}
+            onComplete={(finalContext) => {
+              console.log("🧭 [Flow] Questions complete → building");
+              setShouldPromptAuth(false); // reset any prior prompt
+              setContext(finalContext);
+              setStep("building");
+            }}
           />
+        )}
 
-          {/* <ProductCTA onPress={() => router.push("/products")} /> */}
+        {step === "building" && (
+          <AppLoader message="Building your recommendation…" />
+        )}
 
-          <RecommendationTabs data={data} />
-
-          <Divider />
-
-          <TrustSection data={data} />
-
-          <SectionDivider />
-          <Divider />
-          <FullReportCTA onPress={() => router.push("/full-report")} />
-        </ScrollView>
+        {step === "results" && data && (
+          <>
+            <RecommendationHeader />
+            <RecommendationTabs data={data} />
+            <Divider />
+            <TrustSection data={data} />
+            <CTASection
+              onPress={() => {
+                router.push("/login");
+              }}
+            />
+          </>
+        )}
       </Screen>
+
+      {/* NOTE: many RN modals use `visible`, not `open` */}
+      <ConfirmModal
+        visible={authModalVisible}
+        title="Save your lawn report"
+        message="Create a free account to save this report and access it anytime."
+        confirmLabel="Create account"
+        cancelLabel="Not now"
+        onConfirm={() => {
+          console.log("➡️ [Auth Prompt] User chose to create account");
+          setShouldPromptAuth(false);
+          router.push("/login");
+        }}
+        onCancel={() => {
+          console.log("⏸️ [Auth Prompt] User dismissed prompt");
+          setShouldPromptAuth(false);
+        }}
+      />
+
       <Footer />
     </>
   );

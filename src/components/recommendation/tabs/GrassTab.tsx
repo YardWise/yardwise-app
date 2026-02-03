@@ -1,114 +1,238 @@
 import React from "react";
 import { View } from "react-native";
+
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import AffiliateProductCard from "../../UI/ProductCard";
 import { Text } from "../../UI/Text";
 
-export default function GrassTab({ data, isPro }) {
-  const grass = data?.recommendations?.grass;
+/* ---------------- Blur Wrapper ---------------- */
+
+function BlurredRow({
+  blurred,
+  children,
+}: {
+  blurred: boolean;
+  children: React.ReactNode;
+}) {
+  if (!blurred) return <>{children}</>;
+  return <View style={{ filter: "blur(6px)" as any }}>{children}</View>;
+}
+
+/* ---------------- Types ---------------- */
+
+type Impact = "low" | "medium" | "high" | string;
+
+type ActionItem = {
+  title: string;
+  why?: string | null;
+  detail?: string | null;
+  impact?: Impact | null;
+};
+
+type EngineGrass = {
+  summary?: {
+    headline?: string;
+    confidence?: string;
+    basis?: string[];
+  };
+  strategy?: {
+    grass?: {
+      type?: string;
+      key?: string;
+      status?: string;
+      source?: string;
+      userInput?: string;
+    };
+  };
+  actions?: {
+    doThisSeason?: ActionItem[];
+    avoid?: ActionItem[];
+  };
+  care?: {
+    mowing?: { baseHeightInches?: number; heatAdjustmentInches?: number };
+    watering?: { note?: string };
+    careSummary?: string;
+  };
+  careProfiles?: Array<{
+    grass: string;
+    careSummary?: string;
+    mowing?: { baseHeightInches?: number; heatAdjustmentInches?: number };
+    watering?: { note?: string };
+    seasonalCare?: Record<
+      string,
+      { do?: string[]; avoid?: string[]; notes?: string }
+    >;
+  }>;
+  certainty?: string;
+  source?: string;
+};
+
+export default function GrassTab({ data, isPro, hasNearbySoilProfile }) {
+  const grass: EngineGrass | undefined = data?.recommendations?.grass;
   if (!grass) return null;
 
-  const affiliateCategories = data?.affiliate?.data?.categories ?? [];
+  const season = data?.recommendations?.seasonal?.season;
+  const grassKey = grass?.strategy?.grass?.key;
 
-  const rootDevCategory = affiliateCategories.find(
-    (c) => c.intent === "root_development",
+  const primaryCareProfile = (grass?.careProfiles ?? []).find(
+    (p) => p.grass === grassKey,
   );
 
-  const rootDevProducts = rootDevCategory?.products ?? [];
+  const seasonalCare =
+    season && primaryCareProfile?.seasonalCare
+      ? primaryCareProfile.seasonalCare[String(season)]
+      : undefined;
+
+  const doThisSeason = grass?.actions?.doThisSeason ?? [];
+  const avoid = grass?.actions?.avoid ?? [];
+
+  const headline = grass?.summary?.headline;
+  const confidence = grass?.summary?.confidence;
+  const grassName = grass?.strategy?.grass?.type;
+
+  const careSummary =
+    grass?.care?.careSummary ?? primaryCareProfile?.careSummary;
+
+  const mowing = grass?.care?.mowing ?? primaryCareProfile?.mowing;
+  const wateringNote =
+    grass?.care?.watering?.note ?? primaryCareProfile?.watering?.note;
+
+  const affiliateCategories = data?.affiliate?.data?.categories ?? [];
+  const turfProducts =
+    affiliateCategories.find((c) => (c?.products?.length ?? 0) > 0)?.products ??
+    [];
 
   return (
     <View style={{ gap: spacing.xl }}>
-      {/* INTRO */}
-      <Text muted>
-        Based on climate and soil behavior, lawns in your area are most commonly
-        one of the grass types below. Guidance focuses on how turf behaves on
-        your soil — not just species names.
-      </Text>
+      {/* SUMMARY */}
+      <ReportSection title="Grass & Turf Summary">
+        <Text style={{ fontWeight: "700" }}>
+          {headline ??
+            (grassName ? `Your lawn matches ${grassName}` : "Grass guidance")}
+        </Text>
 
-      {/* COMMON GRASSES */}
-      <ReportSection title="Common Turf Types in Similar Conditions">
-        {grass.common.map((g) => (
-          <Text key={g} muted>
-            • {formatGrassName(g)}
+        {(confidence || grass?.certainty || grass?.source) && (
+          <Text muted>
+            Confidence: {confidence ?? "—"}
+            {grass?.certainty ? ` • Certainty: ${grass.certainty}` : ""}
+            {grass?.source ? ` • Source: ${grass.source}` : ""}
           </Text>
-        ))}
-      </ReportSection>
+        )}
 
-      {/* CARE PROFILES */}
-      <ReportSection title="Turf Care Guidance">
-        {grass.careProfiles.map((p) => (
-          <View key={p.grass} style={{ marginBottom: spacing.md }}>
-            <Text style={{ fontWeight: "600" }}>{p.displayName}</Text>
-
-            <Text muted>{p.careSummary}</Text>
-
-            <Text muted>
-              • Mowing height: {p.mowing.baseHeightInches} inches
-            </Text>
-
-            <Text muted>
-              • Increase mowing height by {p.mowing.heatAdjustmentInches} inch
-              during peak heat
-            </Text>
-
-            <Text muted>• {p.watering.note}</Text>
-          </View>
-        ))}
-      </ReportSection>
-
-      {/* NEW TURF */}
-      <ReportSection title="If Your Turf Is Newly Installed">
-        {grass.newTurfGuidance.map((g, i) => (
-          <Text key={i} muted>
-            • {g}
+        {!isPro && hasNearbySoilProfile && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            Grass-specific actions are based on nearby conditions and typical
+            turf behavior.
           </Text>
-        ))}
+        )}
       </ReportSection>
+
+      {/* CARE SNAPSHOT */}
+      <ReportSection title="Care Snapshot">
+        {careSummary && <Text muted>{careSummary}</Text>}
+
+        {mowing?.baseHeightInches != null && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            • Mowing height: {mowing.baseHeightInches} in
+            {mowing?.heatAdjustmentInches != null
+              ? ` (raise by ${mowing.heatAdjustmentInches} in peak heat)`
+              : ""}
+          </Text>
+        )}
+
+        {wateringNote && <Text muted>• {wateringNote}</Text>}
+      </ReportSection>
+
+      {/* WHAT TO DO */}
+      {doThisSeason.length > 0 && (
+        <ReportSection title="What to Do">
+          <Text style={{ fontWeight: "600" }}>This season</Text>
+
+          {doThisSeason.map((a, i) => {
+            const locked = !isPro && i >= 2;
+
+            return (
+              <View key={i} style={{ flexDirection: "row", gap: spacing.xs }}>
+                {locked && <Text muted>🔒</Text>}
+                <BlurredRow blurred={locked}>
+                  <ActionRow item={a} />
+                </BlurredRow>
+              </View>
+            );
+          })}
+        </ReportSection>
+      )}
 
       {/* AVOID */}
-      {grass.avoid?.length > 0 && (
-        <ReportSection title="Grasses to Avoid on This Soil">
-          {grass.avoid.map((a) => (
-            <Text key={a.grass} muted>
-              • {a.displayName} — {a.reason}
-            </Text>
-          ))}
+      {avoid.length > 0 && (
+        <ReportSection title="Avoid Right Now">
+          {avoid.map((a, i) => {
+            const locked = !isPro && i >= 2;
+
+            return (
+              <View key={i} style={{ flexDirection: "row", gap: spacing.xs }}>
+                {locked && <Text muted>🔒</Text>}
+                <BlurredRow blurred={locked}>
+                  <ActionRow item={a} bullet="⚠" />
+                </BlurredRow>
+              </View>
+            );
+          })}
         </ReportSection>
       )}
 
-      {/* NOTES */}
-      {grass.notes?.length > 0 && (
-        <ReportSection title="Additional Context">
-          {grass.notes.map((n, i) => (
-            <Text key={i} muted>
-              • {n}
-            </Text>
-          ))}
+      {/* SEASONAL PLAYBOOK */}
+      {seasonalCare && (
+        <ReportSection
+          title={`Seasonal Playbook (${capitalize(String(season))})`}
+        >
+          {seasonalCare.do && (
+            <View style={{ marginBottom: spacing.md }}>
+              <Text style={{ fontWeight: "600" }}>Focus on</Text>
+
+              {seasonalCare.do.map((x, i) => (
+                <View key={i} style={{ flexDirection: "row", gap: spacing.xs }}>
+                  {!isPro && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={!isPro}>
+                    <Text muted>• {x}</Text>
+                  </BlurredRow>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {seasonalCare.avoid && (
+            <View style={{ marginBottom: spacing.md }}>
+              <Text style={{ fontWeight: "600" }}>Avoid</Text>
+
+              {seasonalCare.avoid.map((x, i) => (
+                <View key={i} style={{ flexDirection: "row", gap: spacing.xs }}>
+                  {!isPro && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={!isPro}>
+                    <Text muted>• {x}</Text>
+                  </BlurredRow>
+                </View>
+              ))}
+            </View>
+          )}
+
+          {seasonalCare.notes && (
+            <View style={{ flexDirection: "row", gap: spacing.xs }}>
+              {!isPro && <Text muted>🔒</Text>}
+              <BlurredRow blurred={!isPro}>
+                <Text muted>{seasonalCare.notes}</Text>
+              </BlurredRow>
+            </View>
+          )}
         </ReportSection>
       )}
 
-      {/* FREE → PRO UPGRADE */}
-      {/* {!isPro && grass.upgradeHint && (
-        <ReportSection title="Upgrade for Higher Confidence">
-          <Text muted>{grass.upgradeHint.message}</Text>
-
-          {grass.upgradeHint.unlocks.map((u, i) => (
-            <Text key={i} muted>
-              • {u}
-            </Text>
-          ))}
-        </ReportSection>
-      )} */}
-
-      {rootDevProducts.length > 0 && (
-        <ReportSection title="Products That Help Reduce Turf Stress">
-          {/* <Text muted style={{ marginBottom: spacing.sm }}>
-            {rootDevCategory?.reason}
-          </Text> */}
-
+      {/* PRODUCTS */}
+      {turfProducts.length > 0 && (
+        <ReportSection title="Helpful Products">
           <View style={{ gap: spacing.md }}>
-            {rootDevProducts.map((product) => (
+            {turfProducts.map((product) => (
               <AffiliateProductCard key={product._id} product={product} />
             ))}
           </View>
@@ -118,6 +242,29 @@ export default function GrassTab({ data, isPro }) {
   );
 }
 
-function formatGrassName(value: string) {
-  return value.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+/* ---------------- Components ---------------- */
+
+function ActionRow({
+  item,
+  bullet = "•",
+}: {
+  item: ActionItem;
+  bullet?: string;
+}) {
+  const impact = item?.impact ? String(item.impact) : null;
+
+  return (
+    <View style={{ gap: 2 }}>
+      <Text muted>
+        {bullet} {item.title}
+        {impact ? ` (${impact})` : ""}
+      </Text>
+      {item.detail && <Text muted>{item.detail}</Text>}
+      {item.why && <Text muted>Why: {item.why}</Text>}
+    </View>
+  );
+}
+
+function capitalize(value: string) {
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
 }

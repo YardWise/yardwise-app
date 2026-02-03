@@ -12,7 +12,6 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
 
   return (
     <View style={{ gap: spacing.md }}>
-
       {/* INTRO / PURPOSE */}
       <Text muted>
         This YardWise report analyzes your lawn using location-based soil data,
@@ -21,10 +20,11 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
 
       {/* SUMMARY */}
       <ReportSection title="Summary">
-        <View style={{ flexDirection: "row" }}> 
-          <Text>Report Address: </Text><Text muted>{geocode?.formatted}</Text>
+        <View style={{ flexDirection: "row" }}>
+          <Text>Report Address: </Text>
+          <Text muted>{geocode?.formatted}</Text>
         </View>
-       {/* <View style={{ flexDirection: "row", alignItems: "center", marginTop: spacing.xs }}>
+        {/* <View style={{ flexDirection: "row", alignItems: "center", marginTop: spacing.xs }}>
           <View
             style={{
               width: 6,
@@ -42,7 +42,6 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
 
       {/* CONFIDENCE */}
       <ReportSection title="Recommendation Confidence">
-
         {isPro ? (
           <>
             <Text muted style={{ marginBottom: spacing.sm }}>
@@ -51,9 +50,9 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
             </Text>
 
             <Text muted>
-              This Pro report uses YardWise’s full soil resolution pipeline to deliver
-              narrowed recommendations based on verified soil behavior and
-              site-specific constraints.
+              This Pro report uses YardWise’s full soil resolution pipeline to
+              deliver narrowed recommendations based on verified soil behavior
+              and site-specific constraints.
             </Text>
 
             <Text muted style={{ marginTop: spacing.sm }}>
@@ -64,53 +63,59 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
         ) : hasNearbySoilProfile ? (
           <>
             <Text muted style={{ marginBottom: spacing.sm }}>
-              Recommendation Confidence: Estimated
+              Recommendation Confidence: Estimated (Nearby Conditions)
             </Text>
 
             <Text muted>
-              This report uses regional soil patterns and historical data to generate
-              conservative recommendations for your location.
+              This report is generated using regional soil patterns, nearby soil
+              profiles, and historical climate behavior to estimate what is most
+              likely true for lawns in your area.
             </Text>
 
             <Text muted style={{ marginTop: spacing.sm }}>
-              Where available, YardWise also draws from higher-resolution soil data
-              near your area to improve the precision of these estimates.
+              These recommendations reflect typical conditions near your
+              address, not yet verified conditions for your exact property.
+              {"\n\n"}
             </Text>
 
-            <Text style={{ marginTop: spacing.sm }}>
-              In this area, YardWise has access to higher-quality soil data that can
-              improve recommendation precision. Upgrade to Pro to apply this data
-              toward a higher-confidence, location-refined recommendation.
+            <Text style={{ marginTop: spacing.sm, fontWeight: "500" }}>
+              Think of this report as a neighborhood-level preview of what
+              YardWise would recommend once your exact soil conditions are
+              verified.{"\n\n"}YardWise has access to higher-quality soil data
+              that can improve recommendation precision. Unlock Pro to apply
+              this data toward a higher-confidence, location-refined
+              recommendation.
             </Text>
           </>
         ) : (
           <>
             <Text muted style={{ marginBottom: spacing.sm }}>
-              Recommendation Confidence: Estimated
+              Recommendation Confidence: Estimated (Nearby Conditions)
             </Text>
 
             <Text muted>
-              This report uses regional soil patterns and historical data to generate
-              conservative recommendations for your location.
+              This report is generated using regional soil patterns, nearby soil
+              profiles, and historical climate behavior to estimate what is most
+              likely true for lawns in your area.
             </Text>
 
             <Text muted style={{ marginTop: spacing.sm }}>
-              Because individual soil samples and on-site measurements are not
-              yet available, guidance is intentionally broad to reduce the risk
-              of incorrect treatment.
+              These recommendations reflect typical conditions near your
+              address, not yet verified conditions for your exact property.
+              {"\n\n"}
             </Text>
 
-            <Text style={{ marginTop: spacing.sm }}>
-              Upgrade to Pro to receive a more refined recommendation with
-              improved confidence based on advanced soil modeling and
-              location-specific constraints.
+            <Text style={{ marginTop: spacing.sm, fontWeight: "500" }}>
+              Think of this report as a neighborhood-level preview of what
+              YardWise would recommend once your exact soil conditions are
+              verified.{"\n\n"}YardWise has access to higher-quality soil data
+              that can improve recommendation precision. Unlock Pro to apply
+              this data toward a higher-confidence, location-refined
+              recommendation.
             </Text>
           </>
         )}
-
-
       </ReportSection>
-
     </View>
   );
 }

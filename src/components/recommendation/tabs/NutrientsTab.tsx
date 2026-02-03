@@ -1,116 +1,180 @@
 import React from "react";
 import { View } from "react-native";
+
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
-import AffiliateProductCard from "../../UI/ProductCard";
 import { Text } from "../../UI/Text";
-import { resolveNutrientsCopy } from "../helpers/resolveNutrientsCopy";
-import { capitalizeFirst } from "../helpers/textFormat";
+
+/* ---------------- Blur Wrapper ---------------- */
+
+function BlurredRow({
+  blurred,
+  children,
+}: {
+  blurred: boolean;
+  children: React.ReactNode;
+}) {
+  if (!blurred) return <>{children}</>;
+  return <View style={{ filter: "blur(6px)" as any }}>{children}</View>;
+}
+
+/* ---------------- Types ---------------- */
+
+type EngineNutrients = {
+  needs?: string[];
+  warnings?: string[];
+  notes?: string[];
+  inferred?: {
+    texture?: string;
+    drainage?: string;
+  };
+  certainty?: string;
+  source?: string;
+  upgradeHint?: {
+    message?: string;
+    unlocks?: string[];
+  };
+};
 
 export default function NutrientsTab({ data, isPro }) {
-  const nutrients = data?.recommendations?.nutrients;
+  const nutrients: EngineNutrients | undefined =
+    data?.recommendations?.nutrients;
+
   if (!nutrients) return null;
 
-  const affiliateCategories = data?.affiliate?.data?.categories ?? [];
-
-  const nitrogenCategory = affiliateCategories.find(
-    (c) => c.intent === "nitrogen_support",
-  );
-
-  const nitrogenProducts = nitrogenCategory?.products ?? [];
-
-  const phosphorusCategory = affiliateCategories.find(
-    (c) => c.intent === "phosphorus_support",
-  );
-
-  const phosphorusProducts = phosphorusCategory?.products ?? [];
-
-  const { needs, warnings, notes, upgradeHint } = resolveNutrientsCopy({
-    nutrients,
-    isPro,
-  });
+  const {
+    needs = [],
+    warnings = [],
+    notes = [],
+    inferred,
+    certainty,
+    source,
+    upgradeHint,
+  } = nutrients;
 
   return (
-    <View style={{ gap: spacing.xxl }}>
-      {/* INTRO */}
-      <Text muted>
-        Nutrient recommendations focus on supporting turf health while reducing
-        the risk of over-fertilization or long-term soil damage.
-      </Text>
+    <View style={{ gap: spacing.xl }}>
+      {/* OVERVIEW */}
+      <ReportSection title="Nutrient Overview">
+        <Text style={{ fontWeight: "700" }}>
+          Nutrient guidance for current conditions
+        </Text>
 
-      {/* WHAT YOUR SOIL NEEDS */}
+        {(certainty || source) && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            {certainty ? `Certainty: ${certainty}` : ""}
+            {source ? ` • Source: ${source}` : ""}
+          </Text>
+        )}
+
+        <Text muted style={{ marginTop: spacing.sm }}>
+          Nutrient guidance reflects soil characteristics and turf behavior.
+          Recommendations emphasize avoiding unnecessary or harmful inputs.
+        </Text>
+
+        {inferred && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            Inferred from soil texture
+            {inferred.texture ? ` (${inferred.texture})` : ""}
+            {inferred.drainage ? ` and drainage (${inferred.drainage})` : ""}.
+          </Text>
+        )}
+      </ReportSection>
+
+      {/* POTENTIAL NEEDS */}
       {needs.length > 0 && (
-        <ReportSection title="What Your Lawn Needs">
-          {needs.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
+        <ReportSection title="Potential Needs">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            These needs are inferred from soil structure and behavior. They are
+            optional and timing-dependent.
+          </Text>
+
+          <View style={{ gap: spacing.sm }}>
+            {needs.map((item, i) => {
+              const locked = !isPro && i >= 2;
+
+              return (
+                <View
+                  key={`need-${i}`}
+                  style={{ flexDirection: "row", gap: spacing.xs }}
+                >
+                  {locked && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={locked}>
+                    <Text muted>• {item}</Text>
+                  </BlurredRow>
+                </View>
+              );
+            })}
+          </View>
         </ReportSection>
       )}
 
       {/* WARNINGS */}
       {warnings.length > 0 && (
-        <ReportSection title="Use Caution">
-          {warnings.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
+        <ReportSection title="Important Warnings">
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            Applying nutrients incorrectly is a common cause of long-term lawn
+            problems.
+          </Text>
+
+          <View style={{ gap: spacing.sm }}>
+            {warnings.map((item, i) => {
+              const locked = !isPro && i >= 2;
+
+              return (
+                <View
+                  key={`warn-${i}`}
+                  style={{ flexDirection: "row", gap: spacing.xs }}
+                >
+                  {locked && <Text muted>🔒</Text>}
+                  <BlurredRow blurred={locked}>
+                    <Text muted>⚠ {item}</Text>
+                  </BlurredRow>
+                </View>
+              );
+            })}
+          </View>
         </ReportSection>
       )}
 
-      {/* ADDITIONAL CONTEXT (PRO ONLY, DATA-GATED) */}
+      {/* CONTEXT NOTES */}
       {notes.length > 0 && (
-        <ReportSection title="Why This Matters">
-          {notes.map((note, idx) => (
-            <Text key={idx} muted>
-              — {capitalizeFirst(note)}
+        <ReportSection title="Why Restraint Matters">
+          <View style={{ gap: spacing.sm }}>
+            {notes.map((note, i) => (
+              <View
+                key={`note-${i}`}
+                style={{ flexDirection: "row", gap: spacing.xs }}
+              >
+                {!isPro && <Text muted>🔒</Text>}
+                <BlurredRow blurred={!isPro}>
+                  <Text muted>• {note}</Text>
+                </BlurredRow>
+              </View>
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {/* PRO UPGRADE */}
+      {!isPro && upgradeHint && (
+        <ReportSection title="Improve Accuracy">
+          {upgradeHint.message && (
+            <Text muted style={{ marginBottom: spacing.sm }}>
+              {upgradeHint.message}
             </Text>
-          ))}
-        </ReportSection>
-      )}
+          )}
 
-      {/* FREE → PRO UPGRADE */}
-      {/* {!isPro && upgradeHint && (
-        <ReportSection title="Upgrade for Verified Nutrient Guidance">
-          <Text muted>{capitalizeFirst(upgradeHint.message)}</Text>
-
-          <View style={{ marginTop: spacing.xs }}>
-            {upgradeHint.unlocks.map((u, idx) => (
-              <Text key={idx} muted>
-                • {capitalizeFirst(u)}
-              </Text>
-            ))}
-          </View>
-        </ReportSection>
-      )} */}
-
-      {nitrogenProducts.length > 0 && (
-        <ReportSection title="Products Aligned With Nitrogen Needs">
-          {/* <Text muted style={{ marginBottom: spacing.sm }}>
-            {nitrogenCategory?.reason}
-          </Text> */}
-
-          <View style={{ gap: spacing.md }}>
-            {nitrogenProducts.map((product) => (
-              <AffiliateProductCard key={product._id} product={product} />
-            ))}
-          </View>
-        </ReportSection>
-      )}
-
-      {phosphorusProducts.length > 0 && (
-        <ReportSection title="Products for Targeted Phosphorus Support">
-          {/* <Text muted style={{ marginBottom: spacing.sm }}>
-            {phosphorusCategory?.reason}
-          </Text> */}
-
-          <View style={{ gap: spacing.md }}>
-            {phosphorusProducts.map((product) => (
-              <AffiliateProductCard key={product._id} product={product} />
-            ))}
-          </View>
+          {Array.isArray(upgradeHint.unlocks) &&
+            upgradeHint.unlocks.length > 0 && (
+              <View style={{ gap: spacing.sm }}>
+                {upgradeHint.unlocks.map((item, i) => (
+                  <Text key={`unlock-${i}`} muted>
+                    • {item}
+                  </Text>
+                ))}
+              </View>
+            )}
         </ReportSection>
       )}
     </View>

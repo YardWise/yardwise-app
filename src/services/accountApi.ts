@@ -1,7 +1,8 @@
 import axios from "axios";
 import { getAccessToken } from "./tokenStorage";
 
-const API_BASE = "https://api.getyardwise.com/v1";
+const API_BASE =
+  process.env.EXPO_PUBLIC_API_URL ?? "https://api.getyardwise.com/v1";
 
 export type AccountProvider = "magic" | "google" | "microsoft";
 
@@ -143,6 +144,8 @@ export async function saveAccountReport(payload: {
       Authorization: `Bearer ${token}`,
     },
   });
+
+  console.log("Save account report response:", res.data);
 
   return res.data;
 }

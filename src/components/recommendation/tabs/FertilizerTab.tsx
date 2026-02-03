@@ -1,109 +1,167 @@
 import React from "react";
 import { View } from "react-native";
+
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
-import { resolveFertilizerCopy } from "../helpers/resolveFertilizerCopy";
-import { capitalizeFirst } from "../helpers/textFormat";
 
-export default function FertilizerTab({ data }) {
-  const fertilizer = data?.recommendations?.fertilizer;
+type FertilizerPosture = "avoid" | "optional" | "recommended" | string;
+
+type EngineFertilizer = {
+  posture?: FertilizerPosture;
+  actions?: string[];
+  warnings?: string[];
+  avoid?: string[];
+  notes?: string[];
+  productHints?: any[];
+  certainty?: string;
+  source?: string;
+  upgradeHint?: {
+    message?: string;
+    unlocks?: string[];
+  };
+};
+
+export default function FertilizerTab({ data, isPro }) {
+  const fertilizer: EngineFertilizer | undefined =
+    data?.recommendations?.fertilizer;
+
   if (!fertilizer) return null;
 
   const {
-    currentActions,
-    upcomingActions,
-    warnings,
-    avoid,
-    notes,
-    productHints,
-  } = resolveFertilizerCopy({ fertilizer });
+    posture = "avoid",
+    actions = [],
+    warnings = [],
+    avoid = [],
+    notes = [],
+    productHints = [],
+    certainty,
+    source,
+    upgradeHint,
+  } = fertilizer;
+
+  const postureLabel = resolvePostureLabel(posture);
 
   return (
-    <View style={{ gap: spacing.xxl }}>
-      {/* INTRO */}
-      <Text muted>
-        Fertilizer recommendations are based on current turf growth, soil
-        conditions, and seasonal timing. Applying fertilizer at the wrong time
-        can cause long-term damage or wasted inputs.
-      </Text>
+    <View style={{ gap: spacing.xl }}>
+      {/* OVERVIEW */}
+      <ReportSection title="Fertilizer Guidance">
+        <Text style={{ fontWeight: "700" }}>
+          Fertilizer posture: {postureLabel}
+        </Text>
 
-      {/* CURRENT STATUS */}
-      {currentActions.length === 0 && (
-        <ReportSection title="Current Fertilizer Guidance">
-          <Text muted>
-            No fertilizer applications are recommended at this time.
+        {(certainty || source) && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            {certainty ? `Certainty: ${certainty}` : ""}
+            {source ? ` • Source: ${source}` : ""}
           </Text>
-        </ReportSection>
-      )}
+        )}
 
-      {currentActions.length > 0 && (
-        <ReportSection title="What To Do Now">
-          {currentActions.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
-        </ReportSection>
-      )}
-
-      {/* UPCOMING */}
-      {upcomingActions.length > 0 && (
-        <ReportSection title="What’s Coming Up">
-          {upcomingActions.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
-        </ReportSection>
-      )}
+        <Text muted style={{ marginTop: spacing.sm }}>
+          Fertilizer guidance is conservative by design. Applying fertilizer
+          at the wrong time is one of the most common causes of turf damage.
+        </Text>
+      </ReportSection>
 
       {/* WARNINGS */}
       {warnings.length > 0 && (
-        <ReportSection title="Use Caution">
-          {warnings.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
+        <ReportSection title="Warnings">
+          <View style={{ gap: spacing.sm }}>
+            {warnings.map((item, i) => (
+              <Text key={`warn-${i}`} muted>
+                ⚠ {item}
+              </Text>
+            ))}
+          </View>
         </ReportSection>
       )}
 
-      {/* AVOID */}
+      {/* WHAT TO AVOID */}
       {avoid.length > 0 && (
         <ReportSection title="Avoid Right Now">
-          {avoid.map((item, idx) => (
-            <Text key={idx} muted>
-              • {capitalizeFirst(item)}
-            </Text>
-          ))}
-        </ReportSection>
-      )}
-
-      {/* PRODUCT GUIDANCE */}
-      {productHints.length > 0 && (
-        <ReportSection title="Appropriate Fertilizer Types">
-          {productHints.map((p, idx) => (
-            <View key={idx} style={{ marginBottom: spacing.xs }}>
-              <Text style={{ fontWeight: "600" }}>
-                {capitalizeFirst(p.category.replace(/_/g, " "))}
+          <View style={{ gap: spacing.sm }}>
+            {avoid.map((item, i) => (
+              <Text key={`avoid-${i}`} muted>
+                • {item}
               </Text>
-              <Text muted>{capitalizeFirst(p.description)}</Text>
-            </View>
-          ))}
+            ))}
+          </View>
         </ReportSection>
       )}
 
-      {/* PRO CONTEXT */}
+      {/* RECOMMENDED ACTIONS (only if posture allows) */}
+      {posture !== "avoid" && actions.length > 0 && (
+        <ReportSection title="Recommended Actions">
+          <View style={{ gap: spacing.sm }}>
+            {actions.map((item, i) => (
+              <Text key={`action-${i}`} muted>
+                • {item}
+              </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {/* NOTES */}
       {notes.length > 0 && (
-        <ReportSection title="Why These Limits Matter">
-          {notes.map((note, idx) => (
-            <Text key={idx} muted>
-              — {capitalizeFirst(note)}
+        <ReportSection title="Important Notes">
+          <View style={{ gap: spacing.sm }}>
+            {notes.map((note, i) => (
+              <Text key={`note-${i}`} muted>
+                • {note}
+              </Text>
+            ))}
+          </View>
+        </ReportSection>
+      )}
+
+      {/* PRODUCT HINTS (never shown when posture === avoid) */}
+      {!isPro &&
+        posture !== "avoid" &&
+        Array.isArray(productHints) &&
+        productHints.length > 0 && (
+          <ReportSection title="Product Considerations">
+            <Text muted>
+              Product suggestions are conservative and generalized. Pro reports
+              verify exact product type, timing, and rate.
             </Text>
-          ))}
+          </ReportSection>
+        )}
+
+      {/* PRO UPGRADE */}
+      {!isPro && upgradeHint && (
+        <ReportSection title="Improve Accuracy">
+          {upgradeHint.message && (
+            <Text muted style={{ marginBottom: spacing.sm }}>
+              {upgradeHint.message}
+            </Text>
+          )}
+
+          {Array.isArray(upgradeHint.unlocks) &&
+            upgradeHint.unlocks.length > 0 && (
+              <View style={{ gap: spacing.sm }}>
+                {upgradeHint.unlocks.map((item, i) => (
+                  <Text key={`unlock-${i}`} muted>
+                    • {item}
+                  </Text>
+                ))}
+              </View>
+            )}
         </ReportSection>
       )}
     </View>
   );
+}
+
+function resolvePostureLabel(posture: FertilizerPosture) {
+  switch (posture) {
+    case "recommended":
+      return "Recommended";
+    case "optional":
+      return "Optional";
+    case "avoid":
+      return "Avoid";
+    default:
+      return posture;
+  }
 }
