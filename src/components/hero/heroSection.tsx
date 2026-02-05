@@ -200,7 +200,7 @@ export default function HeroSection({
               }}
             >
               <source
-                src="/animations/landing/yardwise-owl-hp-animated-v2-cropped.mp4"
+                src="/animations/landing/yardwise-owl-looped.mp4"
                 type="video/mp4"
               />
             </video>
