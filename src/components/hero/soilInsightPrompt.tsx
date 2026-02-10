@@ -37,7 +37,7 @@ export default function SoilInsightPrompt() {
               />
 
               <Text muted style={styles.micro}>
-                Takes about a minute.
+                Takes less then 2 minutes.
               </Text>
             </View>
           </View>
@@ -122,9 +122,10 @@ const styles = StyleSheet.create({
   },
 
   micro: {
-    marginTop: 8,
-    fontSize: 13,
-    opacity: 0.7,
+    marginTop: 10,
+    fontSize: 15,
+    // opacity: 0.7,
     textAlign: "center",
+    color: theme.colors.textSecondary,
   },
 });

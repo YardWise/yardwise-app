@@ -45,22 +45,22 @@ export function HowItWorks() {
         {/* STEP 3 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
-            3. See Your Soil Profile
+            3. Set Your Lawn Goals
           </Text>
           <Text muted style={styles.stepText}>
-            Instantly view your soil score, grass compatibility, amendment
-            needs, and care insights.
+            Tell us about your lawn, grass type, priorities, and timeline so
+            recommendations match your intent, not generic advice.
           </Text>
         </View>
 
         {/* STEP 4 */}
         <View style={styles.card}>
           <Text variant="h3" style={styles.stepTitle}>
-            4. Tailored Lawn Plan
+            4. Get Your Lawn Plan
           </Text>
           <Text muted style={styles.stepText}>
-            From grass selection to soil improvements and product suggestions,
-            everything is tailored to your lawn’s unique conditions.
+            Receive a clear, prioritized lawn plan built from real soil science
+            and tailored to your lawn, goals, and timeline.
           </Text>
         </View>
       </View>

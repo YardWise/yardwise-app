@@ -1,5 +1,12 @@
-import React from "react";
-import { ActivityIndicator, StyleSheet, TouchableOpacity } from "react-native";
+import React, { useRef } from "react";
+import {
+  ActivityIndicator,
+  Animated,
+  Easing,
+  Platform,
+  Pressable,
+  StyleSheet,
+} from "react-native";
 import { trackEvent } from "../../services/analytics";
 import { theme } from "../../theme";
 import { Text } from "./Text";
@@ -9,11 +16,11 @@ type Props = {
   onPress: () => void;
   loading?: boolean;
   disabled?: boolean;
-
-  /** Analytics (optional) */
   analyticsEvent?: string;
   analyticsParams?: Record<string, any>;
 };
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 export const Button: React.FC<Props> = ({
   title,
@@ -24,6 +31,23 @@ export const Button: React.FC<Props> = ({
   analyticsParams,
 }) => {
   const isDisabled = disabled || loading;
+  const isWeb = Platform.OS === "web";
+
+  const hoverAnim = useRef(new Animated.Value(0)).current;
+
+  const animateHover = (toValue: number) => {
+    Animated.timing(hoverAnim, {
+      toValue,
+      duration: 200,
+      easing: Easing.inOut(Easing.ease),
+      useNativeDriver: false, // required for backgroundColor animation
+    }).start();
+  };
+
+  const backgroundColor = hoverAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [theme.colors.moss, theme.colors.deepForest],
+  });
 
   const handlePress = () => {
     if (analyticsEvent) {
@@ -32,16 +56,20 @@ export const Button: React.FC<Props> = ({
         ...analyticsParams,
       });
     }
-
     onPress();
   };
 
   return (
-    <TouchableOpacity
-      style={[styles.button, isDisabled && styles.disabled]}
+    <AnimatedPressable
       onPress={handlePress}
       disabled={isDisabled}
-      activeOpacity={0.8}
+      onHoverIn={isWeb && !isDisabled ? () => animateHover(1) : undefined}
+      onHoverOut={isWeb && !isDisabled ? () => animateHover(0) : undefined}
+      style={[
+        styles.button,
+        { backgroundColor },
+        isDisabled && styles.disabled,
+      ]}
     >
       {loading ? (
         <ActivityIndicator color={theme.colors.textWhite} />
@@ -50,7 +78,7 @@ export const Button: React.FC<Props> = ({
           {title}
         </Text>
       )}
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 
@@ -60,15 +88,14 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.md,
     paddingHorizontal: theme.spacing.lg,
     alignItems: "center",
-
-    // ✅ KEY FIX — ensures true vertical centering
     justifyContent: "center",
 
-    backgroundColor: theme.colors.moss,
+    ...(Platform.OS === "web" && {
+      cursor: "pointer",
+    }),
   },
 
   label: {
-    // ✅ Optical centering fix (safe, scoped to Button only)
     lineHeight: 20,
   },
 

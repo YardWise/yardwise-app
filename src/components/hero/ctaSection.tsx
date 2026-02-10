@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import React from "react";
-import { StyleSheet, TouchableOpacity, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
+import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
 function handleStartSoilCheck() {
@@ -20,11 +21,15 @@ export default function CTASection({ onPress }: { onPress?: () => void }) {
         yard.
       </Text>
 
-      <TouchableOpacity style={styles.button} onPress={handleStartSoilCheck}>
-        <Text variant="h3" style={styles.buttonText}>
-          Start My Soil Check
-        </Text>
-      </TouchableOpacity>
+      <Button
+        title="Start My Soil Check"
+        analyticsEvent="pricing_cta_clicked"
+        analyticsParams={{
+          billing: "none",
+          location: "Landing Page",
+        }}
+        onPress={() => router.push("/recommend")}
+      />
     </View>
   );
 }
@@ -44,12 +49,12 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 12,
     color: theme.colors.deepForest,
-    fontSize: 18,
+    fontSize: 28,
   },
 
   subtitle: {
     textAlign: "center",
-    fontSize: 16,
+    fontSize: 17,
     lineHeight: 22,
     maxWidth: 320,
     marginBottom: 30,

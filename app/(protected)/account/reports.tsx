@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -32,7 +32,7 @@ function normalizeAddress(raw?: string) {
     .map((word) =>
       word.length === 0
         ? word
-        : word[0].toUpperCase() + word.slice(1).toLowerCase()
+        : word[0].toUpperCase() + word.slice(1).toLowerCase(),
     )
     .join(" ");
 }
@@ -49,6 +49,9 @@ type ReportDoc = {
 
 export default function ReportsPage() {
   const router = useRouter();
+  const params = useLocalSearchParams();
+
+  const firstLogin = params.firstLogin === "1";
 
   const [reports, setReports] = useState<ReportDoc[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,15 +59,14 @@ export default function ReportsPage() {
 
   // 🔴 Confirm modal state
   const [confirmOpen, setConfirmOpen] = useState(false);
-  const [targetReport, setTargetReport] =
-    useState<ReportDoc | null>(null);
+  const [targetReport, setTargetReport] = useState<ReportDoc | null>(null);
 
   const loadReports = useCallback(async () => {
     try {
       const res = await getAccountReports();
       setReports(res.reports ?? []);
-    } catch (err) {
-      // console.error("[account/reports] load failed", err);
+    } catch {
+      // silent fail
     } finally {
       setLoading(false);
     }
@@ -73,6 +75,21 @@ export default function ReportsPage() {
   useEffect(() => {
     loadReports();
   }, [loadReports]);
+
+  /**
+   * ✅ FIRST LOGIN AUTO-REDIRECT
+   * Only runs when explicitly requested via ?firstLogin=1
+   */
+  useEffect(() => {
+    if (!firstLogin) return;
+    if (loading) return;
+    if (reports.length === 0) return;
+
+    // Backend already returns newest first
+    const latest = reports[0];
+
+    router.replace(`/account/reports/${latest._id}`);
+  }, [firstLogin, loading, reports, router]);
 
   function requestDelete(report: ReportDoc) {
     setTargetReport(report);
@@ -86,11 +103,7 @@ export default function ReportsPage() {
 
     try {
       await deleteAccountReport(targetReport._id);
-      setReports((prev) =>
-        prev.filter((r) => r._id !== targetReport._id)
-      );
-    } catch (err) {
-      // console.error("[account/reports] delete failed", err);
+      setReports((prev) => prev.filter((r) => r._id !== targetReport._id));
     } finally {
       setDeletingId(null);
       setConfirmOpen(false);
@@ -118,9 +131,7 @@ export default function ReportsPage() {
                 pressed && { opacity: 0.7 },
               ]}
             >
-              <Text style={styles.backButtonText}>
-                ← Back to account
-              </Text>
+              <Text style={styles.backButtonText}>← Back to account</Text>
             </Pressable>
 
             <Text style={styles.title}>Saved Reports</Text>
@@ -283,25 +294,22 @@ function ReportCard({
 function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
   return (
     <View style={styles.empty}>
-      <Text style={styles.emptyText}>
-        You haven’t saved any reports yet.
-      </Text>
+      <Text style={styles.emptyText}>You haven’t saved any reports yet.</Text>
 
       <Pressable onPress={onAnalyze}>
-        <Text style={styles.actionPrimary}>
-          Analyze your lawn
-        </Text>
+        <Text style={styles.actionPrimary}>Analyze your lawn</Text>
       </Pressable>
     </View>
   );
 }
 
 /* ---------------------------------------------------
- * Styles (MATCHES ADDRESSES)
+ * Styles
  * --------------------------------------------------- */
 const styles = StyleSheet.create({
   page: {
     flex: 1,
+    paddingTop: 10,
   },
 
   container: {
@@ -330,9 +338,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
 
-  section: {
-    marginBottom: 24,
-  },
+  section: { marginBottom: 24 },
 
   sectionTitle: {
     fontSize: 16,
@@ -340,13 +346,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
 
-  listContainer: {
-    maxHeight: 360,
-  },
+  listContainer: { maxHeight: 360 },
 
-  list: {
-    paddingBottom: 8,
-  },
+  list: { paddingBottom: 8 },
 
   center: {
     paddingVertical: 40,
