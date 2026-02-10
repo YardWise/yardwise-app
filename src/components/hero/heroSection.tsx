@@ -146,14 +146,15 @@ export default function HeroSection({
               <Text
                 style={{
                   marginTop: 10,
-                  fontSize: 13,
+                  fontSize: 15,
                   marginLeft: 8,
                   color: theme.colors.textSecondary,
                   // opacity: 0.8,
                   textAlign: isMobile ? "center" : "left",
                 }}
               >
-                No test kits. No guesswork. Takes under 60 seconds.
+                Personalized lawn answers in under 2 minutes. No tools. No
+                visits.
               </Text>
             </View>
 
@@ -163,7 +164,7 @@ export default function HeroSection({
                 zIndex: isMobile ? 1 : 10,
                 pointerEvents: dropdownOpen && isMobile ? "none" : "auto",
                 alignSelf: isMobile ? "stretch" : "center",
-                marginBottom: isMobile ? 0 : 32,
+                marginBottom: isMobile ? 0 : 55,
               }}
             >
               <Button
