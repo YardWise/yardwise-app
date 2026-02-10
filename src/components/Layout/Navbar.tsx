@@ -15,6 +15,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { trackNavClick } from "../../services/analytics";
 import { logoutSession } from "../../services/authApi";
 import { theme } from "../../theme";
+import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
 /* ================= CONSTANTS ================= */
@@ -278,23 +279,10 @@ export default function NavBar() {
                       </Pressable>
                     </Link>
                   )}
-                  <Link
-                    href="/recommend"
-                    onPress={() =>
-                      trackNavClick({
-                        name: "Get Report",
-                        href: "/recommend",
-                        device: "desktop",
-                        location: "cta",
-                      })
-                    }
-                  >
-                    <Pressable style={styles.getStarted}>
-                      <Text style={{ color: "#fff", fontWeight: "600" }}>
-                        Check Your Soil
-                      </Text>
-                    </Pressable>
-                  </Link>
+                  <Button
+                    title="Check Your Soil"
+                    onPress={() => router.push("/recommend")}
+                  />
                 </View>
               </>
             )}
@@ -463,22 +451,10 @@ export default function NavBar() {
                   </Pressable>
                 </Link>
               )}
-              <Link
-                href="/recommend"
-                onPress={() => {
-                  trackNavClick({
-                    name: "Get Report",
-                    href: "/recommend",
-                    device: "mobile",
-                    location: "cta",
-                  });
-                  setMenuOpen(false);
-                }}
-              >
-                <Pressable style={styles.mobileCTA}>
-                  <Text style={styles.mobileCTAText}>Check Your Soil</Text>
-                </Pressable>
-              </Link>
+              <Button
+                title="Check Your Soil"
+                onPress={() => router.push("/recommend")}
+              />
             </View>
           </View>
         </View>
