@@ -50,7 +50,6 @@ export default function PricingPage() {
       setAuthModalVisible(true);
       return;
     }
-
     action();
   };
 
@@ -61,19 +60,66 @@ export default function PricingPage() {
   const proCredits = entitlement?.proCredits ?? 0;
   const hasUnusedCredit = proCredits > 0;
 
+  /* ---------------- Shared Pro Bullets ---------------- */
+
+  const SharedProBullets = (
+    <>
+      <Text variant="body">• Precise address-level soil matching</Text>
+      <Text variant="body">
+        • Real climate data interpretation for your location
+      </Text>
+      <Text variant="body">• Advanced soil interpretation</Text>
+      <Text variant="body">• Grass-specific care guidance</Text>
+      <Text variant="body">• Seasonal planning insights</Text>
+      <Text variant="body">• Current month care plan</Text>
+      <Text variant="body">• Exportable PDF report</Text>
+    </>
+  );
+
   /* ---------------- Cards ---------------- */
 
   const FreeCard = (
     <View style={styles.card}>
+      <View style={styles.badgeSlot} />
+
       <Text variant="h3">Free Soil Report</Text>
       <Text variant="h2" style={styles.price}>
         $0
       </Text>
+      <Text variant="caption" style={styles.priceSub}>
+        free
+      </Text>
 
       <Text variant="body" style={styles.description}>
-        Get a clear baseline understanding of your soil and lawn conditions with
-        no commitment.
+        A clear baseline view of your soil and lawn, with no commitment.
       </Text>
+
+      <View style={styles.comparisonBlock}>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Confidence
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            Baseline
+          </Text>
+        </View>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Planning
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            Snapshot
+          </Text>
+        </View>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Re-runs
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            —
+          </Text>
+        </View>
+      </View>
 
       <View style={styles.bullets}>
         <Text variant="body">• Soil texture & drainage overview</Text>
@@ -100,13 +146,15 @@ export default function PricingPage() {
 
   const ProReportCard = (
     <View style={[styles.card, styles.featuredCard]}>
-      <View style={styles.badge}>
-        <Text variant="caption" style={styles.badgeText}>
-          Most Popular
-        </Text>
+      <View style={styles.badgeSlot}>
+        <View style={styles.badge}>
+          <Text variant="caption" style={styles.badgeText}>
+            Most homeowners start here
+          </Text>
+        </View>
       </View>
 
-      <Text variant="h3">Pro Report Upgrade</Text>
+      <Text variant="h3">One-Time Pro Report</Text>
       <Text variant="h2" style={styles.price}>
         $19
       </Text>
@@ -119,18 +167,34 @@ export default function PricingPage() {
         lawn.
       </Text>
 
-      <View style={styles.bullets}>
-        <Text variant="body">• Precise address-level soil matching</Text>
-        <Text variant="body">
-          • Real climate data interpretation for your location
-        </Text>
-        <Text variant="body">• Current month and next month care plan</Text>
-        <Text variant="body">• Advanced soil interpretation</Text>
-        <Text variant="body">• Grass-specific care guidance</Text>
-
-        <Text variant="body">• Seasonal planning insights</Text>
-        <Text variant="body">• Exportable PDF report</Text>
+      <View style={styles.comparisonBlock}>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Confidence
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            Verified
+          </Text>
+        </View>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Planning
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            Step-by-step
+          </Text>
+        </View>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Re-runs
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            One time
+          </Text>
+        </View>
       </View>
+
+      <View style={styles.bullets}>{SharedProBullets}</View>
 
       <Button
         title={hasUnusedCredit ? "Use Pro Credit" : "Unlock Pro Report"}
@@ -138,7 +202,7 @@ export default function PricingPage() {
         analyticsParams={{
           plan: "pro_report",
           billing: "one_time",
-          price: 9,
+          price: 19,
           currency: "USD",
           location: "pricing_page",
           card: "pro_report",
@@ -151,6 +215,8 @@ export default function PricingPage() {
 
   const SubscriptionCard = (
     <View style={styles.card}>
+      <View style={styles.badgeSlot} />
+
       <Text variant="h3">Pro Subscription</Text>
       <Text variant="h2" style={styles.price}>
         $15
@@ -164,15 +230,38 @@ export default function PricingPage() {
         month.
       </Text>
 
+      <View style={styles.comparisonBlock}>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Confidence
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            Continuously refined
+          </Text>
+        </View>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Planning
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            Monthly guidance
+          </Text>
+        </View>
+        <View style={styles.comparisonRow}>
+          <Text variant="body" style={styles.comparisonLabel}>
+            Re-runs
+          </Text>
+          <Text variant="body" style={styles.comparisonValue}>
+            Unlimited
+          </Text>
+        </View>
+      </View>
+
       <View style={styles.bullets}>
-        <Text variant="body">• Precise address-level soil matching</Text>
-        <Text variant="body">
-          • Real climate data interpretation for your location
-        </Text>
-        <Text variant="body">• Advanced soil interpretation</Text>
-        <Text variant="body">• Grass-specific care guidance</Text>
-        <Text variant="body">• Current and next month care plans</Text>
-        <Text variant="body">• Seasonal planning insights</Text>
+        {SharedProBullets}
+
+        <View style={styles.bulletDivider} />
+
         <Text variant="body">
           • Clear month-to-month lawn care instructions
         </Text>
@@ -181,7 +270,6 @@ export default function PricingPage() {
         </Text>
         <Text variant="body">• Multiple Pro reports each month</Text>
         <Text variant="body">• Support for multiple properties</Text>
-        <Text variant="body">• Exportable PDF reports</Text>
         <Text variant="body">• Cancel anytime</Text>
       </View>
 
@@ -217,6 +305,7 @@ export default function PricingPage() {
           content="View our affordable lawn care and soil analysis plans."
         />
       </Head>
+
       <View style={styles.page}>
         <View style={[styles.wrapper, isMobile && { paddingVertical: 90 }]}>
           <View style={[styles.header, isMobile && styles.headerMobile]}>
@@ -248,13 +337,13 @@ export default function PricingPage() {
 
           <View style={styles.reassurance}>
             <Text variant="caption">
-              Not sure which to choose? Start with a Pro Report and move to a
-              subscription anytime.
+              Think of it this way: Free helps you understand your lawn. A
+              one-time Pro report helps you fix it. A subscription helps you
+              keep it healthy.
             </Text>
           </View>
         </View>
 
-        {/* ---------- Auth Required Modal ---------- */}
         <ConfirmModal
           visible={authModalVisible}
           title="Create an account to continue"
@@ -272,6 +361,7 @@ export default function PricingPage() {
           }}
         />
       </View>
+
       <Footer />
     </>
   );
@@ -281,7 +371,6 @@ export default function PricingPage() {
 
 const styles = StyleSheet.create({
   page: {
-    // flex: 1,
     backgroundColor: theme.colors.canvasIvory,
     position: "relative",
   },
@@ -339,13 +428,17 @@ const styles = StyleSheet.create({
       : { transform: [{ scale: 1.05 }] }),
   },
 
+  badgeSlot: {
+    minHeight: 28,
+    marginBottom: 4,
+  },
+
   badge: {
     alignSelf: "flex-start",
     backgroundColor: theme.colors.deepForest,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 999,
-    marginBottom: 8,
   },
 
   badgeText: {
@@ -364,9 +457,33 @@ const styles = StyleSheet.create({
 
   description: {
     fontSize: 16,
-    fontWeight: 600,
+    fontWeight: "600",
     marginBottom: 16,
     opacity: 0.85,
+  },
+
+  comparisonBlock: {
+    marginBottom: 16,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "rgba(0,0,0,0.06)",
+    gap: 6,
+    minHeight: 96,
+    justifyContent: "center",
+  },
+
+  comparisonRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+
+  comparisonLabel: {
+    opacity: 0.6,
+  },
+
+  comparisonValue: {
+    fontWeight: "600",
   },
 
   bullets: {
@@ -374,10 +491,17 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
 
+  bulletDivider: {
+    height: 1,
+    backgroundColor: "rgba(0,0,0,0.06)",
+    marginVertical: 10,
+  },
+
   reassurance: {
     marginTop: 32,
     opacity: 0.7,
-    maxWidth: 520,
+    maxWidth: 560,
     alignSelf: "center",
+    textAlign: "center",
   },
 });
