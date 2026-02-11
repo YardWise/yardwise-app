@@ -11,10 +11,8 @@ import { Platform, StyleSheet, View } from "react-native";
 
 import { AuthProvider } from "../src/auth/AuthContext";
 import NavBar from "../src/components/Layout/Navbar";
-import {
-  initAnalytics,
-  trackPageView,
-} from "../src/services/analytics";
+import { initAnalytics, trackPageView } from "../src/services/analytics";
+import { initClarity } from "../src/services/analytics/clarity";
 import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteHack";
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
@@ -51,35 +49,39 @@ export default function RootLayout() {
     if (!document.getElementById("google-maps-js")) {
       const script = document.createElement("script");
       script.id = "google-maps-js";
-      script.src =
-        `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&loading=async`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places&loading=async`;
       script.async = true;
       document.head.appendChild(script);
     }
   }, []);
 
+  useEffect(() => {
+    initAnalytics();
+    initClarity();
+  }, []);
+
   return (
-  <AuthProvider>
-    <ThemeProvider>
-      <View style={styles.root}>
-        <NavBar />
+    <AuthProvider>
+      <ThemeProvider>
+        <View style={styles.root}>
+          <NavBar />
           <Stack
             screenOptions={{
               headerShown: false,
               title: "YardWise — Helping homeowners understand their soil",
             }}
           />
-      </View>
-    </ThemeProvider>
-  </AuthProvider>
+        </View>
+      </ThemeProvider>
+    </AuthProvider>
   );
 }
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    overflowY: Platform.OS === 'web' ? 'scroll' : undefined, 
-    height: Platform.OS === 'web' ? '100%' : '100%',
+    overflowY: Platform.OS === "web" ? "scroll" : undefined,
+    height: Platform.OS === "web" ? "100%" : "100%",
   },
 
   scroll: {
