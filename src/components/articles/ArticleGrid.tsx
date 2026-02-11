@@ -10,18 +10,11 @@ import ArticleCard from "./ArticleCard";
  */
 const ARTICLES = [
   {
-    id: "understanding-soil-ph",
-    title: "Understanding Soil pH and Why It Matters",
+    id: "understanding-soil-compaction",
+    title: "Understanding Soil Compaction and How to Prevent It",
     excerpt:
-      "Learn how soil pH affects nutrient availability and the health of your lawn.",
-    href: "/learn/articles/understanding-soil-ph",
-  },
-  {
-    id: "watering-smart",
-    title: "Watering Smart: How to Keep Your Lawn Healthy",
-    excerpt:
-      "Practical tips on watering schedules and soil moisture for a thriving lawn.",
-    href: "/learn/articles/watering-smart",
+      "Learn how soil compaction affects lawn health and what you can do to prevent it.",
+    href: "/learn/articles/understanding-soil-compaction",
   },
 ];
 
