@@ -2,10 +2,9 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
+  Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
 
@@ -17,11 +16,13 @@ import {
 } from "../../../src/services/accountApi";
 
 import { ConfirmModal } from "../../../src/components/UI/ConfirmModal";
+import { Text } from "../../../src/components/UI/Text";
 import { theme } from "../../../src/theme";
 
-/* ---------------------------------------------------
- * Helpers
- * --------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Helpers */
+/* --------------------------------------------------- */
+
 function normalizeAddress(raw?: string) {
   if (!raw) return "Unknown address";
 
@@ -37,9 +38,10 @@ function normalizeAddress(raw?: string) {
     .join(" ");
 }
 
-/* ---------------------------------------------------
- * Types
- * --------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Types */
+/* --------------------------------------------------- */
+
 type ReportDoc = {
   _id: string;
   createdAt?: string;
@@ -47,17 +49,19 @@ type ReportDoc = {
   isPro?: boolean;
 };
 
+/* --------------------------------------------------- */
+/* Page */
+/* --------------------------------------------------- */
+
 export default function ReportsPage() {
   const router = useRouter();
   const params = useLocalSearchParams();
-
   const firstLogin = params.firstLogin === "1";
 
   const [reports, setReports] = useState<ReportDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // 🔴 Confirm modal state
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [targetReport, setTargetReport] = useState<ReportDoc | null>(null);
 
@@ -65,8 +69,6 @@ export default function ReportsPage() {
     try {
       const res = await getAccountReports();
       setReports(res.reports ?? []);
-    } catch {
-      // silent fail
     } finally {
       setLoading(false);
     }
@@ -76,18 +78,10 @@ export default function ReportsPage() {
     loadReports();
   }, [loadReports]);
 
-  /**
-   * ✅ FIRST LOGIN AUTO-REDIRECT
-   * Only runs when explicitly requested via ?firstLogin=1
-   */
+  /* First login redirect */
   useEffect(() => {
-    if (!firstLogin) return;
-    if (loading) return;
-    if (reports.length === 0) return;
-
-    // Backend already returns newest first
+    if (!firstLogin || loading || reports.length === 0) return;
     const latest = reports[0];
-
     router.replace(`/account/reports/${latest._id}`);
   }, [firstLogin, loading, reports, router]);
 
@@ -124,17 +118,19 @@ export default function ReportsPage() {
         <View style={styles.page}>
           <View style={styles.container}>
             {/* Back */}
-            <Pressable
-              onPress={() => router.push("/account")}
-              style={({ pressed }) => [
-                styles.backButton,
-                pressed && { opacity: 0.7 },
-              ]}
-            >
-              <Text style={styles.backButtonText}>← Back to account</Text>
-            </Pressable>
+            <View style={styles.headerBlock}>
+              <Pressable
+                onPress={() => router.push("/account")}
+                style={({ hovered }) => [
+                  styles.backButton,
+                  Platform.OS === "web" && hovered && styles.backHover,
+                ]}
+              >
+                <Text style={styles.backText}>← Back to account</Text>
+              </Pressable>
 
-            <Text style={styles.title}>Saved Reports</Text>
+              <Text style={styles.pageTitle}>Saved Reports</Text>
+            </View>
 
             {loading ? (
               <View style={styles.center}>
@@ -168,7 +164,6 @@ export default function ReportsPage() {
           </View>
         </View>
 
-        {/* 🔴 CONFIRM DELETE MODAL */}
         <ConfirmModal
           visible={confirmOpen}
           title="Delete report?"
@@ -183,14 +178,16 @@ export default function ReportsPage() {
           onConfirm={confirmDelete}
         />
       </Screen>
+
       <Footer />
     </>
   );
 }
 
-/* ---------------------------------------------------
- * Section
- * --------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Section */
+/* --------------------------------------------------- */
+
 function Section({
   title,
   reports,
@@ -208,30 +205,24 @@ function Section({
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>{title}</Text>
 
-      <View style={styles.listContainer}>
-        <FlatList
-          data={reports}
-          keyExtractor={(item) => item._id}
-          showsVerticalScrollIndicator
-          contentContainerStyle={styles.list}
-          renderItem={({ item }) => (
-            <ReportCard
-              report={item}
-              deleting={deletingId === item._id}
-              onView={() => onView(item)}
-              onDelete={() => onDelete(item)}
-            />
-          )}
+      {reports.map((item) => (
+        <ReportRow
+          key={item._id}
+          report={item}
+          deleting={deletingId === item._id}
+          onView={() => onView(item)}
+          onDelete={() => onDelete(item)}
         />
-      </View>
+      ))}
     </View>
   );
 }
 
-/* ---------------------------------------------------
- * Card
- * --------------------------------------------------- */
-function ReportCard({
+/* --------------------------------------------------- */
+/* Row */
+/* --------------------------------------------------- */
+
+function ReportRow({
   report,
   deleting,
   onView,
@@ -242,189 +233,192 @@ function ReportCard({
   onView: () => void;
   onDelete: () => void;
 }) {
-  const titlePrefix = report.isPro
-    ? "Pro Report for Address:"
-    : "Free Report for Address:";
-
   return (
-    <View style={styles.card}>
-      <Text style={styles.reportTitle}>
-        {titlePrefix} {normalizeAddress(report.addressKey)}
-      </Text>
+    <View style={styles.row}>
+      <View>
+        <Text style={styles.address}>
+          {normalizeAddress(report.addressKey)}
+        </Text>
 
-      <Text style={styles.meta}>
-        {report.createdAt
-          ? new Date(report.createdAt).toLocaleDateString()
-          : "—"}
-        {report.isPro ? " · Pro" : " · Free"}
-      </Text>
+        <Text style={styles.meta}>
+          {report.createdAt
+            ? new Date(report.createdAt).toLocaleDateString()
+            : "—"}{" "}
+          • {report.isPro ? "Pro" : "Free"}
+        </Text>
+      </View>
 
       <View style={styles.actions}>
         <Pressable
           onPress={onView}
-          style={({ pressed }) => [
-            styles.buttonPrimary,
-            pressed && { opacity: 0.8 },
+          style={({ hovered }) => [
+            Platform.OS === "web" && hovered && styles.hover,
           ]}
         >
-          <Text style={styles.buttonText}>View</Text>
+          <Text style={styles.link}>View report →</Text>
         </Pressable>
 
         <Pressable
           onPress={onDelete}
           disabled={deleting}
-          style={({ pressed }) => [
-            styles.buttonDanger,
-            pressed && { opacity: 0.8 },
-            deleting && { opacity: 0.5 },
+          style={({ hovered }) => [
+            Platform.OS === "web" && hovered && styles.hover,
           ]}
         >
-          <Text style={styles.buttonDangerText}>
-            {deleting ? "Deleting…" : "Delete"}
-          </Text>
+          <Text style={styles.delete}>{deleting ? "Deleting…" : "Delete"}</Text>
         </Pressable>
       </View>
     </View>
   );
 }
 
-/* ---------------------------------------------------
- * Empty
- * --------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Empty */
+/* --------------------------------------------------- */
+
 function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
   return (
     <View style={styles.empty}>
       <Text style={styles.emptyText}>You haven’t saved any reports yet.</Text>
 
       <Pressable onPress={onAnalyze}>
-        <Text style={styles.actionPrimary}>Analyze your lawn</Text>
+        <Text style={styles.link}>Analyze your lawn →</Text>
       </Pressable>
     </View>
   );
 }
 
-/* ---------------------------------------------------
- * Styles
- * --------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Styles */
+/* --------------------------------------------------- */
+
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    paddingTop: 10,
+    marginTop: 80,
   },
 
   container: {
     width: "100%",
     maxWidth: 1100,
     alignSelf: "center",
-    paddingHorizontal: 16,
-    paddingTop: 20,
-    paddingBottom: 40,
+    paddingHorizontal: 28,
+    paddingTop: 24,
+    paddingBottom: 60,
   },
 
   backButton: {
-    marginBottom: 12,
-    alignSelf: "flex-start",
+    marginBottom: 16,
   },
 
-  backButtonText: {
+  backText: {
     fontSize: 14,
     fontWeight: "500",
     color: theme.colors.deepForest,
   },
 
   title: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "600",
-    marginBottom: 12,
+    marginBottom: 24,
+    color: theme.colors.deepForest,
   },
 
-  section: { marginBottom: 24 },
+  section: {
+    marginBottom: 36,
+  },
 
   sectionTitle: {
     fontSize: 16,
     fontWeight: "600",
-    marginBottom: 8,
-  },
-
-  listContainer: { maxHeight: 360 },
-
-  list: { paddingBottom: 8 },
-
-  center: {
-    paddingVertical: 40,
-    alignItems: "center",
-  },
-
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
     marginBottom: 12,
+    color: theme.colors.deepForest,
   },
 
-  reportTitle: {
+  row: {
+    paddingVertical: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(46,89,57,0.08)",
+  },
+
+  address: {
     fontSize: 15,
     fontWeight: "600",
+    color: theme.colors.deepForest,
     marginBottom: 4,
   },
 
   meta: {
     fontSize: 13,
-    color: theme.colors.muted,
-    marginBottom: 12,
+    opacity: 0.7,
   },
 
   actions: {
     flexDirection: "row",
-    gap: 12,
+    gap: 24,
+    marginTop: 10,
   },
 
-  buttonPrimary: {
-    backgroundColor: theme.colors.deepForest,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
+  link: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: theme.colors.deepForest,
   },
 
-  buttonDanger: {
-    backgroundColor: "#FEE2E2",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
-  },
-
-  buttonText: {
-    color: "#fff",
+  delete: {
     fontSize: 14,
     fontWeight: "500",
+    color: theme.colors.error ?? "#B42318",
   },
 
-  buttonDangerText: {
-    color: "#7F1D1D",
-    fontSize: 14,
-    fontWeight: "500",
+  hover: {
+    opacity: 0.7,
+  },
+
+  center: {
+    paddingVertical: 60,
+    alignItems: "center",
   },
 
   empty: {
     marginTop: 48,
     alignItems: "center",
-    paddingHorizontal: 24,
   },
 
   emptyText: {
     fontSize: 14,
-    color: theme.colors.muted,
+    opacity: 0.7,
     marginBottom: 16,
     textAlign: "center",
   },
 
-  actionPrimary: {
-    fontSize: 14,
+  headerBlock: {
+    marginBottom: 28,
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
+    paddingLeft: 20,
+    paddingVertical: 8,
+  },
+
+  backButton: {
+    alignSelf: "flex-start",
+    marginBottom: 8,
+  },
+
+  backText: {
+    fontSize: 13,
+    color: theme.colors.deepForest,
+    opacity: 0.7,
     fontWeight: "500",
+  },
+
+  backHover: {
+    opacity: 0.5,
+  },
+
+  pageTitle: {
+    fontSize: 24,
+    fontWeight: "600",
     color: theme.colors.deepForest,
   },
 });

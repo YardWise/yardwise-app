@@ -20,73 +20,27 @@ import {
   getAccountReportById,
   getAccountSummary,
 } from "../../../../src/services/accountApi";
+import { theme } from "../../../../src/theme";
 
-/* ---------------------------------------------------
- * Types
- * -------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Types */
+/* --------------------------------------------------- */
 export type ReportDoc = {
   _id: string;
-  userId: string;
   createdAt?: string;
   reportType: "free" | "pro";
   proUnlocked: boolean;
   addressKey?: string;
-  data: {
-    metadata?: {
-      inference?: {
-        tier?: "free" | "pro";
-        [key: string]: any;
-      };
-      [key: string]: any;
-    };
-    [key: string]: any;
-  };
+  data: any;
 };
 
-/* ---------------------------------------------------
- * Export handler (pure helper)
- * -------------------------------------------------- */
-async function handleExport(reportId: string) {
-  try {
-    const blob = await exportAccountReport(reportId);
-
-    if (Platform.OS === "web") {
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement("a");
-
-      link.href = url;
-      link.download = `yardwise-report-${reportId}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      window.URL.revokeObjectURL(url);
-    } else {
-      Alert.alert("Export ready", "PDF export is available on web for now.");
-    }
-  } catch (err: any) {
-    if (err.response?.status === 403) {
-      Alert.alert(
-        "Upgrade required",
-        "Exporting reports is available for Pro users."
-      );
-      return;
-    }
-
-    Alert.alert("Error", "Failed to export report.");
-  }
-}
-
-/* ---------------------------------------------------
- * Page
- * -------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Page */
+/* --------------------------------------------------- */
 export default function ReportDetailPage() {
   const router = useRouter();
   const params = useLocalSearchParams();
 
-  /* ------------------------------------
-   * Resolve reportId
-   * ---------------------------------- */
   const reportId = useMemo(() => {
     if (typeof params.id === "string") return params.id;
     if (Array.isArray(params.id)) return params.id[0];
@@ -97,9 +51,9 @@ export default function ReportDetailPage() {
   const [accountSummary, setAccountSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  /* ------------------------------------
-   * Load report
-   * ---------------------------------- */
+  /* ---------------------------------- */
+  /* Load Report */
+  /* ---------------------------------- */
   useEffect(() => {
     if (!reportId) return;
 
@@ -122,72 +76,51 @@ export default function ReportDetailPage() {
     };
   }, [reportId]);
 
-  /* ------------------------------------
-   * Load account entitlement
-   * ---------------------------------- */
+  /* ---------------------------------- */
+  /* Load Entitlement */
+  /* ---------------------------------- */
   useEffect(() => {
-    let mounted = true;
-
     (async () => {
       try {
         const summary = await getAccountSummary();
-        if (mounted) setAccountSummary(summary);
-      } catch {
-        // fail closed
-      }
+        setAccountSummary(summary);
+      } catch {}
     })();
-
-    return () => {
-      mounted = false;
-    };
   }, []);
 
-  /* ------------------------------------
-   * Upgrade handler (MUST live here)
-   * ---------------------------------- */
   async function handleUpgrade(reportId: string) {
     try {
       await consumeProCredit(reportId);
-
-      // Reload report so UI flips to Pro
       const updated = await getAccountReportById(reportId);
       setReport(updated);
     } catch (err: any) {
-      Alert.alert(
-        "Upgrade failed",
-        err.message ?? "Unable to upgrade report."
-      );
+      Alert.alert("Upgrade failed", err.message ?? "Unable to upgrade report.");
     }
   }
 
-  /* ------------------------------------
-   * Derived state
-   * ---------------------------------- */
+  async function handleExport(reportId: string) {
+    try {
+      const blob = await exportAccountReport(reportId);
+
+      if (Platform.OS === "web") {
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `yardwise-report-${reportId}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.URL.revokeObjectURL(url);
+      }
+    } catch {
+      Alert.alert("Error", "Failed to export report.");
+    }
+  }
+
   const isPro = report?.proUnlocked === true;
-
-  const hasProCredits =
-    (accountSummary?.entitlement?.proCredits ?? 0) > 0;
-
+  const hasProCredits = (accountSummary?.entitlement?.proCredits ?? 0) > 0;
   const canUpgrade = !isPro && hasProCredits;
 
-  const patchedData = useMemo(() => {
-    if (!report?.data) return report?.data;
-
-    return {
-      ...report.data,
-      metadata: {
-        ...report.data.metadata,
-        inference: {
-          ...report.data.metadata?.inference,
-          tier: isPro ? "pro" : "free",
-        },
-      },
-    };
-  }, [report, isPro]);
-
-  /* ------------------------------------
-   * Guard states
-   * ---------------------------------- */
   if (!reportId || loading) {
     return (
       <Screen>
@@ -208,175 +141,262 @@ export default function ReportDetailPage() {
     );
   }
 
-  /* ------------------------------------
-   * Render
-   * ---------------------------------- */
   return (
     <>
-    <Screen>
-      <ScrollView contentContainerStyle={styles.page}>
-        <View style={styles.container}>
-          <Pressable
-            onPress={() => router.push("/account/reports")}
-            style={styles.backButton}
-          >
-            <Text style={styles.backButtonText}>← Back to reports</Text>
-          </Pressable>
+      <Screen>
+        <ScrollView contentContainerStyle={styles.page}>
+          <View style={styles.container}>
+            {/* Back */}
+            <Pressable
+              onPress={() => router.push("/account/reports")}
+              style={({ pressed }) => [
+                styles.backLink,
+                pressed && { opacity: 0.6 },
+              ]}
+            >
+              <Text style={styles.backText}>← Back to reports</Text>
+            </Pressable>
 
-          <View style={styles.header}>
-            <Text style={styles.title}>Lawn Report</Text>
-            <Text style={styles.meta}>
-              {report.createdAt
-                ? new Date(report.createdAt).toLocaleDateString()
-                : ""}
-              {isPro ? " · Pro" : " · Free"}
-            </Text>
-          </View>
-
-          <RecommendationTabs data={patchedData} />
-
-          <View style={styles.exportContainer}>
-            <View style={styles.exportRow}>
-              <Pressable
-                onPress={() => handleExport(report._id)}
-                disabled={!isPro}
-                style={[
-                  styles.exportButton,
-                  !isPro && styles.exportButtonDisabled,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.exportText,
-                    !isPro && styles.exportTextDisabled,
-                  ]}
-                >
-                  Export PDF
+            {/* Header */}
+            <View style={styles.headerRow}>
+              <View style={styles.headerLeft}>
+                <Text style={styles.pageTitle}>Lawn Report</Text>
+                <Text style={styles.subMeta}>
+                  {report.createdAt
+                    ? `Created ${new Date(report.createdAt).toLocaleDateString()}`
+                    : ""}
                 </Text>
-              </Pressable>
+              </View>
 
-              {!isPro && (
-                <Pressable
-                  disabled={!canUpgrade}
-                  onPress={() => handleUpgrade(report._id)}
-                  style={[
-                    styles.upgradeButton,
-                    !canUpgrade && styles.upgradeButtonDisabled,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.upgradeText,
-                      !canUpgrade && styles.upgradeTextDisabled,
-                    ]}
-                  >
-                    Upgrade to Pro
-                  </Text>
-                </Pressable>
-              )}
+              <View style={styles.tierBadge}>
+                <Text style={styles.tierText}>{isPro ? "Pro" : "Free"}</Text>
+              </View>
             </View>
 
-            {!isPro && !hasProCredits && (
-              <Text style={styles.exportHint}>
-                Purchase a Pro report to unlock upgrades.
-              </Text>
-            )}
+            {/* Tabs */}
+            <RecommendationTabs data={report.data} />
+
+            {/* Actions */}
+            <View style={styles.actionsBlock}>
+              <View style={styles.actionsRow}>
+                <Pressable
+                  onPress={() => handleExport(report._id)}
+                  disabled={!isPro}
+                  style={({ hovered }) => [
+                    styles.primaryBtn,
+                    !isPro && styles.disabledBtn,
+                    Platform.OS === "web" &&
+                      hovered &&
+                      isPro && { opacity: 0.9 },
+                  ]}
+                >
+                  <Text style={styles.primaryText}>Export PDF</Text>
+                </Pressable>
+
+                {!isPro && (
+                  <Pressable
+                    disabled={!canUpgrade}
+                    onPress={() => handleUpgrade(report._id)}
+                    style={({ hovered }) => [
+                      styles.secondaryBtn,
+                      !canUpgrade && styles.disabledBtn,
+                      Platform.OS === "web" &&
+                        hovered &&
+                        canUpgrade && { opacity: 0.9 },
+                    ]}
+                  >
+                    <Text style={styles.secondaryText}>Upgrade to Pro</Text>
+                  </Pressable>
+                )}
+              </View>
+
+              {!isPro && !hasProCredits && (
+                <Text style={styles.hint}>
+                  Purchase a Pro credit to unlock upgrades.
+                </Text>
+              )}
+            </View>
           </View>
-        </View>
-      </ScrollView>
-    </Screen>
-    <Footer />
+        </ScrollView>
+      </Screen>
+      <Footer />
     </>
   );
 }
 
-/* ---------------------------------------------------
- * Styles
- * -------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Styles */
+/* --------------------------------------------------- */
 const styles = StyleSheet.create({
   page: {
-    paddingBottom: 32,
+    paddingTop: 100,
+    paddingBottom: 48,
   },
+
   container: {
     width: "100%",
     maxWidth: 1100,
     alignSelf: "center",
-    paddingHorizontal: 16,
-    paddingTop: 20,
+    paddingHorizontal: 28,
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
   },
-  backButton: {
-    marginBottom: 12,
+
+  backLink: {
+    marginBottom: 16,
   },
-  backButtonText: {
+
+  backText: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: theme.colors.deepForest,
+  },
+
+  headerBlock: {
+    marginBottom: 24,
+  },
+
+  headerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+
+  title: {
+    fontSize: 22,
+    fontWeight: "600",
+    color: theme.colors.deepForest,
+  },
+
+  meta: {
+    marginTop: 6,
+    fontSize: 13,
+    opacity: 0.6,
+  },
+
+  badge: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+  },
+
+  badgePro: {
+    backgroundColor: "rgba(46,89,57,0.1)",
+  },
+
+  badgeFree: {
+    backgroundColor: "rgba(0,0,0,0.06)",
+  },
+
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  badgeTextPro: {
+    color: theme.colors.deepForest,
+  },
+
+  badgeTextFree: {
+    opacity: 0.7,
+  },
+
+  actionsBlock: {
+    marginTop: 32,
+    alignItems: "center",
+  },
+
+  actionsRow: {
+    flexDirection: "row",
+    gap: 16,
+  },
+
+  primaryBtn: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: theme.colors.deepForest,
+  },
+
+  secondaryBtn: {
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+    borderRadius: 14,
+    backgroundColor: "#0F766E",
+  },
+
+  disabledBtn: {
+    backgroundColor: "#D1D5DB",
+  },
+
+  primaryText: {
+    color: "#fff",
+    fontWeight: "600",
+  },
+
+  secondaryText: {
+    color: "#fff",
+    fontWeight: "600",
+  },
+
+  hint: {
+    marginTop: 10,
+    fontSize: 12,
+    opacity: 0.6,
+  },
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  errorText: {
+    color: "#B91C1C",
+  },
+
+  backLink: {
+    marginBottom: 16,
+  },
+
+  backText: {
     fontSize: 14,
     fontWeight: "500",
     color: "#166534",
   },
-  header: {
-    marginBottom: 16,
+
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    marginBottom: 24,
   },
-  title: {
-    fontSize: 20,
+
+  headerLeft: {
+    gap: 6,
+  },
+
+  pageTitle: {
+    fontSize: 22,
     fontWeight: "600",
+    color: "#1F2937",
   },
-  meta: {
+
+  subMeta: {
     fontSize: 13,
     color: "#6B7280",
   },
-  exportContainer: {
-    marginTop: 24,
-    alignItems: "center",
+
+  tierBadge: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: "rgba(0,0,0,0.06)",
   },
-  exportRow: {
-    flexDirection: "row",
-    gap: 12,
-  },
-  exportButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    backgroundColor: "#166534",
-  },
-  exportButtonDisabled: {
-    backgroundColor: "#D1D5DB",
-  },
-  exportText: {
-    color: "#FFFFFF",
-    fontWeight: "600",
-    fontSize: 14,
-  },
-  exportTextDisabled: {
-    color: "#6B7280",
-  },
-  upgradeButton: {
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderRadius: 12,
-    backgroundColor: "#0F766E",
-  },
-  upgradeButtonDisabled: {
-    backgroundColor: "#D1D5DB",
-  },
-  upgradeText: {
-    color: "#FFFFFF",
-    fontWeight: "600",
-    fontSize: 14,
-  },
-  upgradeTextDisabled: {
-    color: "#6B7280",
-  },
-  exportHint: {
-    marginTop: 8,
+
+  tierText: {
     fontSize: 12,
-    color: "#6B7280",
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  errorText: {
-    fontSize: 14,
-    color: "#B91C1C",
+    fontWeight: "600",
+    color: "#374151",
   },
 });

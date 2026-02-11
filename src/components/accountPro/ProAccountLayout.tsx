@@ -1,10 +1,9 @@
 import { StyleSheet, View } from "react-native";
 import type { AccountProvider } from "../account/AccountHeader";
 
-import { AccountAddresses } from "../accountGlobals/AccountAddressesCard";
+import { AccountAssetsSection } from "../accountGlobals/AccountAssetsSection";
 import { AccountHeader } from "../accountGlobals/AccountHeader";
 import { AccountProviders } from "../accountGlobals/AccountProviders";
-import { AccountReports } from "../accountGlobals/AccountReports";
 
 import { ProAccountSecurity } from "./ProAccountSecurity";
 import { ProSubscriptionManagement } from "./ProSubsManagement";
@@ -41,10 +40,10 @@ type ProAccountLayoutProps = {
 
 export function ProAccountLayout({
   email,
-
   providers,
   addressCount,
   reportCount,
+
   subscriptionStartedAt,
   subscriptionCurrentPeriodEnd,
   subscriptionStatus,
@@ -59,7 +58,6 @@ export function ProAccountLayout({
 
   onViewReports,
   onManageAddresses,
-
   onManageProviders,
 
   onLogout,
@@ -76,20 +74,13 @@ export function ProAccountLayout({
         showProviders
       />
 
-      {/* <ProSavedAddresses
-        addresses={[]}
-        onManageAddresses={onManageAddresses}
-      /> */}
-
-      <AccountAddresses
-        count={addressCount}
+      <AccountAssetsSection
+        addressCount={addressCount}
+        reportCount={reportCount}
+        onManageAddresses={onManageAddresses ?? (() => {})}
+        onViewReports={onViewReports ?? (() => {})}
         plan="Pro"
-        onManage={onManageAddresses}
       />
-
-      <AccountReports count={reportCount} plan="Pro" onView={onViewReports} />
-
-      {/* <ProSavedReports reports={[]} onViewReports={onViewReports} /> */}
 
       <ProSubscriptionManagement
         startedAt={subscriptionStartedAt}
@@ -119,8 +110,11 @@ const styles = StyleSheet.create({
   container: {
     alignItems: "center",
     width: "100%",
-    padding: 16,
-    gap: 24,
+    paddingHorizontal: 24,
     paddingTop: 100,
+    paddingBottom: 40,
+    gap: 36,
+    maxWidth: 1100,
+    alignSelf: "center",
   },
 });

@@ -15,15 +15,14 @@ export function AccountProCreditsCard({
   if (!proCredits || proCredits <= 0) return null;
 
   return (
-    <View style={styles.card}>
-      {/* Row that collapses on mobile */}
-      <View style={[styles.row, isMobile && styles.rowMobile]}>
+    <View style={styles.section}>
+      <View style={styles.row}>
         <View style={styles.left}>
-          <View style={styles.headerRow}>
-            <Text variant="h3">Pro Report Credits</Text>
-          </View>
+          <Text variant="h3" style={styles.title}>
+            Pro Report Credits
+          </Text>
 
-          <Text variant="body" style={styles.description}>
+          <Text style={styles.description}>
             You have{" "}
             <Text style={styles.strong}>
               {proCredits} Pro Report Credit{proCredits !== 1 && "s"}
@@ -31,7 +30,7 @@ export function AccountProCreditsCard({
             available.
           </Text>
 
-          <Text variant="caption" style={styles.helper}>
+          <Text style={styles.helper}>
             Each credit unlocks one advanced soil report with seasonal guidance
             and exportable recommendations.
           </Text>
@@ -42,39 +41,39 @@ export function AccountProCreditsCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    width: "100%",          // mobile-safe
-    maxWidth: 1100,         // matches other cards
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.55)",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.06)",
+  section: {
+    width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
+
+    paddingVertical: 24,
+    paddingHorizontal: 28,
+
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
+
+    marginBottom: 24,
   },
 
-  /* --- Row logic --- */
   row: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 16,
-  },
-
-  rowMobile: {
-    flexDirection: "column",
   },
 
   left: {
     flex: 1,
+    gap: 8,
   },
 
-  headerRow: {
-    marginBottom: 6,
+  title: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
   },
 
   description: {
-    marginTop: 6,
     opacity: 0.9,
     lineHeight: 20,
+    fontSize: 14,
   },
 
   strong: {
@@ -83,8 +82,10 @@ const styles = StyleSheet.create({
   },
 
   helper: {
-    marginTop: 8,
+    marginTop: 6,
     opacity: 0.7,
+    fontSize: 13,
+    lineHeight: 18,
     maxWidth: 720,
   },
 });

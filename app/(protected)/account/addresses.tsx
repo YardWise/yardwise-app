@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import {
   deleteAccountAddress,
@@ -8,15 +8,15 @@ import {
 } from "../../../src/services/accountApi";
 
 import Footer from "../../../src/components/Layout/Footer";
-
+import Screen from "../../../src/components/Layout/Screen";
 import { ConfirmModal } from "../../../src/components/UI/ConfirmModal";
+import { Text } from "../../../src/components/UI/Text";
 import { theme } from "../../../src/theme";
 
 type AddressDoc = {
   _id: string;
   address: string;
   zip?: string;
-  label?: string | null;
   createdAt?: string;
 };
 
@@ -27,7 +27,6 @@ export default function AddressesPage() {
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // 🔴 Confirm modal state
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [targetAddress, setTargetAddress] = useState<AddressDoc | null>(null);
 
@@ -39,8 +38,6 @@ export default function AddressesPage() {
     try {
       const res = await getAccountAddresses();
       setAddresses(res.addresses || []);
-    } catch (err) {
-      // console.error("Failed to load addresses", err);
     } finally {
       setLoading(false);
     }
@@ -53,13 +50,11 @@ export default function AddressesPage() {
     });
   }
 
-  // 🔴 OPEN CONFIRM MODAL
   function requestDelete(address: AddressDoc) {
     setTargetAddress(address);
     setConfirmOpen(true);
   }
 
-  // 🔴 CONFIRM DELETE
   async function confirmDelete() {
     if (!targetAddress) return;
 
@@ -67,10 +62,7 @@ export default function AddressesPage() {
 
     try {
       await deleteAccountAddress(targetAddress._id);
-
       setAddresses((prev) => prev.filter((a) => a._id !== targetAddress._id));
-    } catch (err) {
-      // console.error("Failed to delete address", err);
     } finally {
       setDeletingId(null);
       setConfirmOpen(false);
@@ -80,92 +72,50 @@ export default function AddressesPage() {
 
   return (
     <>
-      <View style={styles.page}>
-        <View style={styles.container}>
-          {/* Back */}
-          <Pressable
-            onPress={() => router.push("/account")}
-            style={({ pressed }) => [
-              styles.backButton,
-              pressed && { opacity: 0.7 },
-            ]}
-          >
-            <Text style={styles.backButtonText}>← Back to account</Text>
-          </Pressable>
-
-          {/* Content */}
-          {loading ? (
-            <Text style={styles.muted}>Loading addresses…</Text>
-          ) : addresses.length === 0 ? (
-            <View style={styles.emptyState}>
-              <Text style={styles.emptyTitle}>No saved addresses</Text>
-              <Text style={styles.emptyDescription}>
-                Add an address to generate and save lawn reports.
-              </Text>
-
+      <Screen>
+        <View style={styles.page}>
+          <View style={styles.container}>
+            {/* Header */}
+            <View style={styles.headerBlock}>
               <Pressable
-                onPress={() => router.push("/")}
-                style={({ pressed }) => [
-                  styles.buttonPrimary,
-                  pressed && { opacity: 0.8 },
+                onPress={() => router.push("/account")}
+                style={({ hovered }) => [
+                  styles.backButton,
+                  Platform.OS === "web" && hovered && styles.backHover,
                 ]}
               >
-                <Text style={styles.buttonText}>Analyze your first lawn</Text>
+                <Text style={styles.backText}>← Back to account</Text>
               </Pressable>
+
+              <Text style={styles.pageTitle}>Saved Addresses</Text>
             </View>
-          ) : (
-            <View style={styles.listContainer}>
-              <ScrollView
-                showsVerticalScrollIndicator
-                contentContainerStyle={styles.listContent}
-              >
+
+            {loading ? (
+              <View style={styles.center}>
+                <Text muted>Loading addresses…</Text>
+              </View>
+            ) : addresses.length === 0 ? (
+              <EmptyState onAnalyze={() => router.push("/")} />
+            ) : (
+              <View style={styles.section}>
                 {addresses.map((address) => {
                   const deleting = deletingId === address._id;
 
                   return (
-                    <View key={address._id} style={styles.card}>
-                      <Text style={styles.cardTitle}>{address.address}</Text>
-
-                      {address.zip && (
-                        <Text style={styles.cardSubtitle}>
-                          ZIP {address.zip}
-                        </Text>
-                      )}
-
-                      <View style={styles.actions}>
-                        <Pressable
-                          onPress={() => handleAnalyze(address)}
-                          style={({ pressed }) => [
-                            styles.buttonPrimary,
-                            pressed && { opacity: 0.8 },
-                          ]}
-                        >
-                          <Text style={styles.buttonText}>Analyze again</Text>
-                        </Pressable>
-
-                        <Pressable
-                          onPress={() => requestDelete(address)}
-                          disabled={deleting}
-                          style={({ pressed }) => [
-                            styles.buttonDanger,
-                            pressed && { opacity: 0.8 },
-                            deleting && { opacity: 0.5 },
-                          ]}
-                        >
-                          <Text style={styles.buttonDangerText}>
-                            {deleting ? "Deleting…" : "Delete"}
-                          </Text>
-                        </Pressable>
-                      </View>
-                    </View>
+                    <AddressRow
+                      key={address._id}
+                      address={address}
+                      deleting={deleting}
+                      onAnalyze={() => handleAnalyze(address)}
+                      onDelete={() => requestDelete(address)}
+                    />
                   );
                 })}
-              </ScrollView>
-            </View>
-          )}
+              </View>
+            )}
+          </View>
         </View>
 
-        {/* 🔴 CONFIRM DELETE MODAL */}
         <ConfirmModal
           visible={confirmOpen}
           title="Delete address?"
@@ -179,120 +129,183 @@ export default function AddressesPage() {
           }}
           onConfirm={confirmDelete}
         />
-      </View>
+      </Screen>
+
       <Footer />
     </>
   );
 }
 
-/* ---------------------------------------------------
- * Styles (UNCHANGED)
- * --------------------------------------------------- */
+/* --------------------------------------------------- */
+/* Row */
+/* --------------------------------------------------- */
+
+function AddressRow({
+  address,
+  deleting,
+  onAnalyze,
+  onDelete,
+}: {
+  address: AddressDoc;
+  deleting: boolean;
+  onAnalyze: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <View style={styles.row}>
+      <View>
+        <Text style={styles.address}>{address.address}</Text>
+
+        {address.zip && <Text style={styles.meta}>ZIP {address.zip}</Text>}
+      </View>
+
+      <View style={styles.actions}>
+        <Pressable
+          onPress={onAnalyze}
+          style={({ hovered }) => [
+            Platform.OS === "web" && hovered && styles.hover,
+          ]}
+        >
+          <Text style={styles.link}>Analyze again →</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={onDelete}
+          disabled={deleting}
+          style={({ hovered }) => [
+            Platform.OS === "web" && hovered && styles.hover,
+          ]}
+        >
+          <Text style={styles.delete}>{deleting ? "Deleting…" : "Delete"}</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+/* --------------------------------------------------- */
+/* Empty */
+/* --------------------------------------------------- */
+
+function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
+  return (
+    <View style={styles.empty}>
+      <Text style={styles.emptyText}>You haven’t saved any addresses yet.</Text>
+
+      <Pressable onPress={onAnalyze}>
+        <Text style={styles.link}>Analyze your lawn →</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/* --------------------------------------------------- */
+/* Styles */
+/* --------------------------------------------------- */
+
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: theme.colors.canvasIvory,
+    marginTop: 80,
   },
 
   container: {
     width: "100%",
     maxWidth: 1100,
     alignSelf: "center",
-    paddingHorizontal: 24,
-    paddingTop: 100,
-    paddingBottom: 40,
+    paddingHorizontal: 28,
+    paddingTop: 24,
+    paddingBottom: 60,
+  },
+
+  headerBlock: {
+    marginBottom: 28,
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
+    paddingLeft: 20,
+    paddingVertical: 8,
   },
 
   backButton: {
-    marginBottom: 16,
     alignSelf: "flex-start",
+    marginBottom: 8,
   },
 
-  backButtonText: {
-    fontSize: 14,
+  backText: {
+    fontSize: 13,
+    color: theme.colors.deepForest,
+    opacity: 0.7,
     fontWeight: "500",
+  },
+
+  backHover: {
+    opacity: 0.5,
+  },
+
+  pageTitle: {
+    fontSize: 24,
+    fontWeight: "600",
     color: theme.colors.deepForest,
   },
 
-  muted: {
-    color: theme.colors.muted,
+  section: {
+    marginBottom: 36,
   },
 
-  emptyState: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 24,
+  row: {
+    paddingVertical: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(46,89,57,0.08)",
   },
 
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 6,
-  },
-
-  emptyDescription: {
-    color: theme.colors.muted,
-    marginBottom: 16,
-  },
-
-  listContainer: {
-    maxHeight: 520,
-  },
-
-  listContent: {
-    gap: 16,
-    paddingBottom: 16,
-  },
-
-  card: {
-    backgroundColor: "#fff",
-    borderRadius: 16,
-    padding: 20,
-    shadowColor: "#000",
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
-  },
-
-  cardTitle: {
+  address: {
     fontSize: 15,
     fontWeight: "600",
+    color: theme.colors.deepForest,
     marginBottom: 4,
   },
 
-  cardSubtitle: {
-    color: theme.colors.muted,
-    marginBottom: 12,
+  meta: {
+    fontSize: 13,
+    opacity: 0.7,
   },
 
   actions: {
     flexDirection: "row",
-    gap: 12,
+    gap: 24,
+    marginTop: 10,
   },
 
-  buttonPrimary: {
-    backgroundColor: theme.colors.deepForest,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
+  link: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: theme.colors.deepForest,
   },
 
-  buttonDanger: {
-    backgroundColor: "#FEE2E2",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
-  },
-
-  buttonText: {
-    color: "#fff",
+  delete: {
     fontSize: 14,
     fontWeight: "500",
+    color: theme.colors.error ?? "#B42318",
   },
 
-  buttonDangerText: {
-    color: "#7F1D1D",
+  hover: {
+    opacity: 0.7,
+  },
+
+  center: {
+    paddingVertical: 60,
+    alignItems: "center",
+  },
+
+  empty: {
+    marginTop: 48,
+    alignItems: "center",
+  },
+
+  emptyText: {
     fontSize: 14,
-    fontWeight: "500",
+    opacity: 0.7,
+    marginBottom: 16,
+    textAlign: "center",
   },
 });

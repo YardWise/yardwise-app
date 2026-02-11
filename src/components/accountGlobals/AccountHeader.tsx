@@ -1,4 +1,4 @@
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -11,16 +11,6 @@ export interface AccountHeaderProps {
   showProviders?: boolean;
 }
 
-function ProviderPill({ label }: { label: string }) {
-  return (
-    <View style={styles.pill}>
-      <Text variant="caption" style={styles.pillText}>
-        {label}
-      </Text>
-    </View>
-  );
-}
-
 function formatProvider(provider: AccountProvider) {
   switch (provider) {
     case "google":
@@ -30,19 +20,8 @@ function formatProvider(provider: AccountProvider) {
     case "magic":
       return "Magic Link";
     default:
-      return "Enail";
+      return "Email";
   }
-}
-
-function ProStatus() {
-  return (
-    <View style={styles.proStatus}>
-      <View style={styles.dot} />
-      <Text variant="caption" style={styles.proText}>
-        Pro active
-      </Text>
-    </View>
-  );
 }
 
 export function AccountHeader({
@@ -51,33 +30,46 @@ export function AccountHeader({
   plan = "Free",
   showProviders = true,
 }: AccountHeaderProps) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 900;
+
   return (
     <View style={styles.container}>
-      <Text variant="h1">Account</Text>
+      <Text variant="h1" style={styles.pageTitle}>
+        Your Account
+      </Text>
 
       <View style={styles.card}>
-        <Text variant="caption" style={styles.label}>
-          Signed in as
-        </Text>
+        <View style={styles.headerRow}>
+          <View style={{ flex: 1 }}>
+            <Text variant="caption" style={styles.label}>
+              Signed in as
+            </Text>
 
-        <Text variant="body" style={styles.email}>
-          {email ?? "—"}
-        </Text>
+            <Text variant="body" style={styles.email}>
+              {email ?? "—"}
+            </Text>
+          </View>
 
-        {plan === "Pro" && <ProStatus />}
+          {plan === "Pro" && (
+            <View style={styles.proWrapper}>
+              <View style={styles.proAccent} />
+              <Text style={styles.proText}>Pro</Text>
+            </View>
+          )}
+        </View>
 
         {showProviders && (
-          <View style={styles.providersRow}>
-            {providers.length > 0 ? (
-              providers.map((provider) => (
-                <ProviderPill
-                  key={provider}
-                  label={formatProvider(provider)}
-                />
-              ))
-            ) : (
-              <ProviderPill label="Provider unknown" />
-            )}
+          <View style={styles.providersSection}>
+            <Text variant="caption" style={styles.providersLabel}>
+              Connected via
+            </Text>
+
+            <Text style={styles.providersText}>
+              {providers.length > 0
+                ? providers.map(formatProvider).join(" · ")
+                : "Provider unknown"}
+            </Text>
           </View>
         )}
       </View>
@@ -87,64 +79,72 @@ export function AccountHeader({
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: 16,
+    marginBottom: 10,
     maxWidth: 1100,
     width: "100%",
   },
 
+  pageTitle: {
+    marginBottom: 30,
+    fontSize: 30,
+    fontWeight: "600",
+  },
+
   card: {
-    marginTop: 12,
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.55)",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.06)",
+    paddingVertical: 24,
+    paddingHorizontal: 28,
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.15)",
+  },
+
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
   },
 
   label: {
-    opacity: 0.7,
+    opacity: 0.6,
+    marginBottom: 6,
   },
 
   email: {
-    marginTop: 6,
     fontWeight: "600",
+    fontSize: 18,
     color: theme.colors.deepForest,
   },
 
-  providersRow: {
-    marginTop: 10,
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-
-  pill: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(0,0,0,0.05)",
-  },
-
-  pillText: {
-    opacity: 0.8,
-  },
-
-  proStatus: {
-    marginTop: 8,
+  proWrapper: {
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
 
-  dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: "#0f7c3a",
+  proAccent: {
+    width: 2,
+    height: 20,
+    backgroundColor: theme.colors.deepForest,
+    opacity: 0.85,
   },
 
   proText: {
-    color: "#0f7c3a",
+    color: theme.colors.deepForest,
     fontWeight: "600",
+    fontSize: 15,
+  },
+
+  providersSection: {
+    marginTop: 22,
+  },
+
+  providersLabel: {
+    opacity: 0.6,
+    marginBottom: 6,
+  },
+
+  providersText: {
+    color: theme.colors.deepForest,
+    fontWeight: "500",
+    fontSize: 14,
   },
 });

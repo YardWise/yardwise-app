@@ -12,7 +12,6 @@ type ProSubscriptionManagementProps = {
   status: "active" | "trialing" | "past_due" | "canceled";
   cancelAtPeriodEnd?: boolean;
 
-  // NEW
   monthlyLimit: number;
   usedThisMonth: number;
   remainingThisMonth: number;
@@ -50,7 +49,9 @@ export function ProSubscriptionManagement({
 }: ProSubscriptionManagementProps) {
   const startedDate = parseDate(startedAt);
   const periodEndDate = parseDate(currentPeriodEnd);
-  
+
+  const usagePercent =
+    monthlyLimit > 0 ? Math.min((usedThisMonth / monthlyLimit) * 100, 100) : 0;
 
   let renewalLabel: string | null = null;
 
@@ -75,69 +76,48 @@ export function ProSubscriptionManagement({
   }
 
   return (
-    <View style={styles.card}>
+    <View style={styles.section}>
       {/* Header */}
       <View style={styles.header}>
-        <Text variant="h3">Subscription</Text>
-        <Text muted>Pro plan</Text>
+        <Text variant="h3" style={styles.title}>
+          Subscription
+        </Text>
+        <Text style={styles.plan}>Pro plan</Text>
       </View>
 
-      {/* Subscription metadata */}
+      {/* Metadata */}
       <View style={styles.meta}>
-        <Text muted>Started: {formatDate(startedDate)}</Text>
+        <Text style={styles.metaText}>Started: {formatDate(startedDate)}</Text>
 
         {renewalLabel && (
-          <Text muted>
+          <Text style={styles.metaText}>
             {renewalLabel}: {formatDate(periodEndDate)}
           </Text>
         )}
       </View>
 
-      {/* Usage / Limits */}
+      {/* Usage */}
       <View style={styles.usage}>
-        <Text>
-          Pro subscriptions include up to{" "}
-          <Text bold>{monthlyLimit}</Text>{" "}
-          Pro report{monthlyLimit !== 1 ? "s" : ""} per month.
+        <Text style={styles.usageSummary}>
+          {remainingThisMonth > 0
+            ? `${remainingThisMonth} of ${monthlyLimit} reports remaining this month`
+            : `All ${monthlyLimit} reports used this month`}
         </Text>
 
-        {remainingThisMonth > 0 ? (
-          <Text muted>
-            You have{" "}
-            <Text bold>{remainingThisMonth}</Text>{" "}
-            Pro report{remainingThisMonth !== 1 ? "s" : ""} remaining this month.
-          </Text>
-        ) : (
-          <Text muted>
-            You’ve used all{" "}
-            <Text bold>{monthlyLimit}</Text>{" "}
-            Pro report{monthlyLimit !== 1 ? "s" : ""} for this month. Free reports are
-            still available.
-          </Text>
-        )}
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${usagePercent}%` }]} />
+        </View>
       </View>
 
-      {/* Actions */}
+      {/* Action */}
       <View style={styles.actions}>
         {cancelAtPeriodEnd ? (
-          <Pressable
-            onPress={handleResume}
-            style={({ pressed }) => [
-              styles.button,
-              pressed && { opacity: 0.8 },
-            ]}
-          >
-            <Text variant="button">Resume subscription</Text>
+          <Pressable onPress={handleResume}>
+            <Text style={styles.linkText}>Resume subscription</Text>
           </Pressable>
         ) : (
-          <Pressable
-            onPress={handleCancel}
-            style={({ pressed }) => [
-              styles.button,
-              pressed && { opacity: 0.8 },
-            ]}
-          >
-            <Text variant="button">Cancel subscription</Text>
+          <Pressable onPress={handleCancel}>
+            <Text style={styles.linkText}>Cancel subscription</Text>
           </Pressable>
         )}
       </View>
@@ -146,34 +126,69 @@ export function ProSubscriptionManagement({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    maxWidth: 1100,
+  section: {
     width: "100%",
-    backgroundColor: theme.colors.subtleOnDark,
-    borderRadius: 16,
-    padding: 24,
+    maxWidth: 1100,
+    alignSelf: "center",
+
+    paddingVertical: 10,
+    paddingHorizontal: 28,
+
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
+
     gap: 20,
   },
+
   header: {
     gap: 4,
   },
+
+  title: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
+  },
+
+  plan: {
+    opacity: 0.7,
+  },
+
   meta: {
     flexDirection: "row",
-    gap: 24,
+    gap: 32,
     flexWrap: "wrap",
   },
+
+  metaText: {
+    opacity: 0.7,
+  },
+
   usage: {
-    gap: 6,
+    gap: 10,
   },
-  actions: {
-    marginTop: 8,
-    alignItems: "flex-start",
+
+  usageSummary: {
+    fontWeight: "500",
+    color: theme.colors.deepForest,
   },
-  button: {
-    alignSelf: "flex-start",
+
+  progressTrack: {
+    height: 6,
+    backgroundColor: "rgba(0,0,0,0.06)",
+  },
+
+  progressFill: {
+    height: 6,
     backgroundColor: theme.colors.deepForest,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 999,
+  },
+
+  actions: {
+    marginTop: 4,
+  },
+
+  linkText: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
+    fontSize: 14,
   },
 });

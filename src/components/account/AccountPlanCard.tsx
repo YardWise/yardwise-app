@@ -1,5 +1,6 @@
 import { Link } from "expo-router";
 import {
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -21,66 +22,77 @@ export function AccountPlanCard({
   const isMobile = width < 900;
 
   return (
-    <View style={styles.card}>
-      {/* Header (UNCHANGED) */}
+    <View style={styles.section}>
+      {/* Header */}
       <View style={styles.headerRow}>
-        <Text variant="h3">Plan</Text>
-
-        <View style={[styles.planBadge, styles.freeBadge]}>
-          <Text variant="caption" style={styles.freeText}>
-            Free
-          </Text>
-        </View>
+        <Text variant="h3" style={styles.title}>
+          Plan
+        </Text>
+        <Text style={styles.planLabel}>Free plan</Text>
       </View>
 
       {/* Content */}
-      <View
-        style={[
-          styles.contentRow,
-          isMobile && styles.contentRowMobile,
-        ]}
-      >
-        {/* Left Column */}
+      <View style={[styles.grid, isMobile && styles.gridMobile]}>
+        {/* Left */}
         <View style={styles.col}>
-          <Text variant="body" style={styles.copy}>
-            Need more insights? Purchase a Pro Report Credit to unlock advanced
-            analysis and recommendations for an existing report.
+          <Text style={styles.copy}>
+            Purchase a Pro Report Credit to unlock advanced analysis and
+            recommendations for an existing report.
           </Text>
 
           <Link href="/buy/pro-credit" asChild>
             <Pressable
-              style={{
-                ...styles.primaryBtn,
-                ...(isMobile ? styles.buttonMobile : {}),
-              }}
+              style={({ hovered }) => [
+                styles.linkAction,
+                Platform.OS === "web" && hovered && styles.linkHover,
+              ]}
             >
-              <Text variant="body" style={styles.primaryText}>
-                Buy Pro Report Credit
-              </Text>
+              {({ hovered }) => (
+                <Text
+                  style={[
+                    styles.linkText,
+                    Platform.OS === "web" && hovered && styles.linkTextHover,
+                  ]}
+                >
+                  Buy Pro Report Credit{" "}
+                  <Text
+                    style={[
+                      styles.arrow,
+                      Platform.OS === "web" && hovered && styles.arrowHover,
+                    ]}
+                  >
+                    →
+                  </Text>
+                </Text>
+              )}
             </Pressable>
           </Link>
         </View>
 
-        {/* Divider (desktop only) */}
-        {!isMobile && <View style={styles.divider} />}
-
-        {/* Right Column */}
+        {/* Right */}
         <View style={styles.col}>
-          <Text variant="body" style={styles.copy}>
-            Pro Subscription unlocks unlimited advanced reports, exports, and
-            insights — no credits required.
+          <Text style={styles.copy}>
+            Upgrade to Pro for unlimited advanced reports, exports, and deeper
+            soil insights.
           </Text>
 
           <Link href="/buy/pro" asChild>
             <Pressable
-              style={{
-                ...styles.secondaryBtn,
-                ...(isMobile ? styles.buttonMobile : {}),
-              }}
+              style={({ hovered }) => [
+                styles.linkAction,
+                Platform.OS === "web" && hovered && styles.linkHover,
+              ]}
             >
-              <Text variant="body" style={styles.secondaryText}>
-                Upgrade to Pro
-              </Text>
+              {({ hovered }) => (
+                <Text
+                  style={[
+                    styles.linkText,
+                    Platform.OS === "web" && hovered && styles.linkTextHover,
+                  ]}
+                >
+                  Upgrade to Pro <Text style={styles.arrow}>→</Text>
+                </Text>
+              )}
             </Pressable>
           </Link>
         </View>
@@ -90,48 +102,42 @@ export function AccountPlanCard({
 }
 
 const styles = StyleSheet.create({
-  card: {
+  section: {
     width: "100%",
-    maxWidth: 1100, 
-    marginTop: 14,
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.55)",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.06)",
+    maxWidth: 1100,
     alignSelf: "center",
+    paddingVertical: 24,
+    paddingHorizontal: 28,
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
+    marginBottom: 24,
   },
 
-  /* Header */
   headerRow: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 14,
+    alignItems: "center",
+    marginBottom: 16,
   },
 
-  planBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 999,
+  title: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
   },
 
-  freeBadge: {
-    backgroundColor: "rgba(0,0,0,0.05)",
+  planLabel: {
+    fontSize: 14,
+    opacity: 0.6,
   },
 
-  freeText: {
-    opacity: 0.8,
+  grid: {
+    flexDirection: "row",
+    gap: 64,
   },
 
-  /* Content */
-  contentRow: {
-    flexDirection: "row", // desktop unchanged
-    gap: 16,
-  },
-
-  contentRowMobile: {
+  gridMobile: {
     flexDirection: "column",
+    gap: 28,
   },
 
   col: {
@@ -140,48 +146,39 @@ const styles = StyleSheet.create({
   },
 
   copy: {
-    opacity: 0.85,
+    opacity: 0.75,
     lineHeight: 20,
+    fontSize: 14,
   },
 
-  divider: {
-    width: 1,
-    backgroundColor: "rgba(0,0,0,0.06)",
+  linkAction: {
+    marginTop: 6,
   },
 
-  /* Buttons */
-  primaryBtn: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 14,
-    backgroundColor: theme.colors.deepForest,
-  },
-
-  primaryText: {
-    color: "white",
-    fontWeight: "600",
-  },
-
-  secondaryBtn: {
-    alignSelf: "flex-start",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: theme.colors.deepForest,
-    backgroundColor: "transparent",
-  },
-
-  secondaryText: {
+  linkText: {
     color: theme.colors.deepForest,
     fontWeight: "600",
+    fontSize: 14,
   },
 
-  /* Mobile buttons */
-  buttonMobile: {
-    alignSelf: "stretch",
-    alignItems: "center",
-    marginTop: 4,
+  linkTextHover: {
+    color: theme.colors.moss, // subtle color shift
+  },
+
+  arrow: {
+    transitionDuration: "150ms",
+  },
+
+  arrowHover: {
+    transform: [{ translateX: 4 }],
+  },
+
+  linkAction: {
+    marginTop: 6,
+    ...(Platform.OS === "web" && { cursor: "pointer" }),
+  },
+
+  linkHover: {
+    opacity: 0.9,
   },
 });
