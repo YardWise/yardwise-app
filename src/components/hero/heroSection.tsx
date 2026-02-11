@@ -170,6 +170,10 @@ export default function HeroSection({
               <Button
                 title="Check Your Soil"
                 onPress={handleButtonPress}
+                analyticsEvent="recommendation_started"
+                analyticsParams={{
+                  entry_point: "hero",
+                }}
                 fullWidth={isMobile}
               />
             </View>
