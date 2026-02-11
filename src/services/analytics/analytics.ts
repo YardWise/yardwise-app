@@ -77,21 +77,19 @@ export function trackEvent(
 }
 
 export function trackNavClick(params: {
-  name: string; // "Pricing", "Get Report", etc
-  href?: string; // "/pricing"
+  name: string;
+  href?: string;
   device: "desktop" | "mobile";
   location?: "navbar" | "menu" | "cta";
 }) {
+  console.log("Tracking nav click:", params);
+
   if (typeof window === "undefined") return;
   if (!window.gtag) return;
 
-  const GA_ID = process.env.EXPO_PUBLIC_GA_MEASUREMENT_ID;
-  if (!GA_ID) return;
-
   window.gtag("event", "nav_click", {
-    send_to: GA_ID,
-    name: params.name,
-    href: params.href,
+    nav_name: params.name,
+    nav_href: params.href,
     device: params.device,
     location: params.location ?? "navbar",
   });

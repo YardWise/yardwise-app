@@ -172,7 +172,7 @@ export default function HeroSection({
                 onPress={handleButtonPress}
                 analyticsEvent="recommendation_started"
                 analyticsParams={{
-                  entry_point: "hero",
+                  location: "Landing Page",
                 }}
                 fullWidth={isMobile}
               />

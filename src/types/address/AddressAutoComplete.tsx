@@ -5,6 +5,7 @@ import React, {
   useRef,
 } from "react";
 import { Platform } from "react-native";
+import { trackEvent } from "../../services/analytics";
 
 type Props = {
   address: string;
@@ -21,8 +22,7 @@ export const AddressAutoComplete = forwardRef<
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const autocompleteRef =
-    useRef<google.maps.places.Autocomplete | null>(null);
+  const autocompleteRef = useRef<google.maps.places.Autocomplete | null>(null);
 
   const setAddressRef = useRef(setAddress);
   const onSubmitRef = useRef(onSubmit);
@@ -76,40 +76,35 @@ export const AddressAutoComplete = forwardRef<
       input.style.backgroundColor = "#fff";
 
       input.addEventListener("input", (e) => {
-        setAddressRef.current(
-          (e.target as HTMLInputElement).value
-        );
+        setAddressRef.current((e.target as HTMLInputElement).value);
       });
 
       containerRef.current.appendChild(input);
 
       // Init classic autocomplete
-      autocompleteRef.current =
-        new google.maps.places.Autocomplete(input, {
-          types: ["address"],
-          fields: [
-            "formatted_address",
-            "geometry",
-            "address_components",
-          ],
+      autocompleteRef.current = new google.maps.places.Autocomplete(input, {
+        types: ["address"],
+        fields: ["formatted_address", "geometry", "address_components"],
+      });
+
+      autocompleteRef.current.addListener("place_changed", () => {
+        const place = autocompleteRef.current?.getPlace();
+        if (!place?.formatted_address) return;
+
+        setAddressRef.current(place.formatted_address);
+
+        trackEvent("recommendation_started", {
+          entry_point: "autocomplete",
+          device: "desktop", // autocomplete is web-only
+          method: "google_places",
         });
 
-      autocompleteRef.current.addListener(
-        "place_changed",
-        () => {
-          const place =
-            autocompleteRef.current?.getPlace();
-          if (!place?.formatted_address) return;
-
-          setAddressRef.current(place.formatted_address);
-          onSubmitRef.current(place.formatted_address);
-        }
-      );
+        onSubmitRef.current(place.formatted_address);
+      });
 
       // Dropdown open / close detection
       const observer = new MutationObserver(() => {
-        const open =
-          !!document.querySelector(".pac-container");
+        const open = !!document.querySelector(".pac-container");
 
         if (dropdownOpenRef.current !== open) {
           dropdownOpenRef.current = open;

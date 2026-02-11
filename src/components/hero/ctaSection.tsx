@@ -23,7 +23,7 @@ export default function CTASection({ onPress }: { onPress?: () => void }) {
 
       <Button
         title="Start My Soil Check"
-        analyticsEvent="pricing_cta_clicked"
+        analyticsEvent="rec_cta_clicked"
         analyticsParams={{
           billing: "none",
           location: "Landing Page",
