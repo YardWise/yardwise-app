@@ -3,8 +3,8 @@ import { ScrollView, useWindowDimensions, View } from "react-native";
 import Footer from "../../src/components/Layout/Footer";
 import NavBar from "../../src/components/Layout/Navbar";
 import Screen from "../../src/components/Layout/Screen";
+import ArticleHeroBanner from "../../src/components/articles/ArticleHeroBanner";
 import ArticlesLayout from "../../src/components/articles/ArticlesLayout";
-
 
 export default function ArticlesScreen() {
   const { width } = useWindowDimensions();
@@ -13,7 +13,10 @@ export default function ArticlesScreen() {
   return (
     <>
       <NavBar />
-
+      <ArticleHeroBanner
+        title="Articles"
+        subtitle="In-depth guides, best practices, and expert insights to help you get the most out of YardWise."
+      />
       <Screen>
         <ScrollView
           contentContainerStyle={{
@@ -29,7 +32,6 @@ export default function ArticlesScreen() {
       </Screen>
 
       <Footer />
-          
     </>
   );
 }
