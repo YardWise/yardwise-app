@@ -82,7 +82,7 @@ export function trackNavClick(params: {
   device: "desktop" | "mobile";
   location?: "navbar" | "menu" | "cta";
 }) {
-  console.log("Tracking nav click:", params);
+  // console.log("Tracking nav click:", params);
 
   if (typeof window === "undefined") return;
   if (!window.gtag) return;
