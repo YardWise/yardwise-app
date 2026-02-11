@@ -40,6 +40,12 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (Platform.OS !== "web") return;
+    const w = window as any;
+    if (typeof w.fbq === "function") w.fbq("track", "PageView");
+  }, [pathname]);
+
+  useEffect(() => {
+    if (Platform.OS !== "web") return;
 
     const key = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
     if (!key) return;
