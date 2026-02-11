@@ -1,7 +1,6 @@
 import React from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import ArticleGrid from "./ArticleGrid";
-import ArticleHero from "./ArticleHero";
 import ArticlePagination from "./ArticlePagination";
 import ArticleToolbar from "./ArticleToolbar";
 
@@ -20,7 +19,6 @@ export default function ArticlesLayout() {
           },
         ]}
       >
-        <ArticleHero />
         <ArticleToolbar />
         <ArticleGrid />
         <ArticlePagination />
