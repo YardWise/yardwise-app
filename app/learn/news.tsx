@@ -1,3 +1,4 @@
+import Head from "expo-router/head";
 import React from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import Footer from "../../src/components/Layout/Footer";
@@ -12,6 +13,13 @@ export default function NewsScreen() {
 
   return (
     <>
+      <Head>
+        <title>Yardwise — News</title>
+        <meta
+          name="description"
+          content="Product updates, platform announcements, and important YardWise news."
+        />
+      </Head>
       <NavBar />
       <NewsHeroBanner
         title="News"
