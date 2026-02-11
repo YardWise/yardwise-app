@@ -1,7 +1,12 @@
-import Head from 'expo-router/head';
+import Head from "expo-router/head";
 import React from "react";
-import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import Footer from '../src/components/Layout/Footer';
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import RecommendHeroLayout from "../src/components/recommend/RecommendHeroLayout";
 import { theme } from "../src/theme";
@@ -24,7 +29,10 @@ export default function RecommendLanding({
     <>
       <Head>
         <title>Yardwise — Get A Report</title>
-        <meta name="description" content="Share YardWise with friends and neighbors to help them grow their best lawns with personalized soil data." />
+        <meta
+          name="description"
+          content="Share YardWise with friends and neighbors to help them grow their best lawns with personalized soil data."
+        />
       </Head>
       <Screen>
         <ScrollView
@@ -56,21 +64,21 @@ export default function RecommendLanding({
 
 const styles = StyleSheet.create({
   scrollContent: {
-    flexGrow: 1,               // 🔑 allows centering
+    flexGrow: 1, // 🔑 allows centering
     paddingHorizontal: 24,
-    paddingVertical: 40,
+    paddingVertical: 50,
   },
 
   heroShell: {
     flex: 1,
-    justifyContent: "center",  // 🔑 vertical centering
+    justifyContent: "center", // 🔑 vertical centering
     alignItems: "stretch",
     width: "100%",
   },
 
   separatorWrap: {
     alignItems: "center",
-    marginTop: 80,
+    marginTop: 20,
   },
 
   separator: {
