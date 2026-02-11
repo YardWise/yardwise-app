@@ -1,9 +1,4 @@
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 import type { AccountProvider } from "./AccountHeader";
@@ -29,10 +24,8 @@ function formatProvider(provider: AccountProvider) {
 function ProviderRow({ label }: { label: string }) {
   return (
     <View style={styles.providerRow}>
-      <Text variant="body">{label}</Text>
-      <Text variant="caption" style={styles.connectedText}>
-        Connected
-      </Text>
+      <Text style={styles.providerLabel}>{label}</Text>
+      <Text style={styles.connectedText}>Connected</Text>
     </View>
   );
 }
@@ -45,149 +38,116 @@ export function AccountProviders({
   const isMobile = width < 900;
 
   const hasProviders = providers.length > 0;
-  const canManage = Boolean(onManage);
 
   return (
-    <View style={styles.card}>
-      {/* Row that collapses on mobile */}
+    <View style={styles.section}>
       <View style={[styles.row, isMobile && styles.rowMobile]}>
-        {/* Left content */}
         <View style={styles.left}>
-          <View style={styles.headerRow}>
-            <Text variant="h3">Connected accounts</Text>
-          </View>
+          <Text variant="h3" style={styles.title}>
+            Connected accounts
+          </Text>
 
           {hasProviders ? (
-            <View
-              style={[
-                styles.providersList,
-                isMobile && styles.providersListMobile,
-              ]}
-            >
+            <View style={styles.providersList}>
               {providers.map((provider) => (
-                <ProviderRow
-                  key={provider}
-                  label={formatProvider(provider)}
-                />
+                <ProviderRow key={provider} label={formatProvider(provider)} />
               ))}
             </View>
           ) : (
-            <Text variant="body" style={styles.description}>
-              No connected accounts yet.
-            </Text>
+            <Text style={styles.description}>No connected accounts yet.</Text>
           )}
 
-          <Text variant="caption" style={styles.helperText}>
+          <Text style={styles.helperText}>
             You can sign in using any connected account.
           </Text>
         </View>
 
-        {/* Action */}
-        {canManage && (
+        {/* {onManage && (
           <View style={styles.action}>
-            <Pressable
-              onPress={onManage}
-              style={[
-                styles.button,
-                isMobile && styles.buttonMobile,
-              ]}
-            >
-              <Text variant="button">Manage accounts</Text>
+            <Pressable onPress={onManage}>
+              <Text style={styles.linkText}>Manage accounts</Text>
             </Pressable>
           </View>
-        )}
+        )} */}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
+  section: {
     width: "100%",
     maxWidth: 1100,
-    marginTop: 14,
-    padding: 16,
-    borderRadius: 18,
-    backgroundColor: "rgba(255,255,255,0.55)",
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.06)",
+    alignSelf: "center",
+
+    paddingVertical: 10,
+    paddingHorizontal: 28,
+
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
+
+    marginBottom: 36,
   },
 
-  /* --- Row logic --- */
   row: {
     flexDirection: "row",
-    alignItems: "stretch",
-    gap: 16,
+    alignItems: "flex-start",
+    gap: 32,
   },
 
   rowMobile: {
     flexDirection: "column",
-    alignItems: "flex-start",
+    gap: 24,
   },
 
   left: {
     flex: 1,
-    gap: 10,
+    gap: 14,
   },
 
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  title: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
   },
 
-  /* --- Providers --- */
   providersList: {
-    marginTop: 10,
-    gap: 8,
-    maxWidth: "50%", // ✅ desktop constraint
-  },
-
-  providersListMobile: {
-    maxWidth: "100%", // ✅ mobile override
+    gap: 10,
+    marginTop: 6,
   },
 
   providerRow: {
-    width: "100%",
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 12,
-    backgroundColor: "rgba(0,0,0,0.04)",
+    alignItems: "center",
+  },
+
+  providerLabel: {
+    fontSize: 15,
+    fontWeight: "500",
+    color: theme.colors.deepForest,
   },
 
   connectedText: {
-    opacity: 0.7,
+    opacity: 0.6,
+    fontSize: 13,
   },
 
   description: {
-    marginTop: 10,
-    opacity: 0.85,
+    opacity: 0.7,
   },
 
   helperText: {
-    marginTop: 10,
-    opacity: 0.65,
+    opacity: 0.6,
+    fontSize: 13,
   },
 
-  /* --- Action alignment --- */
   action: {
-    justifyContent: "center", // vertically center button on desktop
+    justifyContent: "flex-start",
   },
 
-  button: {
-    alignSelf: "flex-start",
-    backgroundColor: theme.colors.deepForest,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 999,
-  },
-
-  buttonMobile: {
-    alignSelf: "stretch",
-    alignItems: "center",
-    marginTop: 12,
+  linkText: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
+    fontSize: 14,
   },
 });

@@ -1,13 +1,13 @@
 import { StyleSheet, View } from "react-native";
 
-import { AccountAddresses } from "../accountGlobals/AccountAddressesCard";
 import { AccountHeader } from "../accountGlobals/AccountHeader";
 import { AccountProviders } from "../accountGlobals/AccountProviders";
-import { AccountReports } from "../accountGlobals/AccountReports";
 
 import { AccountPlanCard } from "./AccountPlanCard";
 import { AccountProCreditsCard } from "./AccountProCreditsCard";
 import { AccountSecurity } from "./AccountSecurity";
+
+import { AccountAssetsSection } from "../accountGlobals/AccountAssetsSection";
 
 import type { AccountProvider } from "./AccountHeader";
 
@@ -59,15 +59,23 @@ export function AccountLayout({
         showProviders
       />
 
+      <AccountAssetsSection
+        addressCount={addressCount}
+        reportCount={reportCount}
+        onManageAddresses={onManageAddresses ?? (() => {})}
+        onViewReports={onViewReports ?? (() => {})}
+        plan="Pro"
+      />
+
       <AccountProCreditsCard proCredits={proCredits} />
 
-      <AccountAddresses
+      {/* <AccountAddresses
         count={addressCount}
         plan="Free"
         onManage={onManageAddresses}
-      />
+      /> */}
 
-      <AccountReports count={reportCount} plan="Free" onView={onViewReports} />
+      {/* <AccountReports count={reportCount} plan="Free" onView={onViewReports} /> */}
 
       <AccountPlanCard plan={plan} onUpgrade={onUpgrade} />
 

@@ -5,7 +5,7 @@ import { theme } from "../../theme";
 import { ConfirmModal } from "../UI/ConfirmModal";
 import { Text } from "../UI/Text";
 
-export interface AccountSecurityProps {
+export interface ProAccountSecurityProps {
   onLogout: () => void;
   onDeleteAccount: () => void;
   onPrivacy: () => void;
@@ -17,7 +17,7 @@ export function AccountSecurity({
   onDeleteAccount,
   onPrivacy,
   onTerms,
-}: AccountSecurityProps) {
+}: ProAccountSecurityProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   function requestDeleteAccount() {
@@ -30,24 +30,19 @@ export function AccountSecurity({
   }
 
   return (
-    <View style={styles.card}>
+    <View style={styles.section}>
       <Text variant="h3" style={styles.title}>
         Security & legal
       </Text>
 
       {/* Actions */}
       <View style={styles.actions}>
-        <Pressable onPress={onLogout} style={styles.actionRow}>
-          <Text>Log out</Text>
+        <Pressable onPress={onLogout}>
+          <Text style={styles.linkText}>Log out</Text>
         </Pressable>
 
-        <Pressable
-          onPress={requestDeleteAccount}
-          style={styles.actionRow}
-        >
-          <Text style={styles.destructiveText}>
-            Delete account
-          </Text>
+        <Pressable onPress={requestDeleteAccount}>
+          <Text style={styles.destructiveText}>Delete account</Text>
         </Pressable>
       </View>
 
@@ -57,21 +52,16 @@ export function AccountSecurity({
       {/* Legal links */}
       <View style={styles.legalRow}>
         <Pressable onPress={onPrivacy}>
-          <Text muted style={styles.legalText}>
-            Privacy policy
-          </Text>
+          <Text style={styles.legalText}>Privacy policy</Text>
         </Pressable>
 
-        <Text muted>•</Text>
+        <Text style={styles.dot}>•</Text>
 
         <Pressable onPress={onTerms}>
-          <Text muted style={styles.legalText}>
-            Terms of service
-          </Text>
+          <Text style={styles.legalText}>Terms of service</Text>
         </Pressable>
       </View>
 
-      {/* 🔴 CONFIRM DELETE MODAL */}
       <ConfirmModal
         visible={confirmOpen}
         title="Delete your account?"
@@ -86,53 +76,61 @@ export function AccountSecurity({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    maxWidth: 1100,
+  section: {
     width: "100%",
-    backgroundColor: theme.colors.subtleOnDark,
-    borderRadius: 16,
-    padding: 24,
-    gap: 16,
+    maxWidth: 1100,
+    alignSelf: "center",
 
-    shadowColor: theme.colors.neutralGrey,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.08,
-    shadowRadius: 12,
-    elevation: 3,
+    paddingVertical: 10,
+    paddingHorizontal: 28,
+
+    borderLeftWidth: 2,
+    borderLeftColor: "rgba(46,89,57,0.12)",
+
+    marginBottom: 36,
+    gap: 18,
   },
 
   title: {
-    marginBottom: 4,
+    color: theme.colors.deepForest,
+    fontWeight: "600",
   },
 
   actions: {
-    gap: 12,
+    gap: 14,
   },
 
-  actionRow: {
-    paddingVertical: 8,
+  linkText: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
+    fontSize: 14,
   },
 
   destructiveText: {
     color: theme.colors.error ?? "#B42318",
     fontWeight: "600",
+    fontSize: 14,
   },
 
   divider: {
     height: 1,
-    backgroundColor: theme.colors.neutralGrey,
-    opacity: 0.2,
-    marginVertical: 4,
+    backgroundColor: "rgba(0,0,0,0.08)",
+    marginVertical: 6,
   },
 
   legalRow: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 10,
+    gap: 12,
   },
 
   legalText: {
     fontSize: 13,
+    opacity: 0.7,
+  },
+
+  dot: {
+    opacity: 0.5,
   },
 });
