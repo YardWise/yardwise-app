@@ -34,13 +34,12 @@ export default function RecommendHeroContent() {
   return (
     <View style={styles.container}>
       <Text variant="h1" style={styles.heading}>
-        Your soil report starts with your address.
+        Start With Your Soil.{"\n"}Fix Lawn Problems at the Source.
       </Text>
 
       <Text style={styles.subtext}>
-        YardWise builds a location-specific soil profile using publicly
-        available soil and environmental data. Enter your address to generate
-        your recommendation.
+        YardWise analyzes real soil data beneath your address to explain why
+        your lawn behaves the way it does and what to do next.
       </Text>
 
       <View style={styles.inputRow}>
@@ -51,13 +50,13 @@ export default function RecommendHeroContent() {
           onSubmit={onSubmit}
         />
 
-        <Button 
-          title="Check Your Soil" 
-          onPress={handleButtonPress} 
+        <Button
+          title="Check Your Soil"
+          onPress={handleButtonPress}
           analyticsEvent="cta_click"
           analyticsParams={{
             cta: "check_your_soil",
-            location: "Home",
+            location: "CTA Landing Page",
             intent: "soil_recommendation",
           }}
         />

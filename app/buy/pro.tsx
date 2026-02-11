@@ -1,18 +1,16 @@
 import { useFocusEffect, useRouter } from "expo-router";
-import Head from 'expo-router/head';
+import Head from "expo-router/head";
 import { useCallback } from "react";
-import {
-  Pressable,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import { useAuth } from "../../src/auth/AuthContext";
 import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
 import { checkoutProSubscription } from "../../src/services/creditApi";
+
+import { useEffect } from "react";
+import { trackEvent } from "../../src/services/analytics";
 
 export default function BuyProSubscriptionPage() {
   const router = useRouter();
@@ -27,37 +25,49 @@ export default function BuyProSubscriptionPage() {
       if (!user) {
         router.replace("/login");
       }
-    }, [user])
+    }, [user]),
   );
 
   if (!user) {
     return null;
   }
 
+  useEffect(() => {
+    if (!user) return;
+
+    trackEvent("checkout_started", {
+      plan: "pro_subscription",
+      billing: "recurring",
+      price: 15,
+      currency: "USD",
+      source: "buy_pro_subscription_page",
+    });
+  }, [user]);
+
   return (
     <>
       <Head>
         <title>Yardwise — Pro Subscription</title>
-        <meta name="description" content="Unlock YardWise Pro for advanced soil metrics, seasonal scheduling, and priority support." />
+        <meta
+          name="description"
+          content="Unlock YardWise Pro for advanced soil metrics, seasonal scheduling, and priority support."
+        />
       </Head>
-      <View
-        style={[
-          styles.container,
-          isMobile && { paddingTop: 90 },
-        ]}
-      >
+      <View style={[styles.container, isMobile && { paddingTop: 90 }]}>
         <View style={styles.header}>
           <Text variant="h2">Upgrade to Pro</Text>
           <Text variant="body" style={styles.subtitle}>
-            The Pro Subscription unlocks unlimited advanced reports, exports, and
-            insights across all your properties.
+            The Pro Subscription unlocks unlimited advanced reports, exports,
+            and insights across all your properties.
           </Text>
         </View>
 
         <View style={styles.card}>
           <Text variant="h3">Pro Subscription</Text>
 
-          <Text variant="h2" style={styles.price}>$15</Text>
+          <Text variant="h2" style={styles.price}>
+            $15
+          </Text>
           <Text variant="caption" style={styles.priceSub}>
             per month
           </Text>
@@ -88,7 +98,6 @@ export default function BuyProSubscriptionPage() {
     </>
   );
 }
-
 
 /* ---------------- Styles ---------------- */
 

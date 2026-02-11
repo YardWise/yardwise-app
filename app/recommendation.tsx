@@ -1,7 +1,9 @@
 // app/recommendation.tsx
 import { router, useLocalSearchParams } from "expo-router";
 import Head from "expo-router/head";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+
+import { trackEvent } from "../src/services/analytics";
 
 import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
@@ -49,6 +51,8 @@ export default function RecommendationScreen() {
     [step, shouldPromptAuth],
   );
 
+  const hasTrackedCompletion = useRef(false);
+
   useEffect(() => {
     if (!raw) router.replace("/");
   }, [raw]);
@@ -60,7 +64,7 @@ export default function RecommendationScreen() {
 
     async function run() {
       try {
-        console.log("📡 [Recommendation] Sending payload:", context);
+        // console.log("📡 [Recommendation] Sending payload:", context);
 
         const result = await fetchRecommendation({
           address: context.address,
@@ -73,10 +77,10 @@ export default function RecommendationScreen() {
 
         if (cancelled) return;
 
-        console.log("✅ [Recommendation] Engine result received");
+        // console.log("✅ [Recommendation] Engine result received");
 
         // 1) Cache locally (write-only)
-        console.log("💾 [Cache] Saving recommendation to local cache");
+        // console.log("💾 [Cache] Saving recommendation to local cache");
         await saveCachedRecommendation({
           recommendationId,
           createdAt: Date.now(),
@@ -84,7 +88,7 @@ export default function RecommendationScreen() {
           address: context.address,
           payload: result,
         });
-        console.log("✅ [Cache] Recommendation cached");
+        // console.log("✅ [Cache] Recommendation cached");
 
         // 2) Attempt save to account (auth probe)
         try {
@@ -118,6 +122,21 @@ export default function RecommendationScreen() {
       cancelled = true;
     };
   }, [step]);
+
+  useEffect(() => {
+    if (step !== "results" || !data || hasTrackedCompletion.current) return;
+
+    trackEvent("recommendation_completed", {
+      recommendation_id: recommendationId,
+      address: context.address,
+      lawn_stage: context.lawnStage,
+      grass_type: context.grassType,
+      primary_goal: context.primaryGoal,
+      time_horizon: context.timeHorizon,
+    });
+
+    hasTrackedCompletion.current = true;
+  }, [step, data]);
 
   return (
     <>

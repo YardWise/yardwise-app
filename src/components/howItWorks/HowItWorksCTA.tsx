@@ -9,7 +9,6 @@ function handleStartSoilCheck() {
   router.push("/recommend");
 }
 
-
 export default function HowItWorksCTA({ onPress }: { onPress?: () => void }) {
   return (
     <View style={styles.wrapper}>
@@ -18,16 +17,16 @@ export default function HowItWorksCTA({ onPress }: { onPress?: () => void }) {
       </Text>
 
       <Text style={styles.body}>
-        Enter your address to view your soil profile and understand what actually
-        works for your lawn.
+        Enter your address to view your soil profile and understand what
+        actually works for your lawn.
       </Text>
 
       <View style={styles.buttonRow}>
-        <Button 
-          style={ styles.buttonDark } 
-          title="Check Your Soil"  
-          onPress={handleStartSoilCheck} 
-          analyticsEvent="cta_click"
+        <Button
+          style={styles.buttonDark}
+          title="Check Your Soil"
+          onPress={handleStartSoilCheck}
+          analyticsEvent="rec_cta_click"
           analyticsParams={{
             cta: "check_your_soil",
             location: "How It Works",

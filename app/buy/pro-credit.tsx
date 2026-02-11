@@ -1,6 +1,6 @@
 import { useFocusEffect, useRouter } from "expo-router";
 import Head from "expo-router/head";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import {
   StyleSheet,
   TouchableOpacity,
@@ -12,6 +12,7 @@ import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
 import { checkoutProCredit } from "../../src/services/creditApi";
+import { trackEvent } from "../../src/services/analytics/analytics";
 
 export default function BuyProCreditPage() {
   const router = useRouter();
@@ -32,6 +33,18 @@ export default function BuyProCreditPage() {
   if (!user) {
     return null;
   }
+
+  useEffect(() => {
+    if (!user) return;
+
+    trackEvent("checkout_started", {
+      plan: "pro_report",
+      billing: "one_time",
+      price: 19,
+      currency: "USD",
+      source: "buy_pro_credit_page",
+    });
+  }, [user]);
 
   /* ---------------- Render ---------------- */
 
