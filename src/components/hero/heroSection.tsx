@@ -197,7 +197,8 @@ export default function HeroSection({
               loop
               muted
               playsInline
-              preload="none"
+              autoPlay
+              preload="auto"
               style={{
                 width: "100%",
                 maxWidth: 480,
