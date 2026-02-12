@@ -63,42 +63,53 @@ export default function Root({ children }: { children: React.ReactNode }) {
 
         <meta property="fb:app_id" content="YardWise" />
 
-        {/* Google Analytics bootstrap */}
-        <script
-          async
-          src="https://www.googletagmanager.com/gtag/js?id=G-9G05QCHMWD"
-        />
-
+        {/* ---------------- ANALYTICS GUARD ---------------- */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', 'G-9G05QCHMWD', { send_page_view: false });
+              (function() {
+                try {
+                  if (localStorage.getItem("internal_user") === "true") {
+                    console.log("Internal user detected — analytics disabled");
+                    return;
+                  }
+
+                  /* ---------------- GOOGLE ANALYTICS ---------------- */
+
+                  var gaScript = document.createElement("script");
+                  gaScript.async = true;
+                  gaScript.src = "https://www.googletagmanager.com/gtag/js?id=G-9G05QCHMWD";
+                  document.head.appendChild(gaScript);
+
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  window.gtag = gtag;
+
+                  gtag('js', new Date());
+                  gtag('config', 'G-9G05QCHMWD', { send_page_view: false });
+
+                  /* ---------------- META PIXEL ---------------- */
+
+                  !function(f,b,e,v,n,t,s)
+                  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+                  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+                  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+                  n.queue=[];t=b.createElement(e);t.async=!0;
+                  t.src=v;s=b.getElementsByTagName(e)[0];
+                  s.parentNode.insertBefore(t,s)}(window, document,'script',
+                  'https://connect.facebook.net/en_US/fbevents.js');
+
+                  fbq('init', '${META_PIXEL_ID}');
+                  fbq('track', 'PageView');
+
+                } catch (e) {
+                  console.error("Analytics initialization error:", e);
+                }
+              })();
             `,
           }}
         />
-
-        {/* ---------------- META PIXEL ---------------- */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              !function(f,b,e,v,n,t,s)
-              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-              n.queue=[];t=b.createElement(e);t.async=!0;
-              t.src=v;s=b.getElementsByTagName(e)[0];
-              s.parentNode.insertBefore(t,s)}(window, document,'script',
-              'https://connect.facebook.net/en_US/fbevents.js');
-
-              fbq('init', '${META_PIXEL_ID}');
-              fbq('track', 'PageView');
-            `,
-          }}
-        />
-        {/* -------------- END META PIXEL -------------- */}
+        {/* -------------- END ANALYTICS GUARD -------------- */}
 
         {/* PRELOAD VARIABLE FONT */}
         <link

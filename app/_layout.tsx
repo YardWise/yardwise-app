@@ -30,16 +30,24 @@ export default function RootLayout() {
 
   const pathname = usePathname();
 
+  const isInternalUser = () => {
+    if (Platform.OS !== "web") return false;
+    return localStorage.getItem("internal_user") === "true";
+  };
+
   useEffect(() => {
+    if (isInternalUser()) return;
     initAnalytics();
   }, []);
 
   useEffect(() => {
+    if (isInternalUser()) return;
     trackPageView(pathname);
   }, [pathname]);
 
   useEffect(() => {
     if (Platform.OS !== "web") return;
+    if (isInternalUser()) return;
     const w = window as any;
     if (typeof w.fbq === "function") w.fbq("track", "PageView");
   }, [pathname]);
@@ -62,6 +70,7 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
+    if (isInternalUser()) return;
     initAnalytics();
     initClarity();
   }, []);
