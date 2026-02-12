@@ -11,6 +11,7 @@ import { checkoutProSubscription } from "../../src/services/creditApi";
 
 import { useEffect } from "react";
 import { trackEvent } from "../../src/services/analytics";
+import { trackMetaEvent } from "../../src/services/analytics/meta";
 
 export default function BuyProSubscriptionPage() {
   const router = useRouter();
@@ -41,6 +42,17 @@ export default function BuyProSubscriptionPage() {
       price: 15,
       currency: "USD",
       source: "buy_pro_subscription_page",
+    });
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    trackMetaEvent("ViewContent", {
+      content_name: "Pro Subscription Checkout",
+      content_category: "Subscription",
+      value: 15,
+      currency: "USD",
     });
   }, [user]);
 
