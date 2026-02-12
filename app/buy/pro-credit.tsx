@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   /* ---------- Trust Section ---------- */
 
   trustWrapper: {
-    marginTop: 50,
+    marginTop: 30,
     paddingTop: 40,
     paddingBottom: 40,
     borderTopWidth: 1,
