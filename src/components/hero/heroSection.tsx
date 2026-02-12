@@ -164,7 +164,7 @@ export default function HeroSection({
                 zIndex: isMobile ? 1 : 10,
                 pointerEvents: dropdownOpen && isMobile ? "none" : "auto",
                 alignSelf: isMobile ? "stretch" : "center",
-                marginBottom: isMobile ? 0 : 55,
+                marginBottom: isMobile ? 40 : 55,
               }}
             >
               <Button
