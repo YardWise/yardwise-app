@@ -1,5 +1,7 @@
 import axios from "axios";
 import { Linking, Platform } from "react-native";
+import { trackEvent } from "./analytics";
+import { trackMetaEvent } from "./analytics/meta";
 import { getAccessToken } from "./tokenStorage";
 
 const API_BASE =
@@ -34,8 +36,22 @@ export async function checkoutProCredit() {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+    },
   );
+
+  trackEvent("checkout_clicked", {
+    plan: "pro_report",
+    billing: "one_time",
+    price: 19,
+    currency: "USD",
+  });
+
+  trackMetaEvent("InitiateCheckout", {
+    value: 19,
+    currency: "USD",
+    content_name: "Pro Credit",
+    content_type: "product",
+  });
 
   await redirectToCheckout(res.data.url);
 }
@@ -55,8 +71,22 @@ export async function checkoutProSubscription() {
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+    },
   );
+
+  trackEvent("checkout_clicked", {
+    plan: "pro_subscription",
+    billing: "recurring",
+    price: 15,
+    currency: "USD",
+  });
+
+  trackMetaEvent("InitiateCheckout", {
+    value: 15,
+    currency: "USD",
+    content_name: "Pro Subscription",
+    content_type: "subscription",
+  });
 
   await redirectToCheckout(res.data.url);
 }

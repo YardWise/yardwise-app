@@ -9,6 +9,8 @@ import { ConfirmModal } from "../src/components/UI/ConfirmModal";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
 
+import { trackMetaEvent } from "../src/services/analytics/meta";
+
 import { useAuth } from "../src/auth/AuthContext";
 import {
   getAccountSummary,
@@ -52,6 +54,14 @@ export default function PricingPage() {
     }
     action();
   };
+
+  /* ---------------- Analytics ---------------- */
+  useEffect(() => {
+    trackMetaEvent("ViewContent", {
+      content_name: "Pricing Page",
+      content_category: "Monetization",
+    });
+  }, []);
 
   /* ---------------- Derived Entitlement ---------------- */
 

@@ -11,8 +11,9 @@ import { useAuth } from "../../src/auth/AuthContext";
 import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
 import { Text } from "../../src/components/UI/Text";
-import { checkoutProCredit } from "../../src/services/creditApi";
 import { trackEvent } from "../../src/services/analytics/analytics";
+import { trackMetaEvent } from "../../src/services/analytics/meta";
+import { checkoutProCredit } from "../../src/services/creditApi";
 
 export default function BuyProCreditPage() {
   const router = useRouter();
@@ -43,6 +44,17 @@ export default function BuyProCreditPage() {
       price: 19,
       currency: "USD",
       source: "buy_pro_credit_page",
+    });
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    trackMetaEvent("ViewContent", {
+      content_name: "Pro Credit Checkout",
+      content_category: "One-Time Purchase",
+      value: 19,
+      currency: "USD",
     });
   }, [user]);
 
