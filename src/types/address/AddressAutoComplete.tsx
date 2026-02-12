@@ -6,6 +6,7 @@ import React, {
 } from "react";
 import { Platform } from "react-native";
 import { trackEvent } from "../../services/analytics";
+import { trackMetaEvent } from "../../services/analytics/meta";
 
 type Props = {
   address: string;
@@ -95,7 +96,13 @@ export const AddressAutoComplete = forwardRef<
 
         trackEvent("recommendation_started", {
           entry_point: "autocomplete",
-          device: "desktop", // autocomplete is web-only
+          device: "desktop",
+          method: "google_places",
+        });
+
+        trackMetaEvent("Search", {
+          content_category: "Soil Recommendation",
+          entry_point: "autocomplete",
           method: "google_places",
         });
 

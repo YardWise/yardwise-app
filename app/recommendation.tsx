@@ -4,6 +4,7 @@ import Head from "expo-router/head";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 
 import { trackEvent } from "../src/services/analytics";
+import { trackMetaEvent } from "../src/services/analytics/meta";
 
 import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
@@ -133,6 +134,11 @@ export default function RecommendationScreen() {
       grass_type: context.grassType,
       primary_goal: context.primaryGoal,
       time_horizon: context.timeHorizon,
+    });
+
+    trackMetaEvent("ViewContent", {
+      content_name: "Lawn Recommendation",
+      content_category: "Soil Report",
     });
 
     hasTrackedCompletion.current = true;
