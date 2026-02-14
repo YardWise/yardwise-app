@@ -6,7 +6,18 @@ import { AddressAutoComplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
 
-export default function RecommendHeroContent() {
+interface HeroCopy {
+  heading: string;
+  subtext: string;
+  buttonText: string;
+  variant: string;
+}
+
+interface Props {
+  copy: HeroCopy;
+}
+
+export default function RecommendHeroContent({ copy }: Props) {
   const router = useRouter();
 
   // Local state – this component owns the flow
@@ -34,13 +45,10 @@ export default function RecommendHeroContent() {
   return (
     <View style={styles.container}>
       <Text variant="h1" style={styles.heading}>
-        Start With Your Soil.{"\n"}Fix Lawn Problems at the Source.
+        {copy.heading}
       </Text>
 
-      <Text style={styles.subtext}>
-        YardWise analyzes real soil data beneath your address to explain why
-        your lawn behaves the way it does and what to do next.
-      </Text>
+      <Text style={styles.subtext}>{copy.subtext}</Text>
 
       <View style={styles.inputRow}>
         <AddressAutoComplete
@@ -51,13 +59,14 @@ export default function RecommendHeroContent() {
         />
 
         <Button
-          title="Check Your Soil"
+          title={copy.buttonText}
           onPress={handleButtonPress}
           analyticsEvent="cta_click"
           analyticsParams={{
-            cta: "check_your_soil",
+            cta: copy.buttonText,
             location: "CTA Landing Page",
-            intent: "soil_recommendation",
+            intent: "low_intent_fb",
+            variant: copy.variant,
           }}
         />
       </View>
@@ -72,7 +81,7 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   heading: {
-    marginBottom: 16,
+    marginBottom: 8,
   },
   subtext: {
     marginBottom: 28,
