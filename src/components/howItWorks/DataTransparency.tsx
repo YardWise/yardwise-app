@@ -26,7 +26,7 @@ export default function DataTransparencySection() {
       </Text>
 
       {/* Pillars Section */}
-      <View style={styles.dataSection}>
+      <View id="data" style={styles.dataSection}>
         <View style={styles.pillarsContainer}>
           <View
             style={[
