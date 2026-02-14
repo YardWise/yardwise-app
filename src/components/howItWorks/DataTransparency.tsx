@@ -1,9 +1,15 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
 export default function DataTransparencySection() {
+  const { width } = useWindowDimensions();
+
+  const isTablet = width <= 1100 && width > 700;
+  const isMobile = width <= 700;
+
   return (
     <View style={styles.wrapper}>
       {/* Headline */}
@@ -13,45 +19,61 @@ export default function DataTransparencySection() {
 
       {/* Body */}
       <Text style={styles.body}>
-        YardWise doesn’t rely on assumptions or generic lawn advice.{"\n"}
-        Every recommendation starts with publicly available soil, land, and
-        environmental data tied to your address, the same kinds of records
-        used by universities and public agencies.
+        YardWise doesn’t rely on assumptions or generic advice. {"\n"}
+        Every recommendation begins with publicly available soil, land, and
+        environmental data tied directly to your address. These are the same
+        kinds of records used by universities and public agencies.
       </Text>
 
-      {/* Pillars */}
-      <View style={styles.pillarsRow}>
-        <Pillar
-          title="Where the data comes from"
-          items={[
-            "Nationwide soil and land records",
-            "Environmental and climate data",
-            "Geographic information tied to your location",
-          ]}
-        />
+      {/* Pillars Section */}
+      <View id="data" style={styles.dataSection}>
+        <View style={styles.pillarsContainer}>
+          <View
+            style={[
+              styles.pillarsRow,
+              isTablet && styles.pillarsRowTablet,
+              isMobile && styles.pillarsRowMobile,
+            ]}
+          >
+            <Pillar
+              title="Data Sources"
+              type="positive"
+              items={[
+                "USDA SSURGO soil survey data",
+                "USDA pedon and soil characterization datasets",
+                "ISRIC SoilGrids global soil data",
+                "NOAA and national climate datasets",
+                "USGS geographic and land data",
+              ]}
+            />
 
-        <Pillar
-          title="How it’s used"
-          items={[
-            "Your address is matched to the soil beneath it",
-            "Soil characteristics are evaluated in context",
-            "Signals are translated into clear, practical guidance",
-          ]}
-        />
+            <Pillar
+              title="How it’s used"
+              type="process"
+              items={[
+                "Your address is matched to the soil beneath it",
+                "Soil characteristics are evaluated in context",
+                "Signals are translated into clear, practical guidance",
+              ]}
+            />
 
-        <Pillar
-          title="What it’s not"
-          items={[
-            "No soil test kits",
-            "No product upsells",
-            "No paid recommendations",
-          ]}
-        />
+            <Pillar
+              title="What it’s not"
+              type="negative"
+              items={[
+                "No soil test kits",
+                "No product upsells",
+                "No paid recommendations",
+              ]}
+            />
+          </View>
+        </View>
       </View>
 
       {/* Closing */}
       <Text style={styles.closing}>
-        We focus on helping you understand your lawn so you can make informed decisions with confidence.
+        We focus on helping you understand your lawn so you can make informed
+        decisions with confidence.
       </Text>
 
       {/* Minimal separator */}
@@ -63,26 +85,47 @@ export default function DataTransparencySection() {
 }
 
 /* ───────────────────────────────────────────────
-   Pillar
+   Pillar Component
 ─────────────────────────────────────────────── */
 
 function Pillar({
   title,
   items,
+  type,
 }: {
   title: string;
   items: string[];
+  type: "positive" | "negative" | "process";
 }) {
+  const getIcon = () => {
+    if (type === "positive") return "check-circle-outline";
+    if (type === "negative") return "close-circle-outline";
+    return "arrow-right-circle-outline";
+  };
+
+  const getIconColor = () => {
+    if (type === "positive") return "#A8D5A2";
+    if (type === "negative") return "#F2A6A6";
+    return "#E3E8E0";
+  };
+
   return (
     <View style={styles.pillar}>
       <Text variant="h3" style={styles.pillarTitle}>
         {title}
       </Text>
+      <View style={styles.titleDivider} />
 
       {items.map((item) => (
-        <Text key={item} style={styles.item}>
-          {item}
-        </Text>
+        <View key={item} style={styles.itemRow}>
+          <MaterialCommunityIcons
+            name={getIcon()}
+            size={18}
+            color={getIconColor()}
+            style={styles.icon}
+          />
+          <Text style={styles.item}>{item}</Text>
+        </View>
       ))}
     </View>
   );
@@ -95,7 +138,6 @@ function Pillar({
 const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
-    maxWidth: 900,
     alignSelf: "center",
     paddingTop: 120,
     paddingHorizontal: 24,
@@ -117,26 +159,79 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 
+  dataSection: {
+    backgroundColor: theme.colors.deepForest,
+    paddingVertical: 70,
+    paddingHorizontal: 40,
+    borderRadius: 16,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(255,255,255,0.08)",
+    width: "100%",
+    maxWidth: 1100,
+    alignSelf: "center",
+  },
+
+  pillarsContainer: {
+    width: "100%",
+    maxWidth: 1000,
+    alignSelf: "center",
+  },
+
+  /* DESKTOP */
   pillarsRow: {
     flexDirection: "row",
-    justifyContent: "center", // ✅ fixed typo
-    gap: 20,
+    justifyContent: "center",
+    alignItems: "flex-start",
     flexWrap: "wrap",
+    gap: 80,
+  },
+
+  /* TABLET: two columns, left aligned */
+  pillarsRowTablet: {
+    justifyContent: "flex-start",
+    gap: 60,
+  },
+
+  /* MOBILE: single column */
+  pillarsRowMobile: {
+    flexDirection: "column",
+    gap: 50,
   },
 
   pillar: {
-    width: 240,
+    width: 280,
   },
 
   pillarTitle: {
-    marginBottom: 16,
-    color: theme.colors.textPrimary,
+    marginBottom: 24,
+    color: "#FFFFFF",
+    fontWeight: "800",
+    fontSize: 20,
+    letterSpacing: 0.3,
+  },
+
+  titleDivider: {
+    width: 50,
+    height: 2,
+    backgroundColor: "rgba(255,255,255,0.18)",
+    marginBottom: 20,
+  },
+
+  itemRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginBottom: 12,
+  },
+
+  icon: {
+    marginRight: 10,
+    marginTop: 2,
   },
 
   item: {
-    marginBottom: 8,
+    flex: 1,
     lineHeight: 22,
-    color: theme.colors.textSecondary,
+    color: "#E3E8E0",
   },
 
   closing: {

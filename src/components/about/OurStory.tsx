@@ -1,10 +1,6 @@
+import { Link } from "expo-router";
 import React from "react";
-import {
-  Image,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { theme } from "../../theme";
 import { spacing } from "../../theme/spacing";
@@ -41,20 +37,25 @@ export default function OurStory() {
         {/* RIGHT COLUMN — COPY */}
         <View style={styles.rightColumn}>
           <Text style={styles.textModifications}>
-            YardWise began with a common problem: having a lawn for the first time
-            and not knowing what to do with it.
+            YardWise began with a common problem: having a lawn for the first
+            time and not knowing what to do with it.
           </Text>
 
           <Text style={styles.textModifications}>
-            When I became a homeowner, I quickly realized how little clear, trustworthy guidance existed for lawn care. 
-            Most advice online was generic. Recommendations assumed the same conditions everywhere. 
-            There was no reliable place to learn how to care for a lawn based on where you actually live, your soil, your climate, and your real constraints.
+            When I became a homeowner, I quickly realized how little clear,
+            trustworthy guidance existed for lawn care. Most advice online was
+            generic. Recommendations assumed the same conditions everywhere.
+            There was no reliable place to learn how to care for a lawn based on
+            where you actually live, your soil, your climate, and your real
+            constraints.
           </Text>
 
           <Text style={styles.textModifications}>
-            At the same time, I was surrounded by family members who worked in landscaping. 
-            I heard about the challenges they faced every day. Inconsistent results. Conflicting guidance. 
-            Homeowners making decisions without understanding the conditions beneath their lawns. The work was real, hands on, and often undervalued.
+            At the same time, I was surrounded by family members who worked in
+            landscaping. I heard about the challenges they faced every day.
+            Inconsistent results. Conflicting guidance. Homeowners making
+            decisions without understanding the conditions beneath their lawns.
+            The work was real, hands on, and often undervalued.
           </Text>
 
           <Text style={styles.textModifications}>
@@ -62,12 +63,27 @@ export default function OurStory() {
           </Text>
 
           <Text style={styles.textModifications}>
-            Not by replacing professionals. Not by pushing products. But by translating trusted public information into clear, practical understanding. 
-            So homeowners can make better decisions, and the people who care for lawns can work from a foundation of real information.
+            Not by replacing professionals. Not by pushing products. But by
+            translating trusted public information into clear, practical
+            understanding. So homeowners can make better decisions, and the
+            people who care for lawns can work from a foundation of real
+            information.
           </Text>
 
           <Text style={styles.textModifications}>
-            That is where YardWise started. And it is what we continue to focus on today.
+            That is where YardWise started. And it is what we continue to focus
+            on today.
+          </Text>
+
+          <Text style={styles.textModifications}>
+            Today, YardWise analyzes{" "}
+            <Link href="/how-it-works#data" asChild>
+              <Text style={styles.linkText}>
+                official USDA soil survey and environmental datasets
+              </Text>
+            </Link>{" "}
+            across all 50 states, including Alaska and Puerto Rico, to deliver
+            location-specific lawn guidance.
           </Text>
         </View>
       </View>
@@ -128,7 +144,12 @@ const styles = StyleSheet.create({
     width: "100%", // ensures full width on mobile
   },
 
-  /* ✅ Typography intentionally NOT modified */
+  linkText: {
+    color: theme.colors.deepForest,
+    textDecorationLine: "underline",
+    fontWeight: "600",
+  },
+
   textModifications: {
     marginBottom: theme.spacing.xl,
     // color: colors.text,
@@ -147,4 +168,3 @@ const styles = StyleSheet.create({
     opacity: 0.25,
   },
 });
-

@@ -26,32 +26,32 @@ export default function HowItWorksHero() {
       <View style={[styles.stepsRow, isMobile && styles.stepsRowMobile]}>
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-1.transparent.png")}
-          title="Find Your Soil Data"
-          desc="We match your address to nationally maintained soil and environmental datasets."
+          title="We Locate Your Soil"
+          desc="Enter your address and we match it to nationally maintained soil and environmental datasets."
           isMobile={isMobile}
           showArrow
         />
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-2-transparent.png")}
-          title="Understand Your Conditions"
-          desc="YardWise evaluates texture, drainage, horizons, organic matter, and climate context."
+          title="We Analyze the Conditions"
+          desc="Texture, drainage, organic matter, and climate are evaluated to understand how your soil behaves."
           isMobile={isMobile}
           showArrow
         />
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-3-transparent.png")}
-          title="See What Your Soil Supports"
-          desc="Raw data is translated into a clear soil profile that explains what your lawn can support."
+          title="We Factor In Your Goals"
+          desc="Tell us your lawn type, priorities, and timeline so recommendations match your intent — not generic advice."
           isMobile={isMobile}
           showArrow
         />
 
         <Step
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-4-transparent.png")}
-          title="Get Guidance That Fits"
-          desc="Only recommendations that fit your soil. Never generic advice."
+          title="You Get Soil-Specific Guidance"
+          desc="A clear, personalized lawn plan built around your exact soil and goals."
           isMobile={isMobile}
         />
       </View>
