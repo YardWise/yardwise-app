@@ -6,8 +6,24 @@ import WhatHappensNext from "./WhatHappensNext";
 const OWL_IMAGE_DESKTOP = require("../../../assets/images/recommend/yardwise-owl-rec-v2.png");
 const OWL_IMAGE_MOBILE = require("../../../assets/images/recommend/yardwise-owl-searching-rec.png");
 
+interface HeroCopy {
+  heading: string;
+  subtext: string;
+  buttonText: string;
+  variant: string;
+}
 
-export default function RecommendHeroLayout() {
+interface Props {
+  copy: HeroCopy;
+  showImage?: boolean;
+  showSteps?: boolean;
+}
+
+export default function RecommendHeroLayout({
+  copy,
+  showImage = true,
+  showSteps = true,
+}: Props) {
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
   const isWeb = Platform.OS === "web";
@@ -23,33 +39,37 @@ export default function RecommendHeroLayout() {
       : null;
 
   return (
-    <View
-      style={[
-        styles.container,
-        isMobile && styles.containerMobile,
-      ]}
-    >
-      <View style={[styles.grid, isMobile && styles.gridMobile]}>
+    <View style={[styles.container, isMobile && styles.containerMobile]}>
+      <View
+        style={[
+          styles.grid,
+          isMobile && styles.gridMobile,
+          !showImage && styles.gridNoImage,
+        ]}
+      >
         {/* LEFT */}
-        <View style={[styles.leftColumn, isMobile && styles.leftColumnMobile]}>
-          <RecommendHeroContent />
-          <WhatHappensNext />
-        </View>
-
-        {/* RIGHT */}
         <View
           style={[
-            styles.rightColumn,
-            isMobile && styles.rightColumnMobile,
+            styles.leftColumn,
+            isMobile && styles.leftColumnMobile,
+            !showImage && styles.leftColumnFull,
           ]}
         >
-          <View style={styles.imageWrapper}>
-            <ClippedImage
-              source={imageSource}
-              style={webClip}   // ✅ null on mobile
-            />
-          </View>
+          <RecommendHeroContent copy={copy} />
+
+          {showSteps && <WhatHappensNext />}
         </View>
+
+        {/* RIGHT (optional image) */}
+        {showImage && (
+          <View
+            style={[styles.rightColumn, isMobile && styles.rightColumnMobile]}
+          >
+            <View style={styles.imageWrapper}>
+              <ClippedImage source={imageSource} style={webClip} />
+            </View>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -62,7 +82,7 @@ const styles = StyleSheet.create({
   },
 
   containerMobile: {
-    paddingTop: 90,
+    paddingTop: 20,
   },
 
   grid: {
@@ -80,6 +100,10 @@ const styles = StyleSheet.create({
     gap: 32,
   },
 
+  gridNoImage: {
+    justifyContent: "center",
+  },
+
   leftColumn: {
     width: 520,
   },
@@ -88,13 +112,17 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 
+  leftColumnFull: {
+    width: "100%",
+    maxWidth: 680,
+  },
+
   rightColumn: {
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
   },
 
-  // ✅ MOBILE FIX (mirrors AboutHero)
   rightColumnMobile: {
     width: "100%",
     alignItems: "center",
@@ -105,5 +133,3 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
   },
 });
-
-

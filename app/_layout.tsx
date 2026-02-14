@@ -5,7 +5,7 @@ import {
   Inter_900Black,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { Stack, usePathname } from "expo-router";
+import { Stack, usePathname, useSegments } from "expo-router";
 import { useEffect } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
@@ -17,6 +17,10 @@ import { installGoogleAutocompleteHack } from "../src/styles/googleAutocompleteH
 import { ThemeProvider } from "../src/theme/ThemeProvider";
 
 export default function RootLayout() {
+  const segments = useSegments();
+  // If first segment is "(landing)"
+  const isLanding = segments[0] === "(landing)";
+
   const isWeb = Platform.OS === "web";
 
   if (!isWeb) {
@@ -79,7 +83,7 @@ export default function RootLayout() {
     <AuthProvider>
       <ThemeProvider>
         <View style={styles.root}>
-          <NavBar />
+          {!isLanding && <NavBar />}
           <Stack
             screenOptions={{
               headerShown: false,
