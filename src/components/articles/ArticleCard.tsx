@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -9,6 +9,7 @@ interface ArticleItem {
   excerpt: string;
   href: string;
   date?: string;
+  coverImage?: string;
 }
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
 }
 
 export default function ArticleCard({ item }: Props) {
-  const { title, excerpt, href, date } = item;
+  const { title, excerpt, href, date, coverImage } = item;
 
   return (
     <Pressable
@@ -27,6 +28,14 @@ export default function ArticleCard({ item }: Props) {
         pressed && styles.pressed,
       ]}
     >
+      {coverImage && (
+        <Image
+          source={{ uri: coverImage }}
+          style={styles.image}
+          resizeMode="cover"
+        />
+      )}
+
       <View style={styles.content}>
         <Text variant="h3" style={styles.title}>
           {title}
@@ -36,58 +45,81 @@ export default function ArticleCard({ item }: Props) {
           {excerpt}
         </Text>
 
-        {date && (
-          <Text variant="caption" style={styles.meta}>
-            {date}
-          </Text>
-        )}
-      </View>
+        <View style={styles.footerRow}>
+          {date && (
+            <Text variant="caption" style={styles.meta}>
+              {date}
+            </Text>
+          )}
 
-      <Text style={styles.arrow}>→</Text>
+          <Text style={styles.arrow}>→</Text>
+        </View>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
-    padding: 20,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
+    overflow: "hidden",
+    flexDirection: "column",
     transitionDuration: "150ms",
   },
+
   hovered: {
     borderColor: theme.colors.deepForest,
     backgroundColor: theme.colors.surfaceHover,
-    transform: [{ translateY: -1 }],
+    transform: [{ translateY: -2 }],
+    shadowColor: "#000",
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
   },
+
   pressed: {
-    opacity: 0.92,
+    opacity: 0.96,
   },
+
+  image: {
+    width: "100%",
+    height: 180,
+  },
+
   content: {
-    flex: 1,
-    gap: 8,
-    paddingRight: 12,
+    padding: 20,
+    gap: 12,
   },
+
   title: {
     color: theme.colors.deepForest,
+    lineHeight: 24,
   },
+
   subtitle: {
     color: theme.colors.text,
     opacity: 0.85,
     lineHeight: 22,
   },
+
+  footerRow: {
+    marginTop: 8,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
   meta: {
-    marginTop: 4,
     color: theme.colors.muted,
   },
+
   arrow: {
     color: theme.colors.deepForest,
     fontSize: 18,
-    opacity: 0.6,
+    opacity: 0.5,
+    transitionDuration: "150ms",
   },
 });
