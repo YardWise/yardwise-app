@@ -14,8 +14,9 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
     <View style={{ gap: spacing.md }}>
       {/* INTRO / PURPOSE */}
       <Text muted>
-        This YardWise report analyzes your lawn using location-based soil data,
-        regional climate patterns, and known soil behavior for your area.
+        This report analyzes soil structure, climate patterns, and known
+        regional behavior to explain what’s influencing lawn growth in your
+        area.
       </Text>
 
       {/* SUMMARY */}
@@ -24,24 +25,10 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
           <Text>Report Address: </Text>
           <Text muted>{geocode?.formatted}</Text>
         </View>
-        {/* <View style={{ flexDirection: "row", alignItems: "center", marginTop: spacing.xs }}>
-          <View
-            style={{
-              width: 6,
-              height: 6,
-              borderRadius: 3,
-              backgroundColor: theme.colors.moss,
-              marginRight: 6,
-            }}
-          />
-          <Text muted style={{ fontSize: 13 }}>
-            Pro Report
-          </Text>
-        </View> */}
       </ReportSection>
 
       {/* CONFIDENCE */}
-      <ReportSection title="Recommendation Confidence">
+      <ReportSection title="How This Report Is Built">
         {isPro ? (
           <>
             <Text muted style={{ marginBottom: spacing.sm }}>
@@ -51,67 +38,69 @@ export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
 
             <Text muted>
               This Pro report uses YardWise’s full soil resolution pipeline to
-              deliver narrowed recommendations based on verified soil behavior
-              and site-specific constraints.
+              deliver location-refined recommendations based on verified soil
+              behavior and site-specific constraints.
             </Text>
 
             <Text muted style={{ marginTop: spacing.sm }}>
               Guidance in this report is designed to reduce guesswork and help
-              you make confident lawn care decisions.
+              you make clear, confident lawn care decisions.
             </Text>
           </>
         ) : hasNearbySoilProfile ? (
           <>
             <Text muted style={{ marginBottom: spacing.sm }}>
-              Recommendation Confidence: Estimated (Nearby Conditions)
+              Built from regional soil profiles and historical climate behavior.
             </Text>
 
             <Text muted>
-              This report is generated using regional soil patterns, nearby soil
-              profiles, and historical climate behavior to estimate what is most
-              likely true for lawns in your area.
+              This analysis combines dominant soil patterns in your location
+              with regional climate data to identify the conditions most likely
+              affecting your lawn.
             </Text>
 
             <Text muted style={{ marginTop: spacing.sm }}>
-              These recommendations reflect typical conditions near your
-              address, not yet verified conditions for your exact property.
-              {"\n\n"}
+              While soil can vary slightly from property to property, the
+              patterns identified here reflect the structural behavior common in
+              your area.
             </Text>
 
             <Text style={{ marginTop: spacing.sm, fontWeight: "500" }}>
-              Think of this report as a neighborhood-level preview of what
-              YardWise would recommend once your exact soil conditions are
-              verified.{"\n\n"}YardWise has access to higher-quality soil data
-              that can improve recommendation precision. Unlock Pro to apply
-              this data toward a higher-confidence, location-refined
-              recommendation.
+              Unlock your personalized Action Plan to see:
+              {"\n\n"}• Step-by-step seasonal guidance
+              {"\n"}• Exact amendment quantities
+              {"\n"}• Grass-specific adjustments
+              {"\n"}• Priority order of improvements
+              {"\n"}• Product-level recommendations
+              {"\n\n"}Turn insight into execution.
             </Text>
           </>
         ) : (
           <>
             <Text muted style={{ marginBottom: spacing.sm }}>
-              Recommendation Confidence: Estimated (Nearby Conditions)
+              Built from regional soil profiles and historical climate behavior.
             </Text>
 
             <Text muted>
-              This report is generated using regional soil patterns, nearby soil
-              profiles, and historical climate behavior to estimate what is most
-              likely true for lawns in your area.
+              This analysis combines dominant soil patterns in your location
+              with regional climate data to identify the conditions most likely
+              affecting your lawn.
             </Text>
 
             <Text muted style={{ marginTop: spacing.sm }}>
-              These recommendations reflect typical conditions near your
-              address, not yet verified conditions for your exact property.
-              {"\n\n"}
+              While soil can vary slightly from property to property, the
+              patterns identified here reflect the structural behavior common in
+              your area.
             </Text>
 
             <Text style={{ marginTop: spacing.sm, fontWeight: "500" }}>
-              Think of this report as a neighborhood-level preview of what
-              YardWise would recommend once your exact soil conditions are
-              verified.{"\n\n"}YardWise has access to higher-quality soil data
-              that can improve recommendation precision. Unlock Pro to apply
-              this data toward a higher-confidence, location-refined
-              recommendation.
+              Unlock your personalized Action Plan to see:
+              {"\n\n"}• Step-by-step seasonal guidance
+              {"\n"}• Exact amendment quantities
+              {"\n"}• Grass-specific adjustments
+              {"\n"}• Priority order of improvements
+              {"\n"}• Product-level recommendations
+              {"\n\n"}Turn insight into execution.
             </Text>
           </>
         )}

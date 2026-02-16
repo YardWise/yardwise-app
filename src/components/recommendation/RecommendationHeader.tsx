@@ -21,7 +21,7 @@ export default function RecommendationHeader() {
             style={[styles.leftColumn, isMobile && styles.leftColumnMobile]}
           >
             <Text variant="h2" style={styles.title}>
-              Your Lawn Report Preview (Nearby Conditions)
+              Your Soil & Lawn Profile
             </Text>
 
             {/* <Text style={styles.description}>
@@ -31,8 +31,9 @@ export default function RecommendationHeader() {
             </Text> */}
 
             <Text style={styles.description}>
-              Each section below shows what YardWise can infer about lawns near
-              your address, and how those conditions typically influence growth.
+              This report analyzes soil structure, climate patterns, and known
+              regional behavior to explain what’s influencing lawn growth in
+              your area.
             </Text>
 
             {/* <Text style={styles.description}>
