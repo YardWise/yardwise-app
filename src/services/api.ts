@@ -116,3 +116,41 @@ export async function sendContactMessage(
 
   return res.data as ContactResponse;
 }
+
+//
+// Articles
+//
+
+export interface Article {
+  _id: string;
+  slug: string;
+  title: string;
+  excerpt: string;
+  coverImage?: string;
+  publishedAt: string;
+  seo?: {
+    metaTitle?: string;
+    metaDescription?: string;
+  };
+  contentHtml: string;
+}
+
+export async function fetchArticles(): Promise<Article[]> {
+  const res = await axios.get(`${BASE_URL}/articles`, {
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
+  return res.data as Article[];
+}
+
+export async function fetchArticleBySlug(slug: string): Promise<Article> {
+  const res = await axios.get(`${BASE_URL}/articles/${slug}`, {
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
+  return res.data as Article;
+}

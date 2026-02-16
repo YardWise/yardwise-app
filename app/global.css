@@ -12,3 +12,120 @@ body,
 body {
   overscroll-behavior-y: none;
 }
+
+/* Articles */
+.article-content h1 {
+  font-size: 28px;
+  margin-bottom: 16px;
+}
+
+.article-content h2 {
+  font-size: 22px;
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.article-content p {
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.article-content img {
+  max-width: 100%;
+  height: auto;
+  margin: 16px 0;
+}
+
+/* ------------------------------ */
+/* Article Typography */
+/* ------------------------------ */
+
+.article-content {
+  font-family: "Inter", sans-serif;
+  color: #1f2937; /* match theme.colors.text */
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+.article-content h1 {
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: #24452e; /* deepForest */
+  margin-bottom: 20px;
+}
+
+.article-content h2 {
+  font-family: "Inter", sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: #24452e; /* deepForest */
+  margin-top: 32px;
+  margin-bottom: 12px;
+}
+
+.article-content h3 {
+  font-family: "Inter", sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+  color: #24452e; /* deepForest */
+  margin-top: 24px;
+  margin-bottom: 8px;
+}
+
+.article-content p {
+  margin-bottom: 16px;
+}
+
+.article-content ul {
+  padding-left: 20px;
+  margin-bottom: 20px;
+}
+
+.article-content li {
+  margin-bottom: 8px;
+}
+
+.article-content strong {
+  font-weight: 600;
+}
+
+/* -------------------------------- */
+/* Article Links */
+/* -------------------------------- */
+
+.article-content a {
+  color: #2e5939;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+.article-content a:hover {
+  opacity: 0.75;
+}
+
+/* -------------------------------- */
+/* Article Images */
+/* -------------------------------- */
+
+.article-content img {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 24px 0;
+  object-fit: cover;
+}
+
+.article-content figure {
+  margin: 24px 0;
+}
+
+.article-content figcaption {
+  font-size: 14px;
+  color: #6b7280; /* muted */
+  margin-top: 8px;
+  text-align: center;
+}
