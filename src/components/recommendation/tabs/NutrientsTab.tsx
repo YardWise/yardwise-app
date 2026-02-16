@@ -158,12 +158,18 @@ export default function NutrientsTab({ data, isPro }) {
 
       {/* PRO UPGRADE */}
       {!isPro && upgradeHint && (
-        <ReportSection title="Improve Accuracy">
+        <ReportSection title="Get a Verified Nutrient Plan">
           {upgradeHint.message && (
             <Text muted style={{ marginBottom: spacing.sm }}>
               {upgradeHint.message}
             </Text>
           )}
+
+          <Text muted style={{ marginBottom: spacing.sm }}>
+            Fertilizer decisions should be based on verified soil chemistry and
+            grass tolerance. A Pro report confirms exact nutrient needs before
+            you invest or apply products.
+          </Text>
 
           {Array.isArray(upgradeHint.unlocks) &&
             upgradeHint.unlocks.length > 0 && (
