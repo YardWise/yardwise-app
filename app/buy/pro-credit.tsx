@@ -18,6 +18,12 @@ import { trackEvent } from "../../src/services/analytics/analytics";
 import { trackMetaEvent } from "../../src/services/analytics/meta";
 import { checkoutProCredit } from "../../src/services/creditApi";
 
+// Consistent pricing constants
+const PRICING = {
+  PRO_REPORT: 9,
+  PRO_REPORT_ORIGINAL: 19,
+};
+
 export default function BuyProCreditPage() {
   const router = useRouter();
   const { user } = useAuth();
@@ -42,7 +48,7 @@ export default function BuyProCreditPage() {
     trackEvent("checkout_started", {
       plan: "pro_report",
       billing: "one_time",
-      price: 19,
+      price: PRICING.PRO_REPORT,
       currency: "USD",
       source: "buy_pro_credit_page",
     });
@@ -52,7 +58,7 @@ export default function BuyProCreditPage() {
     trackMetaEvent("ViewContent", {
       content_name: "Pro Credit Checkout",
       content_category: "One-Time Purchase",
-      value: 19,
+      value: PRICING.PRO_REPORT,
       currency: "USD",
     });
   }, []);
@@ -62,52 +68,61 @@ export default function BuyProCreditPage() {
   return (
     <>
       <Head>
-        <title>YardWise — Pro Report Upgrade</title>
+        <title>YardWise — Beta Launch Special</title>
         <meta
           name="description"
-          content="Upgrade your YardWise report with a complete, science-backed lawn plan tailored to your address and goals."
+          content="Get the YardWise Fix-it Report at a special Beta price and unlock your path to a $1 Pro upgrade."
         />
       </Head>
 
       <View style={[styles.container, isMobile && { paddingTop: 90 }]}>
         {/* ---------- Header ---------- */}
         <View style={styles.header}>
-          <Text variant="h2">Unlock Your Complete Lawn Plan</Text>
+          <View style={styles.betaBadge}>
+            <Text style={styles.betaBadgeText}>BETA LAUNCH SPECIAL</Text>
+          </View>
+          <Text variant="h2">Unlock Your "Fix-It" Plan</Text>
           <Text variant="body" style={styles.subtitle}>
-            Upgrade your existing report with a detailed, step-by-step lawn plan
-            built from real soil and climate data for your exact address.
+            Stop the guesswork. Get a step-by-step plan built from real soil and
+            climate data for your exact address.
           </Text>
         </View>
 
         {/* ---------- Card ---------- */}
-        <View style={styles.card}>
-          <Text variant="h3">Pro Report Credit</Text>
+        <View style={[styles.card, styles.featuredCard]}>
+          <Text variant="h3">The Pro Report</Text>
 
-          <Text variant="h2" style={styles.price}>
-            $19
-          </Text>
+          <View style={styles.priceRow}>
+            <Text variant="h2" style={styles.price}>
+              ${PRICING.PRO_REPORT}
+            </Text>
+            <Text variant="body" style={styles.originalPrice}>
+              ${PRICING.PRO_REPORT_ORIGINAL}
+            </Text>
+          </View>
 
           <Text variant="caption" style={styles.priceSub}>
             One-time purchase
           </Text>
 
-          <Text variant="caption" style={styles.reassurance}>
-            No subscription. No recurring charges.
-          </Text>
+          {/* NEW: Explicit Upgrade Incentive */}
+          <View style={styles.bonusBox}>
+            <Text style={styles.bonusText}>
+              🎁 BONUS: This purchase unlocks a $1 upgrade path to full Pro
+              Guidance later.
+            </Text>
+          </View>
 
           <View style={styles.bullets}>
-            <Text variant="body">• Personalized step-by-step lawn plan</Text>
-            <Text variant="body">• Current month action checklist</Text>
+            <Text variant="body">• Precise address-level soil matching</Text>
+            <Text variant="body">• Current month "Fix-It" checklist</Text>
             <Text variant="body">• Seasonal planning roadmap</Text>
             <Text variant="body">• Grass-specific care guidance</Text>
             <Text variant="body">• Exportable PDF report</Text>
             <Text variant="body">• Credit never expires</Text>
           </View>
 
-          <Button
-            title="Continue to Secure Checkout"
-            onPress={checkoutProCredit}
-          />
+          <Button title="Claim Beta Price" onPress={checkoutProCredit} />
 
           <TouchableOpacity
             onPress={() => router.push("/pricing")}
@@ -123,79 +138,53 @@ export default function BuyProCreditPage() {
         <View
           style={[styles.trustWrapper, !isMobile && styles.trustWrapperDesktop]}
         >
-          {/* Left Column - Copy */}
           <View style={styles.trustCopy}>
-            <Text variant="body">✔ Secure payment powered by Stripe</Text>
-            <Text variant="body">
-              ✔ Built from official soil survey & climate data
-            </Text>
-            <Text variant="body">✔ One-time upgrade per report</Text>
+            <Text variant="body">✔ Secure payment via Stripe</Text>
+            <Text variant="body">✔ Based on USDA & ISRIC Science</Text>
             <Text variant="body">✔ No subscription required</Text>
           </View>
 
-          {/* Right Column - Visual Badges */}
           <View
             style={[
               styles.trustVisual,
               isMobile && { alignItems: "flex-start" },
             ]}
           >
-            {/* Stripe Pill */}
-            <View style={styles.imagePill}>
-              <Image
-                source={require("../../assets/images/checkout/PoweredbyStripe-blurple.svg")}
-                style={styles.stripeLogo}
-                resizeMode="contain"
-              />
-            </View>
-
-            {/* Soil Data Badge */}
+            <Image
+              source={require("../../assets/images/checkout/PoweredbyStripe-blurple.svg")}
+              style={styles.stripeLogo}
+              resizeMode="contain"
+            />
             <View style={styles.trustBadge}>
               <MaterialCommunityIcons
-                name="layers-outline"
+                name="shield-check-outline"
                 size={18}
                 color="#2E5939"
               />
-              <Text style={styles.badgeText}>
-                Built on USDA & ISRIC Soil Data
-              </Text>
-            </View>
-
-            {/* One-Time Upgrade Badge */}
-            <View style={styles.trustBadge}>
-              <MaterialCommunityIcons
-                name="credit-card-outline"
-                size={18}
-                color="#2E5939"
-              />
-              <Text style={styles.badgeText}>One-Time Upgrade</Text>
+              <Text style={styles.badgeText}>Verified Analysis</Text>
             </View>
           </View>
         </View>
 
         {/* ---------- FAQ ---------- */}
         <View style={styles.faq}>
-          <Text variant="h3">Questions</Text>
+          <Text variant="h3">Common Questions</Text>
 
           <Text variant="body" style={styles.faqQuestion}>
-            Is this a subscription?
+            How does the $1 upgrade work?
           </Text>
           <Text variant="body" style={styles.faqAnswer}>
-            No. This is a one-time upgrade for one existing report.
-          </Text>
-
-          <Text variant="body" style={styles.faqQuestion}>
-            Does my credit expire?
-          </Text>
-          <Text variant="body" style={styles.faqAnswer}>
-            No. Once purchased, it stays on your account until used.
+            After you purchase your Pro Report, you'll be eligible for a special
+            $1 first-month upgrade to our "Pro Guidance" subscription (usually
+            $15/mo) to keep your lawn green year-round.
           </Text>
 
           <Text variant="body" style={styles.faqQuestion}>
-            Can I upgrade multiple properties?
+            Is this really a one-time charge?
           </Text>
           <Text variant="body" style={styles.faqAnswer}>
-            Yes. Each property requires one Pro credit.
+            Yes. There are no hidden fees or recurring charges with this report
+            credit. You only pay for what you use.
           </Text>
         </View>
       </View>
@@ -205,8 +194,6 @@ export default function BuyProCreditPage() {
   );
 }
 
-/* ---------------- Styles ---------------- */
-
 const styles = StyleSheet.create({
   container: {
     padding: 24,
@@ -215,56 +202,47 @@ const styles = StyleSheet.create({
     maxWidth: 900,
     alignSelf: "center",
   },
-
-  header: {
-    marginBottom: 32,
+  header: { marginBottom: 32 },
+  betaBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#2E5939",
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 12,
   },
-
-  subtitle: {
-    marginTop: 8,
-    opacity: 0.75,
-  },
-
+  betaBadgeText: { color: "white", fontWeight: "700", fontSize: 12 },
+  subtitle: { marginTop: 8, opacity: 0.75 },
   card: {
     padding: 28,
     borderRadius: 20,
     backgroundColor: "rgba(255,255,255,0.75)",
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.06)",
-    ...(Platform.OS === "web" && {
-      boxShadow: "0 8px 24px rgba(0,0,0,0.05)",
-    }),
+    ...(Platform.OS === "web" && { boxShadow: "0 8px 24px rgba(0,0,0,0.05)" }),
   },
-
-  price: {
+  featuredCard: { borderColor: "#2E5939", borderWidth: 2 },
+  priceRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  price: { marginTop: 12 },
+  originalPrice: {
+    fontSize: 22,
+    textDecorationLine: "line-through",
+    opacity: 0.3,
     marginTop: 12,
   },
-
-  priceSub: {
-    opacity: 0.7,
+  priceSub: { opacity: 0.7, marginBottom: 16 },
+  bonusBox: {
+    backgroundColor: "rgba(46, 89, 57, 0.08)",
+    padding: 12,
+    borderRadius: 10,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: "rgba(46, 89, 57, 0.15)",
   },
-
-  reassurance: {
-    opacity: 0.8,
-    marginBottom: 16,
-  },
-
-  bullets: {
-    gap: 8,
-    marginBottom: 24,
-  },
-
-  backLink: {
-    marginTop: 16,
-    alignItems: "center",
-  },
-
-  backText: {
-    opacity: 0.6,
-  },
-
-  /* ---------- Trust Section ---------- */
-
+  bonusText: { color: "#2E5939", fontWeight: "600", fontSize: 14 },
+  bullets: { gap: 8, marginBottom: 24 },
+  backLink: { marginTop: 16, alignItems: "center" },
+  backText: { opacity: 0.6 },
   trustWrapper: {
     marginTop: 30,
     paddingTop: 40,
@@ -273,59 +251,32 @@ const styles = StyleSheet.create({
     borderTopColor: "rgba(0,0,0,0.05)",
     gap: 32,
   },
-
   trustWrapperDesktop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "stretch",
   },
-
-  trustCopy: {
-    flex: 1,
-    gap: 12,
-  },
-
+  trustCopy: { flex: 1, gap: 12 },
   trustVisual: {
     flex: 1,
     justifyContent: "center",
     alignItems: "flex-end",
     gap: 15,
   },
-
-  stripeLogo: {
-    height: 32,
-    resizeMode: "contain",
-  },
-
+  stripeLogo: { height: 32, resizeMode: "contain" },
   trustBadge: {
     paddingVertical: 10,
     paddingHorizontal: 18,
     borderRadius: 28,
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.08)",
-    backgroundColor: "#F7F6F3", // subtle warm neutral (matches your site)
+    backgroundColor: "#F7F6F3",
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
   },
-
-  badgeText: {
-    fontSize: 13,
-    fontWeight: "500",
-    color: "#1E1E1E", // strong readable text
-  },
-
-  faq: {
-    marginTop: 30,
-    gap: 8,
-  },
-
-  faqQuestion: {
-    marginTop: 16,
-    fontWeight: "600",
-  },
-
-  faqAnswer: {
-    opacity: 0.75,
-  },
+  badgeText: { fontSize: 13, fontWeight: "500", color: "#1E1E1E" },
+  faq: { marginTop: 30, gap: 8 },
+  faqQuestion: { marginTop: 16, fontWeight: "600" },
+  faqAnswer: { opacity: 0.75 },
 });
