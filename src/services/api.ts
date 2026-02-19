@@ -155,6 +155,48 @@ export async function fetchFeaturedArticles(): Promise<Article[]> {
   return res.data as Article[];
 }
 
+export interface SoilScoreResponse {
+  query: { address: string };
+  geocode: {
+    formatted: string;
+    lat: number;
+    lng: number;
+    state: string;
+  };
+  soilScore: {
+    score: number;
+    grade: string;
+    factors: {
+      texture: { texture: string; score: number };
+      drainage: { drainage: string; score: number };
+      rootDepth: { depth_cm: number; score: number };
+      organicMatter: {
+        measured: number | null;
+        inferredLevel: string | null;
+        score: number;
+      };
+      slope: { percent: number; score: number };
+      penalties: {
+        restrictiveLayer: number;
+        mottling: number;
+        urban: number;
+      };
+    };
+  };
+}
+
+export async function fetchSoilScore(
+  address: string,
+  email: string,
+): Promise<SoilScoreResponse> {
+  const res = await axios.post(
+    `${BASE_URL}/soil-score`,
+    { address, email },
+    { headers: { Accept: "application/json" } },
+  );
+  return res.data as SoilScoreResponse;
+}
+
 export async function fetchArticleBySlug(slug: string): Promise<Article> {
   const res = await axios.get(`${BASE_URL}/articles/${slug}`, {
     headers: {
