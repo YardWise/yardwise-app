@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, StyleSheet, View } from "react-native";
+import { trackEvent } from "../../services/analytics";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -41,7 +42,14 @@ export default function SoftBridge({ revealed }: { revealed: boolean }) {
         </Text>
 
         <Pressable
-          onPress={() => router.push("/buy/pro-credit")}
+          onPress={() => {
+            trackEvent("soil_score_upgrade_clicked", {
+              from: "soil_score_bridge",
+              price: 9,
+              currency: "USD",
+            });
+            router.push("/buy/pro-credit");
+          }}
           style={({ pressed, hovered }: any) => [
             styles.cta,
             hovered && styles.ctaHovered,
