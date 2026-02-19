@@ -40,6 +40,7 @@ export const AddressAutoComplete = forwardRef<
 
   useEffect(() => {
     let cancelled = false;
+    const observers: MutationObserver[] = [];
 
     async function init() {
       if (!containerRef.current) return;
@@ -111,14 +112,31 @@ export const AddressAutoComplete = forwardRef<
         onSubmitRef.current(place.formatted_address);
       });
 
-      // Dropdown open / close detection
-      const observer = new MutationObserver(() => {
-        const open = !!document.querySelector(".pac-container");
-
+      // Dropdown open / close detection.
+      // Google Places hides .pac-container via display:none instead of removing
+      // it from the DOM, so a childList observer alone never fires "closed".
+      // We use two observers: one to detect insertion, one to watch the
+      // container's style attribute for the display toggle.
+      const checkOpen = () => {
+        const pacEl = document.querySelector<HTMLElement>(".pac-container");
+        const open = !!(pacEl && getComputedStyle(pacEl).display !== "none");
         if (dropdownOpenRef.current !== open) {
           dropdownOpenRef.current = open;
           onDropdownOpen?.(open);
         }
+      };
+
+      const styleObserver = new MutationObserver(checkOpen);
+
+      const observer = new MutationObserver(() => {
+        const pacEl = document.querySelector<HTMLElement>(".pac-container");
+        if (pacEl) {
+          styleObserver.observe(pacEl, {
+            attributes: true,
+            attributeFilter: ["style"],
+          });
+        }
+        checkOpen();
       });
 
       observer.observe(document.body, {
@@ -126,13 +144,14 @@ export const AddressAutoComplete = forwardRef<
         subtree: true,
       });
 
-      return () => observer.disconnect();
+      observers.push(observer, styleObserver);
     }
 
     init();
 
     return () => {
       cancelled = true;
+      observers.forEach((obs) => obs.disconnect());
     };
   }, []);
 
