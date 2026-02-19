@@ -11,6 +11,8 @@ import {
   SoilScoreResponse,
   fetchSoilScore,
 } from "../../services/api";
+import { trackEvent } from "../../services/analytics";
+import { trackMetaEvent } from "../../services/analytics/meta";
 import { theme } from "../../theme";
 import { AddressAutoComplete } from "../../types/address/AddressAutoComplete";
 import { Text } from "../UI/Text";
@@ -88,12 +90,19 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
   const handleCTAPress = () => {
     const currentAddress = autocompleteRef.current?.getValue?.() || address;
     if (!currentAddress.trim()) return;
+    trackEvent("soil_score_started", { entry_point: "hero" });
     setModalVisible(true);
   };
 
   const handleEmailConfirm = async (email: string) => {
     setModalLoading(true);
     setModalError(null);
+
+    trackEvent("soil_score_email_submitted", { entry_point: "modal" });
+    trackMetaEvent("Lead", {
+      content_name: "Soil Health Score",
+      content_category: "Lead Capture",
+    });
 
     const currentAddress = autocompleteRef.current?.getValue?.() || address;
 
@@ -104,7 +113,7 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
       setInsight(deriveInsight(result.soilScore.factors));
     } catch (err: any) {
       if (err?.response?.status === 409) {
-        // Email already registered — keep modal open and show inline error
+        trackEvent("soil_score_email_duplicate");
         setModalError(
           "This email is already registered. Please use a different address.",
         );
@@ -122,6 +131,7 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
     setTimeout(() => {
       setStatus("revealed");
       onReveal();
+      trackEvent("soil_score_revealed", { score, grade: category });
 
       setTimeout(() => {
         setShowInsight(true);
