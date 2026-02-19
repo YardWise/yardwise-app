@@ -5,7 +5,6 @@ import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
 
 import Footer from "../src/components/Layout/Footer";
 import { Button } from "../src/components/UI/Button";
-import { ConfirmModal } from "../src/components/UI/ConfirmModal";
 import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
 
@@ -31,8 +30,6 @@ export default function PricingPage() {
   const isMobile = width < 900;
 
   const [summary, setSummary] = useState<AccountSummary | null>(null);
-  const [authModalVisible, setAuthModalVisible] = useState(false);
-  const [pendingAction, setPendingAction] = useState<null | (() => void)>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -45,15 +42,6 @@ export default function PricingPage() {
       }
     })();
   }, [user]);
-
-  const requireAuth = (action: () => void) => {
-    if (!user) {
-      setPendingAction(() => action);
-      setAuthModalVisible(true);
-      return;
-    }
-    action();
-  };
 
   useEffect(() => {
     trackMetaEvent("ViewContent", {
@@ -196,7 +184,7 @@ export default function PricingPage() {
           price: PRICING.PRO_REPORT,
           card: "pro_report",
         }}
-        onPress={() => requireAuth(() => router.push("/buy/pro-credit"))}
+        onPress={() => router.push("/buy/pro-credit")}
       />
     </View>
   );
@@ -264,11 +252,7 @@ export default function PricingPage() {
           price: hasUnusedCredit ? 1 : 15,
           card: "subscription",
         }}
-        onPress={() =>
-          requireAuth(() =>
-            router.push(isProSubscriber ? "/account" : "/buy/pro"),
-          )
-        }
+        onPress={() => router.push(isProSubscriber ? "/account" : "/buy/pro")}
       />
     </View>
   );
@@ -309,15 +293,6 @@ export default function PricingPage() {
           </View>
         </View>
 
-        <ConfirmModal
-          visible={authModalVisible}
-          title="Create an account to continue"
-          message="You’ll need a YardWise account to upgrade reports or manage subscriptions."
-          onConfirm={() => {
-            setAuthModalVisible(false);
-            router.push("/login");
-          }}
-        />
       </View>
       <Footer />
     </>

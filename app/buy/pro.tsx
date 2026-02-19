@@ -14,6 +14,7 @@ import {
 import { useAuth } from "../../src/auth/AuthContext";
 import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
+import { ConfirmModal } from "../../src/components/UI/ConfirmModal";
 import { Text } from "../../src/components/UI/Text";
 import {
   getAccountSummary,
@@ -32,15 +33,13 @@ export default function BuyProSubscriptionPage() {
   /* ---------------- State ---------------- */
 
   const [summary, setSummary] = useState<AccountSummary | null>(null);
+  const [authModalVisible, setAuthModalVisible] = useState(false);
 
   /* ---------------- Auth Guard & Data Fetch ---------------- */
 
   useFocusEffect(
     useCallback(() => {
-      if (!user) {
-        router.replace("/login");
-        return;
-      }
+      if (!user) return;
 
       (async () => {
         try {
@@ -79,8 +78,6 @@ export default function BuyProSubscriptionPage() {
       currency: "USD",
     });
   }, [currentPrice]);
-
-  if (!user) return null;
 
   return (
     <>
@@ -146,7 +143,13 @@ export default function BuyProSubscriptionPage() {
                 ? "Claim $1 Upgrade"
                 : "Continue to Secure Checkout"
             }
-            onPress={checkoutProSubscription}
+            onPress={() => {
+              if (!user) {
+                setAuthModalVisible(true);
+                return;
+              }
+              checkoutProSubscription();
+            }}
           />
 
           <Pressable
@@ -215,6 +218,18 @@ export default function BuyProSubscriptionPage() {
       </View>
 
       <Footer />
+
+      <ConfirmModal
+        visible={authModalVisible}
+        title="Create an account to continue"
+        message="You'll need a YardWise account to upgrade reports or manage subscriptions."
+        confirmLabel="Create Account"
+        onConfirm={() => {
+          setAuthModalVisible(false);
+          router.push("/login");
+        }}
+        onCancel={() => setAuthModalVisible(false)}
+      />
     </>
   );
 }
