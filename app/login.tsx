@@ -49,14 +49,10 @@ export default function LoginPage() {
   return (
     <>
       <Head>
-        <title>
-          YardWise — Login Access your YardWise account to view your
-          personalized soil insights, lawn care history, and updated
-          recommendations.
-        </title>
+        <title>YardWise — Login</title>
         <meta
           name="description"
-          content="View our affordable lawn care and soil analysis plans."
+          content="Access your YardWise account to view your personalized soil insights, lawn care history, and updated recommendations."
         />
       </Head>
       <Screen>

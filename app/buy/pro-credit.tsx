@@ -1,20 +1,21 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import Head from "expo-router/head";
-import { useCallback, useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   Image,
   Platform,
+  Pressable,
   StyleSheet,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from "react-native";
 import { useAuth } from "../../src/auth/AuthContext";
 import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
+import { ConfirmModal } from "../../src/components/UI/ConfirmModal";
 import { Text } from "../../src/components/UI/Text";
-import { trackEvent } from "../../src/services/analytics/analytics";
+import { trackEvent } from "../../src/services/analytics";
 import { trackMetaEvent } from "../../src/services/analytics/meta";
 import { checkoutProCredit } from "../../src/services/creditApi";
 
@@ -30,17 +31,9 @@ export default function BuyProCreditPage() {
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
 
+  const [authModalVisible, setAuthModalVisible] = useState(false);
+
   /* ---------------- Auth Guard ---------------- */
-
-  useFocusEffect(
-    useCallback(() => {
-      if (!user) {
-        router.replace("/login");
-      }
-    }, [user]),
-  );
-
-  if (!user) return null;
 
   /* ---------------- Analytics ---------------- */
 
@@ -122,16 +115,25 @@ export default function BuyProCreditPage() {
             <Text variant="body">• Credit never expires</Text>
           </View>
 
-          <Button title="Claim Beta Price" onPress={checkoutProCredit} />
+          <Button
+            title="Claim Beta Price"
+            onPress={() => {
+              if (!user) {
+                setAuthModalVisible(true);
+                return;
+              }
+              checkoutProCredit();
+            }}
+          />
 
-          <TouchableOpacity
+          <Pressable
             onPress={() => router.push("/pricing")}
             style={styles.backLink}
           >
             <Text variant="caption" style={styles.backText}>
               ← Back to Pricing
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* ---------- Trust Block ---------- */}
@@ -190,6 +192,18 @@ export default function BuyProCreditPage() {
       </View>
 
       <Footer />
+
+      <ConfirmModal
+        visible={authModalVisible}
+        title="Create an account to continue"
+        message="You'll need a YardWise account to upgrade reports or manage subscriptions."
+        confirmLabel="Create Account"
+        onConfirm={() => {
+          setAuthModalVisible(false);
+          router.push("/login");
+        }}
+        onCancel={() => setAuthModalVisible(false)}
+      />
     </>
   );
 }

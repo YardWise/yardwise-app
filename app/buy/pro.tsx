@@ -14,6 +14,7 @@ import {
 import { useAuth } from "../../src/auth/AuthContext";
 import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
+import { ConfirmModal } from "../../src/components/UI/ConfirmModal";
 import { Text } from "../../src/components/UI/Text";
 import {
   getAccountSummary,
@@ -32,15 +33,13 @@ export default function BuyProSubscriptionPage() {
   /* ---------------- State ---------------- */
 
   const [summary, setSummary] = useState<AccountSummary | null>(null);
+  const [authModalVisible, setAuthModalVisible] = useState(false);
 
   /* ---------------- Auth Guard & Data Fetch ---------------- */
 
   useFocusEffect(
     useCallback(() => {
-      if (!user) {
-        router.replace("/login");
-        return;
-      }
+      if (!user) return;
 
       (async () => {
         try {
@@ -58,29 +57,32 @@ export default function BuyProSubscriptionPage() {
   const hasUnusedCredit = proCredits > 0;
   const currentPrice = hasUnusedCredit ? 1 : 15;
 
-  /* ---------------- Analytics ---------------- */
+  /* ---------------- Analytics — fire once when entitlement is known ---------------- */
 
   useEffect(() => {
+    // For unauthenticated users, user is null so summary never loads — fire immediately.
+    // For authenticated users, wait for summary so the price reflects their actual entitlement.
+    if (user && !summary) return;
+
+    const price = summary?.entitlement?.proCredits ? 1 : 15;
+    const isUpgrade = price === 1;
+
     trackEvent("checkout_started", {
       plan: "pro_subscription",
       billing: "recurring",
-      price: currentPrice,
+      price,
       currency: "USD",
       source: "buy_pro_subscription_page",
-      is_upgrade: hasUnusedCredit,
+      is_upgrade: isUpgrade,
     });
-  }, [currentPrice]); // Re-track if price state resolves
 
-  useEffect(() => {
     trackMetaEvent("ViewContent", {
       content_name: "Pro Subscription Checkout",
       content_category: "Subscription",
-      value: currentPrice,
+      value: price,
       currency: "USD",
     });
-  }, [currentPrice]);
-
-  if (!user) return null;
+  }, [user, summary]);
 
   return (
     <>
@@ -146,7 +148,13 @@ export default function BuyProSubscriptionPage() {
                 ? "Claim $1 Upgrade"
                 : "Continue to Secure Checkout"
             }
-            onPress={checkoutProSubscription}
+            onPress={() => {
+              if (!user) {
+                setAuthModalVisible(true);
+                return;
+              }
+              checkoutProSubscription();
+            }}
           />
 
           <Pressable
@@ -215,6 +223,18 @@ export default function BuyProSubscriptionPage() {
       </View>
 
       <Footer />
+
+      <ConfirmModal
+        visible={authModalVisible}
+        title="Create an account to continue"
+        message="You'll need a YardWise account to upgrade reports or manage subscriptions."
+        confirmLabel="Create Account"
+        onConfirm={() => {
+          setAuthModalVisible(false);
+          router.push("/login");
+        }}
+        onCancel={() => setAuthModalVisible(false)}
+      />
     </>
   );
 }

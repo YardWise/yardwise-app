@@ -42,12 +42,12 @@ export async function checkoutProCredit() {
   trackEvent("checkout_clicked", {
     plan: "pro_report",
     billing: "one_time",
-    price: 19,
+    price: 9,
     currency: "USD",
   });
 
   trackMetaEvent("InitiateCheckout", {
-    value: 19,
+    value: 9,
     currency: "USD",
     content_name: "Pro Credit",
     content_type: "product",

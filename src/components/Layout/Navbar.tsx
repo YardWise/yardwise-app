@@ -31,16 +31,25 @@ export default function NavBar() {
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const slideDown = useRef(new Animated.Value(-50)).current;
+  const navRef = useRef<Animated.View>(null);
 
+  // Scroll listener — uses capture phase to catch events on the root
+  // scroll container (a div with overflow-y: scroll), not window.
+  // Box-shadow is updated directly on the DOM element since React Native Web
+  // compiles shadow props to static CSS classes that the Animated API can't update.
   useEffect(() => {
-    if (Platform.OS === "web" && !isMobile) {
-      const el =
-        document.scrollingElement || document.documentElement || document.body;
-
-      const handler = () => scrollY.setValue(el.scrollTop);
-      el.addEventListener("scroll", handler);
-      return () => el.removeEventListener("scroll", handler);
-    }
+    if (Platform.OS !== "web" || isMobile) return;
+    const handler = (e: Event) => {
+      const scrollTop = (e.target as HTMLElement).scrollTop ?? 0;
+      scrollY.setValue(scrollTop);
+      const nav = navRef.current as unknown as HTMLElement;
+      if (nav) {
+        const t = Math.min(scrollTop / 60, 1);
+        nav.style.boxShadow = `0 4px 16px rgba(0, 0, 0, ${(t * 0.12).toFixed(3)})`;
+      }
+    };
+    document.addEventListener("scroll", handler, true);
+    return () => document.removeEventListener("scroll", handler, true);
   }, [isMobile]);
 
   const shrinkHeight = scrollY.interpolate({
@@ -49,18 +58,7 @@ export default function NavBar() {
     extrapolate: "clamp",
   });
 
-  const shrinkPadding = scrollY.interpolate({
-    inputRange: [0, 120],
-    outputRange: [10, 12],
-    extrapolate: "clamp",
-  });
-
-  const shadowOpacity = scrollY.interpolate({
-    inputRange: [0, 20],
-    outputRange: [0, 0.15],
-    extrapolate: "clamp",
-  });
-
+  // Slide-in on mount
   useEffect(() => {
     Animated.timing(slideDown, {
       toValue: 0,
@@ -92,19 +90,17 @@ export default function NavBar() {
   return (
     <>
       <Animated.View
+        ref={navRef}
         style={[
           styles.stickyWrapper,
           !isMobile && {
             height: shrinkHeight,
-            paddingVertical: shrinkPadding,
-            shadowOpacity,
             transform: [{ translateY: slideDown }],
           },
         ]}
       >
         <View style={styles.inner}>
           <View style={styles.row}>
-            {/* Brand (unchanged, no asChild) */}
             <Link
               href="/"
               onPress={() =>
@@ -454,9 +450,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.canvasIvory,
     height: MOBILE_HEADER_HEIGHT,
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 8,
-    shadowOpacity: 0.35,
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 16,
+    // Mobile: subtle always-on shadow. Desktop: animated via scrollY interpolation.
+    shadowOpacity: 0.08,
   },
 
   inner: {
@@ -464,27 +461,26 @@ const styles = StyleSheet.create({
     maxWidth: 1200,
     alignSelf: "center",
     paddingHorizontal: theme.spacing.xl,
+    height: "100%",
   },
 
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    height: MOBILE_HEADER_HEIGHT,
+    height: "100%",
   },
 
   logoRow: {
+    display: "flex",
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    display: "flex",
-    height: 42,
   },
 
   logoImage: {
-    width: 90,
-    height: 50,
-    maxHeight: 44,
+    width: 55,
+    height: 60,
   },
 
   logo: {
@@ -500,15 +496,13 @@ const styles = StyleSheet.create({
   },
 
   mobileLogoImage: {
-    width: 50,
-    height: 50,
-    maxHeight: 50,
+    width: 44,
+    height: 44,
   },
 
   mobileBrandText: {
     fontSize: 22,
     fontWeight: "600",
-    lineHeight: 26,
   },
 
   desktopLinks: {
@@ -518,7 +512,6 @@ const styles = StyleSheet.create({
   },
 
   desktopNavText: {
-    // fontSize: 15,
     fontWeight: "500",
   },
 
@@ -526,13 +519,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: 20,
     alignItems: "center",
-  },
-
-  getStarted: {
-    backgroundColor: theme.colors.moss,
-    paddingVertical: 10,
-    paddingHorizontal: 20,
-    borderRadius: 999,
   },
 
   learnWrapper: { position: "relative" },
@@ -589,7 +575,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginBottom: 24,
-    overflow: "hidden", // ✅ prevents owl overflow
+    overflow: "hidden",
   },
 
   mobileMenuInner: {
@@ -605,21 +591,5 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: "rgba(0,0,0,0.08)",
     marginVertical: 16,
-  },
-
-  mobileCTA: {
-    backgroundColor: theme.colors.moss,
-    borderRadius: 24,
-    alignItems: "center",
-    paddingTop: 14,
-    paddingBottom: 14,
-    paddingLeft: 15,
-    paddingRight: 15,
-  },
-
-  mobileCTAText: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
   },
 });
