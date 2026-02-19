@@ -4,13 +4,17 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  TextInput,
   View,
   useWindowDimensions,
 } from "react-native";
-import { submitSoilScoreEmail } from "../../services/api";
+import {
+  SoilScoreResponse,
+  fetchSoilScore,
+} from "../../services/api";
 import { theme } from "../../theme";
+import { AddressAutoComplete } from "../../types/address/AddressAutoComplete";
 import { Text } from "../UI/Text";
+import { EmailCaptureModal } from "./EmailCaptureModal";
 import ScoreGauge, { GaugeStatus } from "./ScoreGauge";
 
 const DEMO_SCORE = 62;
@@ -18,42 +22,95 @@ const DEMO_CATEGORY = "Compaction Risk";
 const DEMO_INSIGHT =
   "Surface density may be limiting root depth and water infiltration.";
 
-function isValidEmail(s: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+function deriveInsight(
+  factors: SoilScoreResponse["soilScore"]["factors"],
+): string {
+  const { penalties, texture, drainage, rootDepth, organicMatter, slope } =
+    factors;
+
+  if (penalties.restrictiveLayer > 0) {
+    return "A restrictive layer is limiting root development and water movement through your soil profile.";
+  }
+  if (penalties.urban > 0) {
+    return "Urban soil disturbance is reducing your soil's natural structure and drainage capacity.";
+  }
+  if (penalties.mottling > 0) {
+    return "Mottling patterns indicate periods of saturation that may stress root systems during wet seasons.";
+  }
+
+  // Find the lowest-scoring factor to surface as the primary insight
+  const candidates = [
+    {
+      score: texture.score,
+      text: `Your ${texture.texture.toLowerCase()} texture may be affecting water retention and root spread.`,
+    },
+    {
+      score: drainage.score,
+      text: `${drainage.drainage} conditions are influencing root oxygen levels and nutrient availability.`,
+    },
+    {
+      score: rootDepth.score,
+      text: `An effective root depth of ${rootDepth.depth_cm}cm may be limiting your lawn's resilience during dry periods.`,
+    },
+    {
+      score: organicMatter.score,
+      text: `${organicMatter.inferredLevel ? organicMatter.inferredLevel.charAt(0).toUpperCase() + organicMatter.inferredLevel.slice(1) : "Low"} organic matter is affecting soil biology and long-term nutrient availability.`,
+    },
+    {
+      score: slope.score,
+      text: `A ${slope.percent}% slope may be contributing to surface runoff and uneven moisture distribution.`,
+    },
+  ];
+
+  candidates.sort((a, b) => a.score - b.score);
+  return candidates[0].text;
 }
 
 export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
 
+  const autocompleteRef = useRef<{ getValue?: () => string } | null>(null);
+  const [address, setAddress] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   const [status, setStatus] = useState<GaugeStatus>("idle");
-  const [email, setEmail] = useState("");
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalLoading, setModalLoading] = useState(false);
+
   const [score, setScore] = useState(DEMO_SCORE);
   const [category, setCategory] = useState(DEMO_CATEGORY);
   const [insight, setInsight] = useState(DEMO_INSIGHT);
   const [showInsight, setShowInsight] = useState(false);
   const insightOpacity = useRef(new Animated.Value(0)).current;
 
-  const valid = isValidEmail(email);
+  const handleCTAPress = () => {
+    const currentAddress = autocompleteRef.current?.getValue?.() || address;
+    if (!currentAddress.trim()) return;
+    setModalVisible(true);
+  };
 
-  const handleSubmit = async () => {
-    if (!valid || status !== "idle") return;
-    setStatus("analyzing");
+  const handleEmailConfirm = async (email: string) => {
+    setModalLoading(true);
+    const currentAddress = autocompleteRef.current?.getValue?.() || address;
 
     try {
-      const result = await submitSoilScoreEmail(email);
-      setScore(result.score);
-      setCategory(result.category);
-      setInsight(result.insight);
+      const result = await fetchSoilScore(currentAddress, email);
+      setScore(result.soilScore.score);
+      setCategory(result.soilScore.grade);
+      setInsight(deriveInsight(result.soilScore.factors));
     } catch {
       // API not ready — demo values remain
     }
+
+    setModalLoading(false);
+    setModalVisible(false);
+    setStatus("analyzing");
 
     setTimeout(() => {
       setStatus("revealed");
       onReveal();
 
-      // Insight fades in after gauge animation completes
       setTimeout(() => {
         setShowInsight(true);
         Animated.timing(insightOpacity, {
@@ -62,13 +119,15 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
           useNativeDriver: true,
         }).start();
 
-        // Mobile: nudge scroll so gauge is fully in view
         if (Platform.OS === "web" && width < 900) {
           window.scrollBy({ top: 100, behavior: "smooth" });
         }
       }, 1900);
     }, 1500);
   };
+
+  const currentAddress = autocompleteRef.current?.getValue?.() || address;
+  const hasAddress = currentAddress.trim().length > 0;
 
   return (
     <View style={[styles.section, isMobile && styles.sectionMobile]}>
@@ -87,47 +146,47 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
             soil beneath your specific address.
           </Text>
 
-          {/* Email input + CTA */}
+          {/* Address input + CTA */}
           {status !== "revealed" ? (
             <View
               style={{
                 flexDirection: isMobile ? "column" : "row",
-                gap: 12,
+                alignItems: isMobile ? "stretch" : "center",
+                gap: isMobile ? 12 : 16,
+                zIndex: 50,
+                position: "relative",
               }}
             >
-              <TextInput
-                value={email}
-                onChangeText={setEmail}
-                onSubmitEditing={handleSubmit}
-                placeholder="Enter your email address"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-                editable={status === "idle"}
-                style={[
-                  styles.input,
-                  isMobile ? { width: "100%" } : { flex: 1 },
-                  status === "analyzing" && { opacity: 0.5 },
-                ]}
-                placeholderTextColor={theme.colors.muted}
-              />
+              <View style={{ flex: 1 }}>
+                <AddressAutoComplete
+                  ref={autocompleteRef}
+                  address={address}
+                  setAddress={setAddress}
+                  onSubmit={() => {}}
+                  onDropdownOpen={setDropdownOpen}
+                />
+              </View>
 
-              <Pressable
-                onPress={handleSubmit}
-                disabled={!valid || status === "analyzing"}
-                style={({ pressed }) => [
-                  styles.cta,
-                  isMobile && { width: "100%" },
-                  valid && status === "idle" && styles.ctaActive,
-                  pressed && { opacity: 0.85 },
-                ]}
+              <View
+                style={{
+                  pointerEvents:
+                    dropdownOpen && isMobile ? "none" : "auto",
+                  alignSelf: isMobile ? "stretch" : "auto",
+                }}
               >
-                <Text style={styles.ctaText}>
-                  {status === "analyzing"
-                    ? "Analyzing…"
-                    : "Reveal My Soil Score"}
-                </Text>
-              </Pressable>
+                <Pressable
+                  onPress={handleCTAPress}
+                  disabled={status === "analyzing"}
+                  style={({ pressed }) => [
+                    styles.cta,
+                    isMobile && { width: "100%" },
+                    hasAddress && styles.ctaActive,
+                    pressed && { opacity: 0.85 },
+                  ]}
+                >
+                  <Text style={styles.ctaText}>Reveal My Soil Score</Text>
+                </Pressable>
+              </View>
             </View>
           ) : (
             <View style={styles.confirmation}>
@@ -135,11 +194,8 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
             </View>
           )}
 
-          {/* Microcopy */}
           <Text style={styles.micro}>
-            {valid && status === "idle"
-              ? "We'll send your full breakdown to this address."
-              : "No account required. Your address is analyzed automatically."}
+            No account required. Your address is analyzed automatically.
           </Text>
         </View>
 
@@ -159,6 +215,14 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
           )}
         </View>
       </View>
+
+      {/* Email capture modal */}
+      <EmailCaptureModal
+        visible={modalVisible}
+        loading={modalLoading}
+        onConfirm={handleEmailConfirm}
+        onCancel={() => setModalVisible(false)}
+      />
     </View>
   );
 }
@@ -218,17 +282,6 @@ const styles = StyleSheet.create({
     lineHeight: 26,
     color: theme.colors.muted,
     marginBottom: 36,
-  },
-  input: {
-    height: 52,
-    paddingHorizontal: 18,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: "rgba(0,0,0,0.10)",
-    backgroundColor: "#fff",
-    fontSize: 16,
-    color: theme.colors.textPrimary,
-    outlineStyle: "none",
   },
   cta: {
     height: 52,
