@@ -28,22 +28,29 @@ export default function ArticleCard({ item }: Props) {
         pressed && styles.pressed,
       ]}
     >
-      {coverImage && (
-        <Image
-          source={{ uri: coverImage }}
-          style={styles.image}
-          resizeMode="cover"
-        />
-      )}
+      {/* Cover image — fixed height so all cards start content at the same Y */}
+      <View style={styles.imageWrapper}>
+        {coverImage ? (
+          <Image
+            source={{ uri: coverImage }}
+            style={styles.image}
+            resizeMode="cover"
+          />
+        ) : (
+          <View style={styles.imagePlaceholder} />
+        )}
+      </View>
 
+      {/* Content fills remaining card height, footer pinned to bottom */}
       <View style={styles.content}>
-        <Text variant="h3" style={styles.title}>
-          {title}
-        </Text>
-
-        <Text variant="body" style={styles.subtitle}>
-          {excerpt}
-        </Text>
+        <View style={styles.body}>
+          <Text variant="h3" style={styles.title} numberOfLines={2}>
+            {title}
+          </Text>
+          <Text variant="body" style={styles.subtitle} numberOfLines={3}>
+            {excerpt}
+          </Text>
+        </View>
 
         <View style={styles.footerRow}>
           {date && (
@@ -51,8 +58,7 @@ export default function ArticleCard({ item }: Props) {
               {date}
             </Text>
           )}
-
-          <Text style={styles.arrow}>→</Text>
+          <Text style={styles.readMore}>Read article →</Text>
         </View>
       </View>
     </Pressable>
@@ -61,52 +67,73 @@ export default function ArticleCard({ item }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
+    height: 380,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
     overflow: "hidden",
     flexDirection: "column",
-    transitionDuration: "150ms",
+    transitionDuration: "180ms",
   },
 
   hovered: {
     borderColor: theme.colors.deepForest,
     backgroundColor: theme.colors.surfaceHover,
-    transform: [{ translateY: -2 }],
+    transform: [{ translateY: -3 }],
     shadowColor: "#000",
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
   },
 
   pressed: {
-    opacity: 0.96,
+    opacity: 0.94,
   },
 
-  image: {
+  imageWrapper: {
     width: "100%",
     height: 180,
   },
 
+  image: {
+    width: "100%",
+    height: "100%",
+  },
+
+  imagePlaceholder: {
+    width: "100%",
+    height: "100%",
+    backgroundColor: theme.colors.border,
+  },
+
   content: {
+    flex: 1,
     padding: 20,
-    gap: 12,
+    justifyContent: "space-between",
+  },
+
+  body: {
+    gap: 8,
+    flex: 1,
   },
 
   title: {
     color: theme.colors.deepForest,
     lineHeight: 24,
+    marginBottom: 4,
   },
 
   subtitle: {
     color: theme.colors.text,
-    opacity: 0.85,
-    lineHeight: 22,
+    opacity: 0.75,
+    lineHeight: 21,
   },
 
   footerRow: {
-    marginTop: 8,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
@@ -116,10 +143,9 @@ const styles = StyleSheet.create({
     color: theme.colors.muted,
   },
 
-  arrow: {
+  readMore: {
     color: theme.colors.deepForest,
-    fontSize: 18,
-    opacity: 0.5,
-    transitionDuration: "150ms",
+    fontSize: 13,
+    fontWeight: "600",
   },
 });

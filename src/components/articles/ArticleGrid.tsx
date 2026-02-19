@@ -5,9 +5,11 @@ import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 import ArticleCard from "./ArticleCard";
 
+const GAP = 24;
+
 export default function ArticleGrid() {
   const { width } = useWindowDimensions();
-  const columns = width < 640 ? 1 : width < 1024 ? 2 : 4;
+  const columns = width < 640 ? 1 : width < 1024 ? 2 : 3;
 
   const [articles, setArticles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,20 +44,22 @@ export default function ArticleGrid() {
         <Text variant="h3" style={styles.emptyTitle}>
           Articles coming soon
         </Text>
-
         <Text variant="body" style={styles.emptyDescription}>
-          We’re just getting started. Soon you’ll find practical lawn care
+          We're just getting started. Soon you'll find practical lawn care
           guides, soil science explainers, and YardWise insights here.
         </Text>
       </View>
     );
   }
 
+  // calc() accounts for the gap so columns don't overflow their container
+  const itemWidth = `calc((100% - ${GAP * (columns - 1)}px) / ${columns})`;
+
   /* ---------------- Grid ---------------- */
   return (
     <View style={styles.grid}>
       {articles.map((item) => (
-        <View key={item._id} style={{ width: `${100 / columns}%` }}>
+        <View key={item._id} style={{ width: itemWidth as any }}>
           <ArticleCard
             item={{
               id: item.slug,
@@ -63,7 +67,11 @@ export default function ArticleGrid() {
               excerpt: item.excerpt,
               href: `/learn/articles/${item.slug}`,
               coverImage: item.coverImage,
-              date: new Date(item.publishedAt).toLocaleDateString(),
+              date: new Date(item.publishedAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              }),
             }}
           />
         </View>
@@ -72,14 +80,12 @@ export default function ArticleGrid() {
   );
 }
 
-/* --------------------------------------------------- */
-
 const styles = StyleSheet.create({
   grid: {
     width: "100%",
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 24,
+    gap: GAP,
   },
   emptyState: {
     width: "100%",
