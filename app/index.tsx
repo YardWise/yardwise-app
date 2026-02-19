@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 
 import CTASection from "@/src/components/hero/ctaSection";
+import FeaturedArticles from "@/src/components/hero/FeaturedArticles";
 import { HowItWorks } from "@/src/components/hero/howItWorks";
 import AboutSection from "../src/components/hero/aboutSection";
 import HeroSection from "../src/components/hero/heroSection";
@@ -71,6 +72,8 @@ export default function HomeScreen() {
             <SectionDivider />
 
             <ValueProps />
+
+            <FeaturedArticles />
 
             <AboutSection />
 
