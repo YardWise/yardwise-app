@@ -11,6 +11,7 @@ export const PAGE_NAME_MAP: Record<string, string> = {
   "/contact": "Contact",
   "/careers": "Careers",
   "/recommendation": "Recommendation",
+  "/soil-score": "Soil Health Score",
 };
 
 
