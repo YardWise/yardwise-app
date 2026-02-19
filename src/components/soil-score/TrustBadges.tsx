@@ -16,10 +16,6 @@ const BADGES = [
     icon: "shield-outline" as const,
     text: "Environmental datasets updated quarterly",
   },
-  {
-    icon: "lock-outline" as const,
-    text: "Your address is never stored or shared",
-  },
 ];
 
 export default function TrustBadges() {
@@ -28,9 +24,7 @@ export default function TrustBadges() {
 
   return (
     <View style={[styles.section, isMobile && styles.sectionMobile]}>
-      <View
-        style={[styles.row, isMobile && styles.rowMobile]}
-      >
+      <View style={[styles.row, isMobile && styles.rowMobile]}>
         {BADGES.map((b) => (
           <View key={b.text} style={styles.badge}>
             <MaterialCommunityIcons
