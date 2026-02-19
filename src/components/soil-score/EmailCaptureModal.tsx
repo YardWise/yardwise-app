@@ -6,6 +6,7 @@ import { Text } from "../UI/Text";
 interface Props {
   visible: boolean;
   loading: boolean;
+  error: string | null;
   onConfirm: (email: string) => void;
   onCancel: () => void;
 }
@@ -17,6 +18,7 @@ function isValidEmail(s: string) {
 export function EmailCaptureModal({
   visible,
   loading,
+  error,
   onConfirm,
   onCancel,
 }: Props) {
@@ -56,9 +58,11 @@ export function EmailCaptureModal({
             autoCorrect={false}
             autoFocus
             editable={!loading}
-            style={styles.input}
+            style={[styles.input, !!error && styles.inputError]}
             placeholderTextColor={theme.colors.muted}
           />
+
+          {error && <Text style={styles.errorText}>{error}</Text>}
 
           <View style={styles.actions}>
             <Pressable
@@ -131,13 +135,22 @@ const styles = StyleSheet.create({
     backgroundColor: "#FAFAF9",
     fontSize: 15,
     color: theme.colors.textPrimary,
-    marginBottom: 20,
+    marginBottom: 8,
     outlineStyle: "none",
+  },
+  inputError: {
+    borderColor: theme.colors.error,
+  },
+  errorText: {
+    fontSize: 13,
+    color: theme.colors.error,
+    marginBottom: 16,
   },
   actions: {
     flexDirection: "row",
     justifyContent: "flex-end",
     gap: 12,
+    marginTop: 8,
   },
   cancelBtn: {
     paddingHorizontal: 16,

@@ -77,6 +77,7 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
   const [status, setStatus] = useState<GaugeStatus>("idle");
   const [modalVisible, setModalVisible] = useState(false);
   const [modalLoading, setModalLoading] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   const [score, setScore] = useState(DEMO_SCORE);
   const [category, setCategory] = useState(DEMO_CATEGORY);
@@ -92,6 +93,8 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
 
   const handleEmailConfirm = async (email: string) => {
     setModalLoading(true);
+    setModalError(null);
+
     const currentAddress = autocompleteRef.current?.getValue?.() || address;
 
     try {
@@ -99,10 +102,19 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
       setScore(result.soilScore.score);
       setCategory(result.soilScore.grade);
       setInsight(deriveInsight(result.soilScore.factors));
-    } catch {
-      // API not ready — demo values remain
+    } catch (err: any) {
+      if (err?.response?.status === 409) {
+        // Email already registered — keep modal open and show inline error
+        setModalError(
+          "This email is already registered. Please use a different address.",
+        );
+        setModalLoading(false);
+        return;
+      }
+      // Any other error: proceed with demo values so the user still gets a score
     }
 
+    // Success or non-409 error: close modal and reveal score
     setModalLoading(false);
     setModalVisible(false);
     setStatus("analyzing");
@@ -220,8 +232,12 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
       <EmailCaptureModal
         visible={modalVisible}
         loading={modalLoading}
+        error={modalError}
         onConfirm={handleEmailConfirm}
-        onCancel={() => setModalVisible(false)}
+        onCancel={() => {
+          setModalVisible(false);
+          setModalError(null);
+        }}
       />
     </View>
   );
