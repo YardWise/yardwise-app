@@ -155,6 +155,19 @@ export async function fetchFeaturedArticles(): Promise<Article[]> {
   return res.data as Article[];
 }
 
+export async function submitSoilScoreEmail(email: string): Promise<{
+  score: number;
+  category: string;
+  insight: string;
+}> {
+  const res = await axios.post(
+    `${BASE_URL}/soil-score/submit`,
+    { email },
+    { headers: { Accept: "application/json" } },
+  );
+  return res.data;
+}
+
 export async function fetchArticleBySlug(slug: string): Promise<Article> {
   const res = await axios.get(`${BASE_URL}/articles/${slug}`, {
     headers: {
