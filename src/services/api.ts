@@ -145,6 +145,16 @@ export async function fetchArticles(): Promise<Article[]> {
   return res.data as Article[];
 }
 
+export async function fetchFeaturedArticles(): Promise<Article[]> {
+  const res = await axios.get(`${BASE_URL}/articles/featured`, {
+    headers: {
+      Accept: "application/json",
+    },
+  });
+
+  return res.data as Article[];
+}
+
 export async function fetchArticleBySlug(slug: string): Promise<Article> {
   const res = await axios.get(`${BASE_URL}/articles/${slug}`, {
     headers: {
