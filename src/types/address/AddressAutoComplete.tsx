@@ -68,9 +68,11 @@ export const AddressAutoComplete = forwardRef<
       input.name = "address";
       input.value = address;
 
+      // ~20% larger than original (14px/16px → 17px/20px, 16px → 18px)
       input.style.width = "100%";
-      input.style.padding = "14px 16px";
-      input.style.fontSize = "16px";
+      input.style.boxSizing = "border-box"; // prevents padding from adding to width
+      input.style.padding = "17px 20px";
+      input.style.fontSize = "18px";
       input.style.borderRadius = "12px";
       input.style.border = "1px solid rgba(0,0,0,0.08)";
       input.style.outline = "none";
@@ -134,18 +136,5 @@ export const AddressAutoComplete = forwardRef<
     };
   }, []);
 
-  return (
-    <div
-      ref={containerRef}
-      style={{
-        width: "90%",
-        // backgroundColor: "#fff",
-        // padding: "4px 8px",
-        // position: "relative",
-        // zIndex: 1,
-        // borderRadius: 10,
-        // boxShadow: "0 0 0 1px rgba(0,0,0,0.06)",
-      }}
-    />
-  );
+  return <div ref={containerRef} style={{ width: "100%" }} />;
 });

@@ -1,5 +1,12 @@
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useEffect, useRef, useState } from "react";
-import { Image, Platform, View, useWindowDimensions } from "react-native";
+import {
+  Image,
+  Platform,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import { theme } from "../../theme";
 import { AddressAutoComplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
@@ -10,6 +17,9 @@ interface HeroProps {
   setAddress: (v: string) => void;
   onSubmit: (address?: string) => void;
 }
+
+// Toggle the "Used across 50 states." proof badge on/off
+const SHOW_PROOF_LINE = true;
 
 export default function HeroSection({
   address,
@@ -44,7 +54,6 @@ export default function HeroSection({
    */
   useEffect(() => {
     if (!ready || Platform.OS !== "web") return;
-
     const v = document.querySelector("video");
     if (v) v.play().catch(() => {});
   }, [ready]);
@@ -72,7 +81,7 @@ export default function HeroSection({
           position: "relative",
         }}
       >
-        {/* LEFT */}
+        {/* ── LEFT COLUMN ───────────────────────────────────────── */}
         <View
           style={{
             flex: 1,
@@ -107,31 +116,25 @@ export default function HeroSection({
           {Platform.OS === "web" && (
             <input
               tabIndex={-1}
-              style={{
-                position: "absolute",
-                opacity: 0,
-                height: 0,
-                width: 0,
-              }}
+              style={{ position: "absolute", opacity: 0, height: 0, width: 0 }}
             />
           )}
 
-          {/* INPUT + CTA */}
+          {/* ── INPUT + CTA ROW ─────────────────────────────────────
+              The input and button live ONLY in this row. Badges and
+              helper text live BELOW so they never inflate the row
+              height and push the button out of alignment.           */}
           <View
             style={{
               flexDirection: isMobile ? "column" : "row",
               alignItems: isMobile ? "stretch" : "center",
-              gap: isMobile ? 12 : 30,
+              gap: isMobile ? 12 : 25,
               position: "relative",
+              zIndex: 50,
             }}
           >
-            <View
-              style={{
-                flex: 1,
-                position: "relative",
-                zIndex: 50,
-              }}
-            >
+            {/* Address input — takes remaining width */}
+            <View style={{ flex: 1 }}>
               {ready && (
                 <AddressAutoComplete
                   ref={autocompleteRef}
@@ -141,55 +144,83 @@ export default function HeroSection({
                   onDropdownOpen={setDropdownOpen}
                 />
               )}
-
-              {/* Helper text */}
-              <Text
-                style={{
-                  marginTop: 10,
-                  fontSize: 15,
-                  marginLeft: 8,
-                  color: theme.colors.textSecondary,
-                  // opacity: 0.8,
-                  textAlign: isMobile ? "center" : "left",
-                }}
-              >
-                Personalized lawn answers in under 2 minutes. No tools. No
-                visits.
-              </Text>
             </View>
 
+            {/* CTA button */}
             <View
               style={{
-                position: "relative",
-                zIndex: isMobile ? 1 : 10,
                 pointerEvents: dropdownOpen && isMobile ? "none" : "auto",
-                alignSelf: isMobile ? "stretch" : "center",
-                marginBottom: isMobile ? 40 : 55,
+                alignSelf: isMobile ? "stretch" : "auto",
               }}
             >
               <Button
                 title="Check Your Soil"
                 onPress={handleButtonPress}
                 analyticsEvent="recommendation_started"
-                analyticsParams={{
-                  location: "Landing Page",
-                }}
+                analyticsParams={{ location: "Landing Page" }}
                 fullWidth={isMobile}
               />
             </View>
           </View>
+
+          {/* ── BADGES + HELPER — below the input/button row ──────── */}
+          <View
+            style={{
+              marginTop: isMobile ? 30 : 24,
+              flexDirection: isMobile ? "column" : "row",
+              alignItems: isMobile ? "center" : "flex-start",
+              gap: 8,
+            }}
+          >
+            {/* Trust badge: "Built on USDA & Global Soil Data" */}
+            <View style={styles.badge}>
+              <MaterialCommunityIcons
+                name="layers-outline"
+                size={13}
+                color={theme.colors.deepForest}
+              />
+              <Text style={styles.badgeText}>
+                Built on USDA & Global Soil Data • Used across 50 states
+              </Text>
+            </View>
+            {/* Proof badge: "Used across 50 states." — toggle via SHOW_PROOF_LINE
+            {SHOW_PROOF_LINE && (
+              <View style={styles.badge}>
+                <MaterialCommunityIcons
+                  name="map-marker-outline"
+                  size={13}
+                  color={theme.colors.deepForest}
+                />
+                <Text style={styles.badgeText}>Used across 50 states.</Text>
+              </View>
+            )} */}
+          </View>
+
+          {/* Helper microcopy */}
+          <Text
+            style={{
+              marginTop: 15,
+              fontSize: 15,
+              color: theme.colors.textSecondary,
+              textAlign: isMobile ? "center" : "left",
+            }}
+          >
+            Personalized lawn answers in under 2 minutes. No tools. No visits.
+          </Text>
         </View>
 
-        {/* RIGHT — MEDIA */}
+        {/* ── RIGHT COLUMN — OWL / VIDEO ────────────────────────── */}
+        {/* ~17% smaller than original (500 → 420, video 480 → 400, image 320 → 270) */}
         <View
           style={{
             flex: 1,
             width: "100%",
-            maxWidth: isMobile ? 360 : 500,
+            maxWidth: isMobile ? 300 : 420,
             alignItems: "center",
             position: "relative",
             zIndex: isMobile ? -1 : 0,
             pointerEvents: "none",
+            justifyContent: isMobile ? "flex-end" : "center",
           }}
         >
           {ready && Platform.OS === "web" ? (
@@ -199,11 +230,7 @@ export default function HeroSection({
               playsInline
               autoPlay
               preload="auto"
-              style={{
-                width: "100%",
-                maxWidth: 480,
-                borderRadius: 16,
-              }}
+              style={{ width: "100%", maxWidth: 400, borderRadius: 16 }}
             >
               <source
                 src="/animations/landing/yardwise-owl-looped.mp4"
@@ -215,8 +242,8 @@ export default function HeroSection({
               source={require("../../../assets/images/landing/yardwise-owl-hp-search.png")}
               style={{
                 width: "100%",
-                maxWidth: 320,
-                height: 320,
+                maxWidth: 270,
+                height: 270,
                 resizeMode: "contain",
               }}
             />
@@ -244,3 +271,25 @@ export default function HeroSection({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  // Shared pill badge style for both trust + proof badges
+  badge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: "rgba(46, 89, 57, 0.07)",
+    borderWidth: 1,
+    borderColor: "rgba(46, 89, 57, 0.15)",
+  },
+
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: theme.colors.deepForest,
+    opacity: 0.85,
+  },
+});

@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   /* Section */
   sectionWrapper: {
     width: "100%",
-    paddingVertical: 120,
+    paddingBottom: 50,
     paddingHorizontal: theme.spacing.xl,
     backgroundColor: theme.colors.bg,
   },
