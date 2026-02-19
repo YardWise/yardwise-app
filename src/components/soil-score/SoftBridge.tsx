@@ -48,7 +48,11 @@ export default function SoftBridge({ revealed }: { revealed: boolean }) {
             pressed && { opacity: 0.9 },
           ]}
         >
-          <Text style={styles.ctaText}>Unlock Fix-It Plan — $9</Text>
+          {({ hovered }: any) => (
+            <Text style={[styles.ctaText, hovered && styles.ctaTextHovered]}>
+              Unlock Fix-It Plan — $9
+            </Text>
+          )}
         </Pressable>
 
         <Text style={styles.footnote}>
@@ -113,6 +117,9 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     color: theme.colors.deepForest,
+  },
+  ctaTextHovered: {
+    color: "#fff",
   },
   footnote: {
     marginTop: 14,
