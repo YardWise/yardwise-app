@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import {
   Image,
   Platform,
+  Pressable,
   StyleSheet,
-  TouchableOpacity,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -15,7 +15,7 @@ import Footer from "../../src/components/Layout/Footer";
 import { Button } from "../../src/components/UI/Button";
 import { ConfirmModal } from "../../src/components/UI/ConfirmModal";
 import { Text } from "../../src/components/UI/Text";
-import { trackEvent } from "../../src/services/analytics/analytics";
+import { trackEvent } from "../../src/services/analytics";
 import { trackMetaEvent } from "../../src/services/analytics/meta";
 import { checkoutProCredit } from "../../src/services/creditApi";
 
@@ -126,14 +126,14 @@ export default function BuyProCreditPage() {
             }}
           />
 
-          <TouchableOpacity
+          <Pressable
             onPress={() => router.push("/pricing")}
             style={styles.backLink}
           >
             <Text variant="caption" style={styles.backText}>
               ← Back to Pricing
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* ---------- Trust Block ---------- */}

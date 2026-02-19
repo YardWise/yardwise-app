@@ -57,27 +57,32 @@ export default function BuyProSubscriptionPage() {
   const hasUnusedCredit = proCredits > 0;
   const currentPrice = hasUnusedCredit ? 1 : 15;
 
-  /* ---------------- Analytics ---------------- */
+  /* ---------------- Analytics — fire once when entitlement is known ---------------- */
 
   useEffect(() => {
+    // For unauthenticated users, user is null so summary never loads — fire immediately.
+    // For authenticated users, wait for summary so the price reflects their actual entitlement.
+    if (user && !summary) return;
+
+    const price = summary?.entitlement?.proCredits ? 1 : 15;
+    const isUpgrade = price === 1;
+
     trackEvent("checkout_started", {
       plan: "pro_subscription",
       billing: "recurring",
-      price: currentPrice,
+      price,
       currency: "USD",
       source: "buy_pro_subscription_page",
-      is_upgrade: hasUnusedCredit,
+      is_upgrade: isUpgrade,
     });
-  }, [currentPrice]); // Re-track if price state resolves
 
-  useEffect(() => {
     trackMetaEvent("ViewContent", {
       content_name: "Pro Subscription Checkout",
       content_category: "Subscription",
-      value: currentPrice,
+      value: price,
       currency: "USD",
     });
-  }, [currentPrice]);
+  }, [user, summary]);
 
   return (
     <>

@@ -22,16 +22,12 @@ export default function RootLayout() {
   // If first segment is "(landing)"
   const isLanding = segments[0] === "(landing)";
 
-  const isWeb = Platform.OS === "web";
-
-  if (!isWeb) {
-    useFonts({
-      "Avenir-Heavy": Inter_900Black,
-      "Avenir-Demi": Inter_600SemiBold,
-      "Avenir-Regular": Inter_400Regular,
-      "Avenir-Light": Inter_300Light,
-    });
-  }
+  useFonts({
+    "Avenir-Heavy": Inter_900Black,
+    "Avenir-Demi": Inter_600SemiBold,
+    "Avenir-Regular": Inter_400Regular,
+    "Avenir-Light": Inter_300Light,
+  });
 
   const pathname = usePathname();
 
@@ -39,11 +35,6 @@ export default function RootLayout() {
     if (Platform.OS !== "web") return false;
     return localStorage.getItem("internal_user") === "true";
   };
-
-  useEffect(() => {
-    if (isInternalUser()) return;
-    initAnalytics();
-  }, []);
 
   useEffect(() => {
     if (Platform.OS !== "web") return;
@@ -107,14 +98,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     overflowY: Platform.OS === "web" ? "scroll" : undefined,
-    height: Platform.OS === "web" ? "100%" : "100%",
-  },
-
-  scroll: {
-    flex: 1,
-  },
-
-  scrollContent: {
-    flexGrow: 1,
+    height: "100%",
   },
 });

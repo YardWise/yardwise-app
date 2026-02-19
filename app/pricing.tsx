@@ -1,4 +1,4 @@
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import Head from "expo-router/head";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -109,14 +109,12 @@ export default function PricingPage() {
         <Text variant="body">• Basic recommendations</Text>
       </View>
 
-      <Link href="/recommend" asChild>
-        <Button
-          title="Start Free"
-          analyticsEvent="pricing_cta_clicked"
-          analyticsParams={{ plan: "free", card: "free" }}
-          onPress={() => router.push("/recommend")}
-        />
-      </Link>
+      <Button
+        title="Start Free"
+        analyticsEvent="pricing_cta_clicked"
+        analyticsParams={{ plan: "free", card: "free" }}
+        onPress={() => router.push("/recommend")}
+      />
     </View>
   );
 

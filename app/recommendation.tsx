@@ -65,8 +65,6 @@ export default function RecommendationScreen() {
 
     async function run() {
       try {
-        // console.log("📡 [Recommendation] Sending payload:", context);
-
         const result = await fetchRecommendation({
           address: context.address,
           lawnStage: context.lawnStage,
@@ -78,10 +76,7 @@ export default function RecommendationScreen() {
 
         if (cancelled) return;
 
-        // console.log("✅ [Recommendation] Engine result received");
-
         // 1) Cache locally (write-only)
-        // console.log("💾 [Cache] Saving recommendation to local cache");
         await saveCachedRecommendation({
           recommendationId,
           createdAt: Date.now(),
@@ -89,16 +84,13 @@ export default function RecommendationScreen() {
           address: context.address,
           payload: result,
         });
-        // console.log("✅ [Cache] Recommendation cached");
 
         // 2) Attempt save to account (auth probe)
         try {
-          console.log("👤 [Account] Attempting to save report");
           await saveAccountReport({
             addressKey: context.address,
             report: result,
           });
-          console.log("✅ [Account] Report saved to account");
 
           // Ensure prompt is off on success
           if (!cancelled) setShouldPromptAuth(false);
@@ -142,7 +134,7 @@ export default function RecommendationScreen() {
     });
 
     hasTrackedCompletion.current = true;
-  }, [step, data]);
+  }, [step, data, recommendationId, context]);
 
   return (
     <>
@@ -159,7 +151,6 @@ export default function RecommendationScreen() {
           <QuestionController
             address={context.address}
             onComplete={(finalContext) => {
-              console.log("🧭 [Flow] Questions complete → building");
               setShouldPromptAuth(false); // reset any prior prompt
               setContext(finalContext);
               setStep("building");
@@ -194,12 +185,10 @@ export default function RecommendationScreen() {
         confirmLabel="Create account"
         cancelLabel="Not now"
         onConfirm={() => {
-          console.log("➡️ [Auth Prompt] User chose to create account");
           setShouldPromptAuth(false);
           router.push("/login");
         }}
         onCancel={() => {
-          console.log("⏸️ [Auth Prompt] User dismissed prompt");
           setShouldPromptAuth(false);
         }}
       />

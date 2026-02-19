@@ -145,8 +145,6 @@ export async function saveAccountReport(payload: {
     },
   });
 
-  console.log("Save account report response:", res.data);
-
   return res.data;
 }
 
