@@ -28,72 +28,93 @@ export default function NewsCard({ item }: Props) {
       ]}
     >
       <View style={styles.content}>
-        <Text variant="h3" style={styles.title}>
-          {title}
-        </Text>
-
-        <Text variant="body" style={styles.subtitle}>
-          {excerpt}
-        </Text>
-
-        {date && (
-          <Text variant="caption" style={styles.meta}>
-            {date}
+        <View style={styles.body}>
+          <Text variant="h3" style={styles.title} numberOfLines={2}>
+            {title}
           </Text>
-        )}
-      </View>
+          <Text variant="body" style={styles.subtitle} numberOfLines={3}>
+            {excerpt}
+          </Text>
+        </View>
 
-      <Text style={styles.arrow}>→</Text>
+        <View style={styles.footerRow}>
+          {date && (
+            <Text variant="caption" style={styles.meta}>
+              {date}
+            </Text>
+          )}
+          <Text style={styles.readMore}>Read article →</Text>
+        </View>
+      </View>
     </Pressable>
   );
 }
+
 const styles = StyleSheet.create({
   card: {
+    height: 200,
     borderRadius: 16,
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.surface,
-    padding: 20,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    transitionDuration: "150ms",
+    overflow: "hidden",
+    flexDirection: "column",
+    transitionDuration: "180ms",
   },
 
   hovered: {
     borderColor: theme.colors.deepForest,
     backgroundColor: theme.colors.surfaceHover,
-    transform: [{ translateY: -1 }],
+    transform: [{ translateY: -3 }],
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
   },
 
   pressed: {
-    opacity: 0.92,
+    opacity: 0.94,
   },
 
   content: {
     flex: 1,
+    padding: 20,
+    justifyContent: "space-between",
+  },
+
+  body: {
+    flex: 1,
     gap: 8,
-    paddingRight: 12,
   },
 
   title: {
     color: theme.colors.deepForest,
+    lineHeight: 24,
+    marginBottom: 4,
   },
 
   subtitle: {
     color: theme.colors.text,
-    opacity: 0.85,
-    lineHeight: 22,
+    opacity: 0.75,
+    lineHeight: 21,
+  },
+
+  footerRow: {
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
 
   meta: {
-    marginTop: 4,
     color: theme.colors.muted,
   },
 
-  arrow: {
+  readMore: {
     color: theme.colors.deepForest,
-    fontSize: 18,
-    opacity: 0.6,
+    fontSize: 13,
+    fontWeight: "600",
   },
 });
