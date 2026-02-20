@@ -154,7 +154,7 @@ export default function HeroSection({
               }}
             >
               <Button
-                title="Check Your Soil"
+                title="Get Your Report"
                 onPress={handleButtonPress}
                 analyticsEvent="recommendation_started"
                 analyticsParams={{ location: "Landing Page" }}
