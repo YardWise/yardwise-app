@@ -37,9 +37,11 @@ function ActionRow({ action }: { action: any }) {
 
 function WindowCard({
   window: win,
+  label,
   isCurrent,
 }: {
   window: any;
+  label: string;
   isCurrent: boolean;
 }) {
   const actions: any[] = win.actions ?? [];
@@ -49,7 +51,7 @@ function WindowCard({
       <View style={styles.windowHeader}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.windowTitle, isCurrent && styles.windowTitleCurrent]}>
-            {win.months?.join(" · ") ?? win.window}
+            {label}
           </Text>
           <Text
             muted
@@ -76,38 +78,56 @@ function WindowCard({
   );
 }
 
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
 export default function ProSeasonalTab({ data }) {
   const seasonalNode = data?.strategy?.nodes?.seasonal;
   if (!seasonalNode) return null;
 
   const exec = seasonalNode.execution ?? {};
-  const currentWindow = exec.current_window ?? null;
   const windows: any[] = exec.windows ?? [];
+
+  const now = new Date();
+  const currentMonthName = MONTHS[now.getMonth()];
+  const nextMonthName = MONTHS[(now.getMonth() + 1) % 12];
+
+  const currentMonthWindow = windows.find((w) =>
+    w.months?.includes(currentMonthName),
+  ) ?? null;
+  const nextMonthWindow = windows.find((w) =>
+    w.months?.includes(nextMonthName),
+  ) ?? null;
 
   return (
     <View style={{ gap: spacing.md }}>
-      {currentWindow && (
-        <ReportSection title="Right Now">
-          <WindowCard window={currentWindow} isCurrent />
+      <Text muted>
+        Urgency: <Text style={{ color: colors.error }}>● high</Text>
+        {"  "}
+        <Text style={{ color: colors.warn }}>● medium</Text>
+        {"  "}
+        <Text style={{ color: colors.muted }}>● low</Text>
+      </Text>
+
+      {currentMonthWindow && (
+        <ReportSection title={currentMonthName}>
+          <WindowCard
+            window={currentMonthWindow}
+            label={currentMonthName}
+            isCurrent
+          />
         </ReportSection>
       )}
 
-      {windows.length > 0 && (
-        <ReportSection title="Full Year Plan">
-          <Text muted style={{ marginBottom: spacing.sm }}>
-            Urgency: <Text style={{ color: colors.error }}>● high</Text>
-            {"  "}
-            <Text style={{ color: colors.warn }}>● medium</Text>
-            {"  "}
-            <Text style={{ color: colors.muted }}>● low</Text>
-          </Text>
-          <View style={{ gap: spacing.sm }}>
-            {windows.map((win, i) => {
-              const isCurrent =
-                currentWindow && win.window === currentWindow.window;
-              return <WindowCard key={i} window={win} isCurrent={!!isCurrent} />;
-            })}
-          </View>
+      {nextMonthWindow && (
+        <ReportSection title={nextMonthName}>
+          <WindowCard
+            window={nextMonthWindow}
+            label={nextMonthName}
+            isCurrent={false}
+          />
         </ReportSection>
       )}
     </View>

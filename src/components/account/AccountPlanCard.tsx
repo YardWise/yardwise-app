@@ -6,7 +6,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native";
-import { theme } from "../../theme";
+import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
 
 export interface AccountPlanCardProps {
@@ -19,80 +19,61 @@ export function AccountPlanCard({
   onUpgradeSubscription,
 }: AccountPlanCardProps) {
   const { width } = useWindowDimensions();
-  const isMobile = width < 900;
+  const isMobile = width < 600;
 
   return (
-    <View style={styles.section}>
-      {/* Header */}
-      <View style={styles.headerRow}>
-        <Text variant="h3" style={styles.title}>
-          Plan
-        </Text>
-        <Text style={styles.planLabel}>Free plan</Text>
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Upgrade your plan</Text>
+        <View style={styles.freeBadge}>
+          <Text style={styles.freeBadgeText}>Free</Text>
+        </View>
       </View>
 
-      {/* Content */}
-      <View style={[styles.grid, isMobile && styles.gridMobile]}>
-        {/* Left */}
-        <View style={styles.col}>
-          <Text style={styles.copy}>
-            Purchase a Pro Report Credit to unlock advanced analysis and
-            recommendations for an existing report.
+      <View style={[styles.options, isMobile && styles.optionsMobile]}>
+        {/* Pro Report Credit */}
+        <View style={styles.option}>
+          <View style={styles.optionTop}>
+            <Text style={styles.optionTitle}>Pro Report Credit</Text>
+            <Text style={styles.optionPrice}>$9</Text>
+          </View>
+          <Text style={styles.optionDesc}>
+            Unlock one advanced soil report with seasonal guidance and
+            personalized recommendations.
           </Text>
-
           <Link href="/buy/pro-credit" asChild>
             <Pressable
               style={({ hovered }) => [
-                styles.linkAction,
-                Platform.OS === "web" && hovered && styles.linkHover,
+                styles.optionBtn,
+                Platform.OS === "web" && hovered && { opacity: 0.85 },
               ]}
             >
-              {({ hovered }) => (
-                <Text
-                  style={[
-                    styles.linkText,
-                    Platform.OS === "web" && hovered && styles.linkTextHover,
-                  ]}
-                >
-                  Buy Pro Report Credit{" "}
-                  <Text
-                    style={[
-                      styles.arrow,
-                      Platform.OS === "web" && hovered && styles.arrowHover,
-                    ]}
-                  >
-                    →
-                  </Text>
-                </Text>
-              )}
+              <Text style={styles.optionBtnText}>Buy credit →</Text>
             </Pressable>
           </Link>
         </View>
 
-        {/* Right */}
-        <View style={styles.col}>
-          <Text style={styles.copy}>
-            Upgrade to Pro for unlimited advanced reports, exports, and deeper
-            soil insights.
-          </Text>
+        {/* Divider */}
+        <View style={[styles.divider, isMobile && styles.dividerMobile]} />
 
+        {/* Pro Subscription */}
+        <View style={styles.option}>
+          <View style={styles.optionTop}>
+            <Text style={styles.optionTitle}>Pro Subscription</Text>
+            <Text style={styles.optionPrice}>$15/mo</Text>
+          </View>
+          <Text style={styles.optionDesc}>
+            Unlimited advanced reports, deeper soil insights, and priority
+            support.
+          </Text>
           <Link href="/buy/pro" asChild>
             <Pressable
               style={({ hovered }) => [
-                styles.linkAction,
-                Platform.OS === "web" && hovered && styles.linkHover,
+                styles.upgradeBtn,
+                Platform.OS === "web" && hovered && { opacity: 0.85 },
               ]}
             >
-              {({ hovered }) => (
-                <Text
-                  style={[
-                    styles.linkText,
-                    Platform.OS === "web" && hovered && styles.linkTextHover,
-                  ]}
-                >
-                  Upgrade to Pro <Text style={styles.arrow}>→</Text>
-                </Text>
-              )}
+              <Text style={styles.upgradeBtnText}>Upgrade to Pro →</Text>
             </Pressable>
           </Link>
         </View>
@@ -102,83 +83,120 @@ export function AccountPlanCard({
 }
 
 const styles = StyleSheet.create({
-  section: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-    paddingVertical: 24,
-    paddingHorizontal: 28,
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.12)",
-    marginBottom: 24,
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    gap: 16,
   },
 
-  headerRow: {
+  header: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    gap: 10,
   },
 
   title: {
-    color: theme.colors.deepForest,
-    fontWeight: "600",
-  },
-
-  planLabel: {
     fontSize: 14,
-    opacity: 0.6,
-  },
-
-  grid: {
-    flexDirection: "row",
-    gap: 64,
-  },
-
-  gridMobile: {
-    flexDirection: "column",
-    gap: 28,
-  },
-
-  col: {
+    fontWeight: "600",
+    color: colors.textPrimary,
     flex: 1,
-    gap: 12,
   },
 
-  copy: {
-    opacity: 0.75,
-    lineHeight: 20,
-    fontSize: 14,
+  freeBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: "rgba(0,0,0,0.06)",
   },
 
-  linkAction: {
-    marginTop: 6,
-  },
-
-  linkText: {
-    color: theme.colors.deepForest,
+  freeBadgeText: {
+    fontSize: 12,
     fontWeight: "600",
+    color: colors.textSecondary,
+  },
+
+  options: {
+    flexDirection: "row",
+    gap: 20,
+  },
+
+  optionsMobile: {
+    flexDirection: "column",
+  },
+
+  option: {
+    flex: 1,
+    gap: 8,
+  },
+
+  optionTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "baseline",
+  },
+
+  optionTitle: {
     fontSize: 14,
+    fontWeight: "600",
+    color: colors.textPrimary,
   },
 
-  linkTextHover: {
-    color: theme.colors.moss, // subtle color shift
+  optionPrice: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.deepForest,
   },
 
-  arrow: {
-    transitionDuration: "150ms",
+  optionDesc: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    lineHeight: 19,
   },
 
-  arrowHover: {
-    transform: [{ translateX: 4 }],
+  optionBtn: {
+    alignSelf: "flex-start",
+    marginTop: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.deepForest + "60",
   },
 
-  linkAction: {
-    marginTop: 6,
-    ...(Platform.OS === "web" && { cursor: "pointer" }),
+  optionBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.deepForest,
   },
 
-  linkHover: {
-    opacity: 0.9,
+  upgradeBtn: {
+    alignSelf: "flex-start",
+    marginTop: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: colors.deepForest,
+  },
+
+  upgradeBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#fff",
+  },
+
+  divider: {
+    width: 1,
+    backgroundColor: "rgba(0,0,0,0.07)",
+    marginVertical: 4,
+  },
+
+  dividerMobile: {
+    width: "auto",
+    height: 1,
+    marginHorizontal: 0,
   },
 });

@@ -1,5 +1,5 @@
-import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { theme } from "../../theme";
+import { StyleSheet, View } from "react-native";
+import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
 import type { AccountProvider } from "./AccountHeader";
 
@@ -21,133 +21,71 @@ function formatProvider(provider: AccountProvider) {
   }
 }
 
-function ProviderRow({ label }: { label: string }) {
-  return (
-    <View style={styles.providerRow}>
-      <Text style={styles.providerLabel}>{label}</Text>
-      <Text style={styles.connectedText}>Connected</Text>
-    </View>
-  );
-}
-
-export function AccountProviders({
-  providers,
-  onManage,
-}: AccountProvidersProps) {
-  const { width } = useWindowDimensions();
-  const isMobile = width < 900;
-
-  const hasProviders = providers.length > 0;
+export function AccountProviders({ providers }: AccountProvidersProps) {
+  if (providers.length === 0) return null;
 
   return (
-    <View style={styles.section}>
-      <View style={[styles.row, isMobile && styles.rowMobile]}>
-        <View style={styles.left}>
-          <Text variant="h3" style={styles.title}>
-            Connected accounts
-          </Text>
-
-          {hasProviders ? (
-            <View style={styles.providersList}>
-              {providers.map((provider) => (
-                <ProviderRow key={provider} label={formatProvider(provider)} />
-              ))}
+    <View style={styles.card}>
+      <Text style={styles.title}>Sign-in methods</Text>
+      <View style={styles.list}>
+        {providers.map((provider) => (
+          <View key={provider} style={styles.row}>
+            <Text style={styles.providerName}>{formatProvider(provider)}</Text>
+            <View style={styles.connectedPill}>
+              <Text style={styles.connectedText}>Connected</Text>
             </View>
-          ) : (
-            <Text style={styles.description}>No connected accounts yet.</Text>
-          )}
-
-          <Text style={styles.helperText}>
-            You can sign in using any connected account.
-          </Text>
-        </View>
-
-        {/* {onManage && (
-          <View style={styles.action}>
-            <Pressable onPress={onManage}>
-              <Text style={styles.linkText}>Manage accounts</Text>
-            </Pressable>
           </View>
-        )} */}
+        ))}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-
-    paddingVertical: 10,
-    paddingHorizontal: 28,
-
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.12)",
-
-    marginBottom: 36,
-  },
-
-  row: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 32,
-  },
-
-  rowMobile: {
-    flexDirection: "column",
-    gap: 24,
-  },
-
-  left: {
-    flex: 1,
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
     gap: 14,
   },
 
   title: {
-    color: theme.colors.deepForest,
+    fontSize: 13,
     fontWeight: "600",
+    color: colors.textSecondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
   },
 
-  providersList: {
+  list: {
     gap: 10,
-    marginTop: 6,
   },
 
-  providerRow: {
+  row: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
 
-  providerLabel: {
-    fontSize: 15,
+  providerName: {
+    fontSize: 14,
     fontWeight: "500",
-    color: theme.colors.deepForest,
+    color: colors.textPrimary,
+  },
+
+  connectedPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: colors.deepForest + "12",
   },
 
   connectedText: {
-    opacity: 0.6,
-    fontSize: 13,
-  },
-
-  description: {
-    opacity: 0.7,
-  },
-
-  helperText: {
-    opacity: 0.6,
-    fontSize: 13,
-  },
-
-  action: {
-    justifyContent: "flex-start",
-  },
-
-  linkText: {
-    color: theme.colors.deepForest,
+    fontSize: 12,
     fontWeight: "600",
-    fontSize: 14,
+    color: colors.deepForest,
   },
 });
