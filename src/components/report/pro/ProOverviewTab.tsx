@@ -27,14 +27,18 @@ export default function ProOverviewTab({ data }) {
   const confidence = data?.scores?.confidence ?? {};
   const grass = data?.strategy?.nodes?.grass;
   const pedon = data?.metadata?.pedon_availability?.available ?? {};
-
   const score = soilScore.score;
   const grade = soilScore.grade;
   const color = gradeColor(grade);
 
+  const userContext = data?.diagnostic?.user_context ?? {};
   const grassName = grass?.diagnostic?.recommended_type;
-  const grassSource = grass?.diagnostic?.source;
-  const grassRationale = grass?.diagnostic?.rationale;
+
+  const dataSources: any[] = confidence.data_sources ?? [];
+  const hasFieldSample =
+    pedon.available ||
+    dataSources.some((s: any) => s.type === "field_sample");
+  const hasNationalDb = dataSources.some((s: any) => s.type === "national_db");
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -64,82 +68,71 @@ export default function ProOverviewTab({ data }) {
           {grassName && (
             <Text>
               <Text style={{ fontWeight: "600" }}>Grass type: </Text>
-              <Text muted>
-                {grassName}
-                {grassSource ? ` • ${humanizeSource(grassSource)}` : ""}
-              </Text>
+              <Text muted>{grassName}</Text>
             </Text>
           )}
-          {grassRationale && (
-            <Text muted style={{ fontStyle: "italic", marginTop: spacing.xs }}>
-              {grassRationale}
+          {userContext.lawn_stage && (
+            <Text>
+              <Text style={{ fontWeight: "600" }}>Lawn stage: </Text>
+              <Text muted>{capitalize(userContext.lawn_stage)}</Text>
+            </Text>
+          )}
+          {userContext.primary_goal && (
+            <Text>
+              <Text style={{ fontWeight: "600" }}>Primary goal: </Text>
+              <Text muted>{capitalize(userContext.primary_goal)}</Text>
             </Text>
           )}
         </View>
       </ReportSection>
 
       <ReportSection title="Data Quality">
-        <View style={{ gap: spacing.xs }}>
-          {confidence.level && (
-            <Text>
-              <Text style={{ fontWeight: "600" }}>Confidence: </Text>
-              <Text muted>{formatLabel(confidence.level)}</Text>
-            </Text>
-          )}
-          {confidence.data_quality && (
-            <Text>
-              <Text style={{ fontWeight: "600" }}>Data quality: </Text>
-              <Text muted>{confidence.data_quality}</Text>
-            </Text>
-          )}
-          {Array.isArray(confidence.data_sources) &&
-            confidence.data_sources.length > 0 && (
-              <Text>
-                <Text style={{ fontWeight: "600" }}>Sources: </Text>
-                <Text muted>
-                  {confidence.data_sources.map((s: any) => s.name).join(", ")}
+        {confidence.score != null && (
+          <View style={styles.confidenceRow}>
+            <View style={styles.confidenceBadge}>
+              <Text style={styles.confidenceScore}>{confidence.score}</Text>
+              <Text style={styles.confidenceMax}>/100</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ fontWeight: "600" }}>Analysis confidence</Text>
+              {confidence.data_quality && (
+                <Text muted style={{ marginTop: 2 }}>
+                  Based on {confidence.data_quality} soil measurements
                 </Text>
-              </Text>
-            )}
-        </View>
-        {confidence.notes?.length > 0 && (
-          <View style={{ marginTop: spacing.sm, gap: spacing.xs }}>
-            {confidence.notes.map((r: string, i: number) => (
-              <Text key={i} muted>
-                • {r}
-              </Text>
-            ))}
+              )}
+            </View>
           </View>
         )}
-      </ReportSection>
 
-      {pedon.available && (
-        <ReportSection title="Nearby Soil Profile">
-          <Text muted>
-            A field-collected soil profile was available near your address,
-            providing higher-accuracy data for this report.
-          </Text>
-          {pedon.source && (
-            <Text muted style={{ marginTop: spacing.xs }}>
-              Source: {pedon.source}
-              {pedon.confidence ? ` • Confidence: ${pedon.confidence}` : ""}
-            </Text>
+        <View style={styles.verifiedList}>
+          {hasNationalDb && (
+            <VerifiedRow label="National soil survey database" />
           )}
-        </ReportSection>
-      )}
+          {hasFieldSample && (
+            <VerifiedRow label="Field-collected soil sample cross-reference" />
+          )}
+          {geocode.formatted && (
+            <VerifiedRow label="Rooftop-precision address geocoding" />
+          )}
+        </View>
+      </ReportSection>
     </View>
   );
 }
 
-function humanizeSource(source: string) {
-  if (source === "user_provided") return "confirmed by you";
-  if (source === "detected") return "auto-detected";
-  return source.replace(/_/g, " ");
+function VerifiedRow({ label }: { label: string }) {
+  return (
+    <View style={styles.verifiedRow}>
+      <Text style={styles.verifiedCheck}>✓</Text>
+      <Text muted style={{ flex: 1 }}>{label}</Text>
+    </View>
+  );
 }
 
-function formatLabel(value: string) {
-  return value ? value.replace(/_/g, " ") : value;
+function capitalize(value: string) {
+  return value ? value.charAt(0).toUpperCase() + value.slice(1) : value;
 }
+
 
 const styles = StyleSheet.create({
   scoreRow: {
@@ -181,5 +174,45 @@ const styles = StyleSheet.create({
   gradeText: {
     fontSize: 15,
     fontWeight: "700",
+  },
+  confidenceRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    marginBottom: spacing.sm,
+  },
+  confidenceBadge: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: colors.deepForest + "12",
+    borderWidth: 1,
+    borderColor: colors.deepForest + "30",
+  },
+  confidenceScore: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: colors.deepForest,
+  },
+  confidenceMax: {
+    fontSize: 12,
+    fontWeight: "500",
+    color: colors.deepForest,
+    marginBottom: 3,
+  },
+  verifiedList: {
+    gap: 6,
+  },
+  verifiedRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  verifiedCheck: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.deepForest,
   },
 });
