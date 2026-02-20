@@ -37,7 +37,7 @@ export default function SoilInsightPrompt() {
               />
 
               <Text muted style={styles.micro}>
-                Takes less then 2 minutes.
+                Takes less then 60 seconds
               </Text>
             </View>
           </View>

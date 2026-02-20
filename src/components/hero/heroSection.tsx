@@ -154,7 +154,7 @@ export default function HeroSection({
               }}
             >
               <Button
-                title="Check Your Soil"
+                title="Get Your Report"
                 onPress={handleButtonPress}
                 analyticsEvent="recommendation_started"
                 analyticsParams={{ location: "Landing Page" }}
@@ -205,7 +205,7 @@ export default function HeroSection({
               textAlign: isMobile ? "center" : "left",
             }}
           >
-            Personalized lawn answers in under 2 minutes. No tools. No visits.
+            Personalized soil report in under 60 seconds.
           </Text>
         </View>
 
