@@ -258,13 +258,13 @@ export default function NavBar() {
                   )}
 
                   <Button
-                    title="Check Your Soil"
+                    title="Get Your Soil Score"
                     analyticsEvent="rec_cta_clicked"
                     analyticsParams={{
                       billing: "none",
                       location: "Navbar",
                     }}
-                    onPress={() => router.push("/recommend")}
+                    onPress={() => router.push("/soil-score")}
                   />
                 </View>
               </>
@@ -427,8 +427,8 @@ export default function NavBar() {
               )}
 
               <Button
-                title="Check Your Soil"
-                onPress={() => router.push("/recommend")}
+                title="Get Your Soil Score"
+                onPress={() => router.push("/soil-score")}
               />
             </View>
           </View>
