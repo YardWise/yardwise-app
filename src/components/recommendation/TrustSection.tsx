@@ -8,14 +8,8 @@ import { ReportSection } from "../report/ReportSection";
 
 
 export default function TrustSection({ data }) {
-  const climate = data?.recommendations?.maintenance?.climate ?? "local";
-
-  const climateLabel =
-    climate === "warm"
-      ? "warm-season climates"
-      : climate === "cool"
-      ? "cool-season climates"
-      : "local climate conditions";
+  const state = data?.geocode?.state ?? "";
+  const climateLabel = state ? `your region (${state.toUpperCase()})` : "your local climate";
 
   return (
     <View style={[ styles.outerWrapper, styles.shadow ]}>

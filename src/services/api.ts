@@ -5,17 +5,109 @@ const BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? "https://api.getyardwise.com/v1";
 
 export interface RecommendationResponse {
-  query: { address: string };
+  soil_summary: {
+    classification: string;
+    texture_class: string;
+    texture_display: string;
+    drainage: string;
+    drainage_behavior: string;
+    organic_matter_level: string;
+    ph: number;
+    ph_environment: string;
+    mapunit_name: string;
+    slope_percent: number;
+  };
+  primary_limitations: Array<{
+    id: string;
+    label: string;
+    severity: "low" | "medium" | "high";
+    cause: string;
+    effect: string;
+    data_basis: string;
+  }>;
+  behavior_explanation: {
+    headline: string;
+    observations: Array<{
+      symptom: string;
+      mechanism: string;
+      root_cause_id: string;
+    }>;
+  };
+  domain_behaviors: {
+    water_behavior: {
+      retention_class: string;
+      drainage_rate: string;
+      drought_risk: string;
+      runoff_risk: string;
+      primary_pattern: string;
+      seasonal_note: string;
+    };
+    nutrient_behavior: {
+      cation_exchange: string;
+      leaching_risk: string;
+      ph_environment: string;
+      ph_value: number;
+      organic_matter_class: string;
+      blocked_nutrients: string[];
+      organic_matter_note: string;
+      nutrient_availability_summary: string;
+    };
+    compaction_behavior: {
+      compaction_risk: string;
+      primary_cause: string;
+      rooting_impact: string;
+      aeration_sensitivity: string;
+      explanation: string;
+    };
+    growth_behavior: {
+      growth_potential: string;
+      growth_limiting_factors: string[];
+      mowing_demand: string;
+      recovery_rate: string;
+      explanation: string;
+    };
+    establishment_behavior: {
+      seed_bed_quality: string;
+      moisture_consistency: string;
+      primary_challenge: string;
+      optimal_window: string;
+      currently_favorable: boolean;
+      explanation: string;
+    };
+  };
+  user_context: {
+    lawn_stage: string;
+    primary_goal: string;
+    priorities: string[];
+    time_horizon: string;
+    grass_type: string;
+  };
+  confidence: {
+    score: number;
+    level: string;
+    data_quality: string;
+    data_sources: Array<{
+      name: string;
+      type: string;
+      description: string;
+      fields: string[];
+      match_type?: string;
+    }>;
+    notes: string[];
+  };
   geocode: {
     formatted: string;
     lat: number;
     lng: number;
     state: string;
   };
-  scores: any;
-  recommendations: any;
-  proAvailable: any;
-  metadata: any;
+  metadata: {
+    version: string;
+    engine: string;
+    request_id: string;
+    timestamp: string;
+    processing_ms: number;
+  };
 }
 
 export type RecommendationRequest = {
