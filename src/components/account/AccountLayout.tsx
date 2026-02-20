@@ -2,14 +2,13 @@ import { StyleSheet, View } from "react-native";
 
 import { AccountHeader } from "../accountGlobals/AccountHeader";
 import { AccountProviders } from "../accountGlobals/AccountProviders";
+import { AccountAssetsSection } from "../accountGlobals/AccountAssetsSection";
 
 import { AccountPlanCard } from "./AccountPlanCard";
 import { AccountProCreditsCard } from "./AccountProCreditsCard";
 import { AccountSecurity } from "./AccountSecurity";
 
-import { AccountAssetsSection } from "../accountGlobals/AccountAssetsSection";
-
-import type { AccountProvider } from "./AccountHeader";
+import type { AccountProvider } from "../accountGlobals/AccountHeader";
 
 export interface AccountLayoutProps {
   email: string | null;
@@ -51,51 +50,53 @@ export function AccountLayout({
   onTerms,
 }: AccountLayoutProps) {
   return (
-    <View style={styles.container}>
-      <AccountHeader
-        email={email}
-        plan="Free"
-        providers={providers}
-        showProviders
-      />
+    <View style={styles.page}>
+      <View style={styles.container}>
+        <AccountHeader email={email} plan="Free" />
 
-      <AccountAssetsSection
-        addressCount={addressCount}
-        reportCount={reportCount}
-        onManageAddresses={onManageAddresses ?? (() => {})}
-        onViewReports={onViewReports ?? (() => {})}
-        plan="Pro"
-      />
+        <AccountAssetsSection
+          addressCount={addressCount}
+          reportCount={reportCount}
+          onManageAddresses={onManageAddresses ?? (() => {})}
+          onViewReports={onViewReports ?? (() => {})}
+          plan="Free"
+        />
 
-      <AccountProCreditsCard proCredits={proCredits} />
+        {proCredits != null && proCredits > 0 && (
+          <AccountProCreditsCard proCredits={proCredits} />
+        )}
 
-      {/* <AccountAddresses
-        count={addressCount}
-        plan="Free"
-        onManage={onManageAddresses}
-      /> */}
+        <AccountPlanCard
+          onBuyProReport={onUpgrade}
+          onUpgradeSubscription={onUpgrade}
+        />
 
-      {/* <AccountReports count={reportCount} plan="Free" onView={onViewReports} /> */}
+        <AccountProviders providers={providers} onManage={onManageProviders} />
 
-      <AccountPlanCard plan={plan} onUpgrade={onUpgrade} />
-
-      <AccountProviders providers={providers} onManage={onManageProviders} />
-
-      <AccountSecurity
-        onLogout={onLogout}
-        onDeleteAccount={onDeleteAccount}
-        onPrivacy={onPrivacy}
-        onTerms={onTerms}
-      />
+        <AccountSecurity
+          onLogout={onLogout}
+          onDeleteAccount={onDeleteAccount}
+          onPrivacy={onPrivacy}
+          onTerms={onTerms}
+        />
+      </View>
     </View>
   );
 }
+
 const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    marginTop: 80,
+  },
+
   container: {
-    alignItems: "center",
     width: "100%",
-    padding: 16,
-    gap: 24,
-    paddingTop: 100,
+    maxWidth: 860,
+    alignSelf: "center",
+    paddingHorizontal: 28,
+    paddingTop: 32,
+    paddingBottom: 80,
+    gap: 12,
   },
 });

@@ -1,5 +1,5 @@
-import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
-import { theme } from "../../theme";
+import { Platform, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
+import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
 
 export interface AccountAssetsSectionProps {
@@ -15,126 +15,97 @@ export function AccountAssetsSection({
   reportCount,
   onManageAddresses,
   onViewReports,
-  plan = "Free",
 }: AccountAssetsSectionProps) {
   const { width } = useWindowDimensions();
-  const isMobile = width < 900;
-
-  const hasAddresses = addressCount > 0;
-  const hasReports = reportCount > 0;
+  const isMobile = width < 600;
 
   return (
-    <View style={styles.section}>
-      <View style={[styles.grid, isMobile && styles.gridMobile]}>
-        {/* --- Saved Addresses --- */}
-        <View style={styles.column}>
-          <Text variant="h3" style={styles.title}>
-            Saved addresses
-          </Text>
+    <View style={[styles.grid, isMobile && styles.gridMobile]}>
+      <StatCard
+        count={addressCount}
+        label="Saved addresses"
+        actionLabel={addressCount > 0 ? "Manage" : "Add address"}
+        onPress={onManageAddresses}
+      />
+      <StatCard
+        count={reportCount}
+        label="Reports"
+        actionLabel={reportCount > 0 ? "View reports" : "Generate report"}
+        onPress={onViewReports}
+      />
+    </View>
+  );
+}
 
-          <Text style={styles.description}>
-            {hasAddresses
-              ? `You have ${addressCount} saved address${addressCount === 1 ? "" : "es"}.`
-              : plan === "Pro"
-                ? "No saved addresses yet. Add one to generate reports."
-                : "No saved addresses yet."}
-          </Text>
-
-          <Pressable
-            onPress={onManageAddresses}
-            style={({ hovered }) => [
-              styles.linkAction,
-              hovered && styles.linkHover,
-            ]}
-          >
-            <Text style={styles.linkText}>
-              {hasAddresses ? "Manage addresses" : "Add address"} →
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* --- Reports --- */}
-        <View style={styles.column}>
-          <Text variant="h3" style={styles.title}>
-            Reports
-          </Text>
-
-          <Text style={styles.description}>
-            {hasReports
-              ? `You have ${reportCount} report${reportCount > 1 ? "s" : ""} available.`
-              : plan === "Pro"
-                ? "Generate a report to unlock full soil insights."
-                : "Generate a soil report to track your lawn over time."}
-          </Text>
-
-          <Pressable
-            onPress={onViewReports}
-            style={({ hovered }) => [
-              styles.linkAction,
-              hovered && styles.linkHover,
-            ]}
-          >
-            <Text style={styles.linkText}>
-              {hasReports ? "View reports" : "Generate report"} →
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+function StatCard({
+  count,
+  label,
+  actionLabel,
+  onPress,
+}: {
+  count: number;
+  label: string;
+  actionLabel: string;
+  onPress: () => void;
+}) {
+  return (
+    <View style={styles.card}>
+      <Text style={styles.count}>{count}</Text>
+      <Text style={styles.label}>{label}</Text>
+      <Pressable
+        onPress={onPress}
+        style={({ hovered }) => [
+          styles.action,
+          Platform.OS === "web" && hovered && { opacity: 0.6 },
+        ]}
+      >
+        <Text style={styles.actionText}>{actionLabel} →</Text>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-
-    paddingVertical: 10,
-    paddingHorizontal: 28,
-
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.12)",
-
-    marginBottom: 10,
-  },
-
   grid: {
     flexDirection: "row",
-    gap: 64, // increase spacing slightly for breathing room
+    gap: 12,
   },
 
   gridMobile: {
     flexDirection: "column",
-    gap: 28,
   },
 
-  column: {
+  card: {
     flex: 1,
-    gap: 10,
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    gap: 4,
   },
 
-  title: {
-    color: theme.colors.deepForest,
+  count: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: colors.deepForest,
+    lineHeight: 34,
+  },
+
+  label: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginBottom: 10,
+  },
+
+  action: {
+    alignSelf: "flex-start",
+  },
+
+  actionText: {
+    fontSize: 13,
     fontWeight: "600",
-  },
-
-  description: {
-    opacity: 0.7,
-    fontSize: 14,
-    lineHeight: 20,
-  },
-
-  linkAction: {
-    marginTop: 10,
-  },
-
-  linkText: {
-    color: theme.colors.deepForest,
-    fontWeight: "600",
-    fontSize: 14,
-  },
-  linkHover: {
-    opacity: 0.7,
+    color: colors.deepForest,
   },
 });

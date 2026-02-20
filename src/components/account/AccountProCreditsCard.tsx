@@ -1,5 +1,5 @@
-import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { theme } from "../../theme";
+import { StyleSheet, View } from "react-native";
+import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
 
 export interface AccountProCreditsCardProps {
@@ -9,83 +9,60 @@ export interface AccountProCreditsCardProps {
 export function AccountProCreditsCard({
   proCredits,
 }: AccountProCreditsCardProps) {
-  const { width } = useWindowDimensions();
-  const isMobile = width < 900;
-
   if (!proCredits || proCredits <= 0) return null;
 
   return (
-    <View style={styles.section}>
-      <View style={styles.row}>
-        <View style={styles.left}>
-          <Text variant="h3" style={styles.title}>
-            Pro Report Credits
-          </Text>
-
-          <Text style={styles.description}>
-            You have{" "}
-            <Text style={styles.strong}>
-              {proCredits} Pro Report Credit{proCredits !== 1 && "s"}
-            </Text>{" "}
-            available.
-          </Text>
-
-          <Text style={styles.helper}>
-            Each credit unlocks one advanced soil report with seasonal guidance
-            and exportable recommendations.
-          </Text>
-        </View>
+    <View style={styles.card}>
+      <View style={styles.left}>
+        <Text style={styles.count}>{proCredits}</Text>
+        <Text style={styles.unit}>
+          Pro Credit{proCredits !== 1 ? "s" : ""}
+        </Text>
       </View>
+      <Text style={styles.description}>
+        Each credit unlocks one advanced soil report with seasonal guidance and
+        personalized recommendations.
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-
-    paddingVertical: 24,
-    paddingHorizontal: 28,
-
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.12)",
-
-    marginBottom: 24,
-  },
-
-  row: {
+  card: {
+    backgroundColor: colors.deepForest + "08",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.deepForest + "25",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
     flexDirection: "row",
-    alignItems: "flex-start",
+    alignItems: "center",
+    gap: 20,
   },
 
   left: {
-    flex: 1,
-    gap: 8,
+    alignItems: "center",
+    minWidth: 56,
   },
 
-  title: {
-    color: theme.colors.deepForest,
+  count: {
+    fontSize: 28,
+    fontWeight: "700",
+    color: colors.deepForest,
+    lineHeight: 32,
+  },
+
+  unit: {
+    fontSize: 11,
     fontWeight: "600",
+    color: colors.deepForest,
+    textAlign: "center",
   },
 
   description: {
-    opacity: 0.9,
-    lineHeight: 20,
-    fontSize: 14,
-  },
-
-  strong: {
-    fontWeight: "600",
-    color: theme.colors.deepForest,
-  },
-
-  helper: {
-    marginTop: 6,
-    opacity: 0.7,
+    flex: 1,
     fontSize: 13,
-    lineHeight: 18,
-    maxWidth: 720,
+    color: colors.textSecondary,
+    lineHeight: 19,
   },
 });

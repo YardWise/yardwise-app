@@ -4,107 +4,108 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../../report/ReportSection";
 import { Text } from "../../UI/Text";
 
-export default function OverviewTab({ data, isPro, hasNearbySoilProfile }) {
-  const { geocode, scores } = data;
+function capitalize(val: string) {
+  if (!val) return val;
+  return val.charAt(0).toUpperCase() + val.slice(1).replace(/_/g, " ");
+}
 
-  const soilConfidence = scores?.confidence ?? {};
-  const confidenceLevel = soilConfidence.level ?? "estimate";
+function severityBadge(severity: string) {
+  if (severity === "high") return "🔴";
+  if (severity === "medium") return "🟡";
+  return "🟢";
+}
+
+export default function OverviewTab({ data }) {
+  const geocode = data?.geocode ?? {};
+  const confidence = data?.confidence ?? {};
+  const userCtx = data?.user_context ?? {};
+  const limitations = data?.primary_limitations ?? [];
 
   return (
     <View style={{ gap: spacing.md }}>
-      {/* INTRO / PURPOSE */}
       <Text muted>
-        This report analyzes soil structure, climate patterns, and known
-        regional behavior to explain what’s influencing lawn growth in your
-        area.
+        This report analyzes soil structure, drainage behavior, and known
+        regional conditions to explain what's influencing lawn growth at your
+        address.
       </Text>
 
-      {/* SUMMARY */}
-      <ReportSection title="Summary">
-        <View style={{ flexDirection: "row" }}>
-          <Text>Report Address: </Text>
-          <Text muted>{geocode?.formatted}</Text>
+      <ReportSection title="Report Summary">
+        <View style={{ gap: spacing.xs }}>
+          <Text>
+            <Text style={{ fontWeight: "600" }}>Address: </Text>
+            <Text muted>{geocode.formatted}</Text>
+          </Text>
+          {userCtx.grass_type && (
+            <Text>
+              <Text style={{ fontWeight: "600" }}>Grass type: </Text>
+              <Text muted>{userCtx.grass_type}</Text>
+            </Text>
+          )}
+          {userCtx.lawn_stage && (
+            <Text>
+              <Text style={{ fontWeight: "600" }}>Lawn stage: </Text>
+              <Text muted>{capitalize(userCtx.lawn_stage)}</Text>
+            </Text>
+          )}
+          {userCtx.primary_goal && (
+            <Text>
+              <Text style={{ fontWeight: "600" }}>Primary goal: </Text>
+              <Text muted>{capitalize(userCtx.primary_goal)}</Text>
+            </Text>
+          )}
         </View>
       </ReportSection>
 
-      {/* CONFIDENCE */}
-      <ReportSection title="How This Report Is Built">
-        {isPro ? (
-          <>
-            <Text muted style={{ marginBottom: spacing.sm }}>
-              Recommendation Confidence:{" "}
-              <Text style={{ fontWeight: "600" }}>High</Text>
-            </Text>
+      {limitations.length > 0 && (
+        <ReportSection title="Key Limitations Identified">
+          <View style={{ gap: spacing.md }}>
+            {limitations.map((lim) => (
+              <View key={lim.id} style={{ gap: 2 }}>
+                <Text style={{ fontWeight: "600" }}>
+                  {severityBadge(lim.severity)} {lim.label}
+                </Text>
+                <Text muted>{lim.effect}</Text>
+              </View>
+            ))}
+          </View>
+        </ReportSection>
+      )}
 
-            <Text muted>
-              This Pro report uses YardWise’s full soil resolution pipeline to
-              deliver location-refined recommendations based on verified soil
-              behavior and site-specific constraints.
-            </Text>
-
-            <Text muted style={{ marginTop: spacing.sm }}>
-              Guidance in this report is designed to reduce guesswork and help
-              you make clear, confident lawn care decisions.
-            </Text>
-          </>
-        ) : hasNearbySoilProfile ? (
-          <>
-            <Text muted style={{ marginBottom: spacing.sm }}>
-              Built from regional soil profiles and historical climate behavior.
-            </Text>
-
-            <Text muted>
-              This analysis combines dominant soil patterns in your location
-              with regional climate data to identify the conditions most likely
-              affecting your lawn.
-            </Text>
-
-            <Text muted style={{ marginTop: spacing.sm }}>
-              While soil can vary slightly from property to property, the
-              patterns identified here reflect the structural behavior common in
-              your area.
-            </Text>
-
-            <Text style={{ marginTop: spacing.sm, fontWeight: "500" }}>
-              Unlock your personalized Action Plan to see:
-              {"\n\n"}• Step-by-step seasonal guidance
-              {"\n"}• Exact amendment quantities
-              {"\n"}• Grass-specific adjustments
-              {"\n"}• Priority order of improvements
-              {"\n"}• Product-level recommendations
-              {"\n\n"}Turn insight into execution.
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text muted style={{ marginBottom: spacing.sm }}>
-              Built from regional soil profiles and historical climate behavior.
-            </Text>
-
-            <Text muted>
-              This analysis combines dominant soil patterns in your location
-              with regional climate data to identify the conditions most likely
-              affecting your lawn.
-            </Text>
-
-            <Text muted style={{ marginTop: spacing.sm }}>
-              While soil can vary slightly from property to property, the
-              patterns identified here reflect the structural behavior common in
-              your area.
-            </Text>
-
-            <Text style={{ marginTop: spacing.sm, fontWeight: "500" }}>
-              Unlock your personalized Action Plan to see:
-              {"\n\n"}• Step-by-step seasonal guidance
-              {"\n"}• Exact amendment quantities
-              {"\n"}• Grass-specific adjustments
-              {"\n"}• Priority order of improvements
-              {"\n"}• Product-level recommendations
-              {"\n\n"}Turn insight into execution.
-            </Text>
-          </>
+      <ReportSection title="Data Confidence">
+        <Text>
+          <Text style={{ fontWeight: "600" }}>Confidence: </Text>
+          <Text muted>
+            {confidence.score ?? "—"}% — {capitalize(confidence.level ?? "")}
+          </Text>
+        </Text>
+        {confidence.data_quality && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            Data quality: {confidence.data_quality}
+          </Text>
+        )}
+        {confidence.notes?.length > 0 && (
+          <View style={{ marginTop: spacing.sm, gap: spacing.xs }}>
+            {confidence.notes.map((note, i) => (
+              <Text key={i} muted>
+                • {note}
+              </Text>
+            ))}
+          </View>
         )}
       </ReportSection>
+
+      {confidence.data_sources?.length > 0 && (
+        <ReportSection title="Data Sources">
+          <View style={{ gap: spacing.sm }}>
+            {confidence.data_sources.map((src, i) => (
+              <View key={i} style={{ gap: 2 }}>
+                <Text style={{ fontWeight: "600" }}>{src.name}</Text>
+                <Text muted>{src.description}</Text>
+              </View>
+            ))}
+          </View>
+        </ReportSection>
+      )}
     </View>
   );
 }

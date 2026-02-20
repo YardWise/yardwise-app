@@ -1,9 +1,9 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import {
   cancelSubscription,
   resumeSubscription,
 } from "../../services/accountApi";
-import { theme } from "../../theme";
+import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
 
 type ProSubscriptionManagementProps = {
@@ -36,6 +36,43 @@ function formatDate(d: Date | null) {
     : "—";
 }
 
+function StatusBadge({
+  status,
+  cancelAtPeriodEnd,
+}: {
+  status: string;
+  cancelAtPeriodEnd: boolean;
+}) {
+  if (cancelAtPeriodEnd) {
+    return (
+      <View style={[styles.badge, styles.badgeWarning]}>
+        <Text style={[styles.badgeText, styles.badgeTextWarning]}>
+          Canceling
+        </Text>
+      </View>
+    );
+  }
+  if (status === "active" || status === "trialing") {
+    return (
+      <View style={[styles.badge, styles.badgeActive]}>
+        <Text style={[styles.badgeText, styles.badgeTextActive]}>Active</Text>
+      </View>
+    );
+  }
+  if (status === "past_due") {
+    return (
+      <View style={[styles.badge, styles.badgeError]}>
+        <Text style={[styles.badgeText, styles.badgeTextError]}>Past due</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.badge, styles.badgeMuted]}>
+      <Text style={[styles.badgeText, styles.badgeTextMuted]}>Canceled</Text>
+    </View>
+  );
+}
+
 export function ProSubscriptionManagement({
   startedAt,
   currentPeriodEnd,
@@ -54,15 +91,14 @@ export function ProSubscriptionManagement({
     monthlyLimit > 0 ? Math.min((usedThisMonth / monthlyLimit) * 100, 100) : 0;
 
   let renewalLabel: string | null = null;
-
   if (cancelAtPeriodEnd) {
-    renewalLabel = "Cancels on";
+    renewalLabel = "Access until";
   } else if (status === "active" || status === "trialing") {
-    renewalLabel = "Renews on";
+    renewalLabel = "Renews";
   } else if (status === "past_due") {
-    renewalLabel = "Payment issue — renews on";
+    renewalLabel = "Payment issue — renews";
   } else if (status === "canceled") {
-    renewalLabel = "Ended on";
+    renewalLabel = "Ended";
   }
 
   async function handleCancel() {
@@ -76,119 +112,223 @@ export function ProSubscriptionManagement({
   }
 
   return (
-    <View style={styles.section}>
+    <View style={styles.card}>
       {/* Header */}
       <View style={styles.header}>
-        <Text variant="h3" style={styles.title}>
-          Subscription
-        </Text>
-        <Text style={styles.plan}>Pro plan</Text>
-      </View>
-
-      {/* Metadata */}
-      <View style={styles.meta}>
-        <Text style={styles.metaText}>Started: {formatDate(startedDate)}</Text>
-
-        {renewalLabel && (
-          <Text style={styles.metaText}>
-            {renewalLabel}: {formatDate(periodEndDate)}
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Subscription</Text>
+          <Text style={styles.subtitle}>
+            Pro plan · Since {formatDate(startedDate)}
           </Text>
-        )}
+        </View>
+        <StatusBadge status={status} cancelAtPeriodEnd={cancelAtPeriodEnd} />
       </View>
 
       {/* Usage */}
-      <View style={styles.usage}>
-        <Text style={styles.usageSummary}>
-          {remainingThisMonth > 0
-            ? `${remainingThisMonth} of ${monthlyLimit} reports remaining this month`
-            : `All ${monthlyLimit} reports used this month`}
-        </Text>
-
-        <View style={styles.progressTrack}>
-          <View style={[styles.progressFill, { width: `${usagePercent}%` }]} />
+      <View style={styles.usageSection}>
+        <View style={styles.usageRow}>
+          <Text style={styles.usageLabel}>Reports this month</Text>
+          <Text style={styles.usageCount}>
+            {usedThisMonth} / {monthlyLimit}
+          </Text>
         </View>
+        <View style={styles.track}>
+          <View style={[styles.fill, { width: `${usagePercent}%` as any }]} />
+        </View>
+        <Text style={styles.usageSub}>
+          {remainingThisMonth > 0
+            ? `${remainingThisMonth} report${remainingThisMonth !== 1 ? "s" : ""} remaining`
+            : "Monthly limit reached"}
+        </Text>
       </View>
 
+      {/* Renewal info */}
+      {renewalLabel && periodEndDate && (
+        <View style={styles.renewalRow}>
+          <Text style={styles.renewalLabel}>{renewalLabel}</Text>
+          <Text style={styles.renewalDate}>{formatDate(periodEndDate)}</Text>
+        </View>
+      )}
+
       {/* Action */}
-      <View style={styles.actions}>
+      <View style={styles.actionRow}>
         {cancelAtPeriodEnd ? (
-          <Pressable onPress={handleResume}>
-            <Text style={styles.linkText}>Resume subscription</Text>
+          <Pressable
+            onPress={handleResume}
+            style={({ hovered }) => [
+              styles.actionBtn,
+              Platform.OS === "web" && hovered && { opacity: 0.85 },
+            ]}
+          >
+            <Text style={styles.actionBtnText}>Resume subscription</Text>
           </Pressable>
-        ) : (
-          <Pressable onPress={handleCancel}>
-            <Text style={styles.linkText}>Cancel subscription</Text>
+        ) : status !== "canceled" ? (
+          <Pressable
+            onPress={handleCancel}
+            style={({ hovered }) => [
+              Platform.OS === "web" && hovered && { opacity: 0.6 },
+            ]}
+          >
+            <Text style={styles.cancelText}>Cancel subscription</Text>
           </Pressable>
-        )}
+        ) : null}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-
-    paddingVertical: 10,
-    paddingHorizontal: 28,
-
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.12)",
-
-    gap: 20,
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    gap: 16,
   },
 
   header: {
-    gap: 4,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
   },
 
   title: {
-    color: theme.colors.deepForest,
+    fontSize: 14,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+
+  subtitle: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+  },
+
+  badgeText: {
+    fontSize: 12,
     fontWeight: "600",
   },
 
-  plan: {
-    opacity: 0.7,
+  badgeActive: {
+    backgroundColor: colors.deepForest + "12",
   },
 
-  meta: {
-    flexDirection: "row",
-    gap: 32,
-    flexWrap: "wrap",
+  badgeTextActive: {
+    color: colors.deepForest,
   },
 
-  metaText: {
-    opacity: 0.7,
+  badgeWarning: {
+    backgroundColor: colors.warn + "18",
   },
 
-  usage: {
-    gap: 10,
+  badgeTextWarning: {
+    color: "#92400E",
   },
 
-  usageSummary: {
-    fontWeight: "500",
-    color: theme.colors.deepForest,
+  badgeError: {
+    backgroundColor: colors.error + "14",
   },
 
-  progressTrack: {
-    height: 6,
+  badgeTextError: {
+    color: colors.error,
+  },
+
+  badgeMuted: {
     backgroundColor: "rgba(0,0,0,0.06)",
   },
 
-  progressFill: {
-    height: 6,
-    backgroundColor: theme.colors.deepForest,
+  badgeTextMuted: {
+    color: colors.textSecondary,
   },
 
-  actions: {
-    marginTop: 4,
+  usageSection: {
+    gap: 8,
   },
 
-  linkText: {
-    color: theme.colors.deepForest,
+  usageRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+
+  usageLabel: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.textPrimary,
+  },
+
+  usageCount: {
+    fontSize: 13,
     fontWeight: "600",
-    fontSize: 14,
+    color: colors.deepForest,
+  },
+
+  track: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "rgba(0,0,0,0.06)",
+    overflow: "hidden",
+  },
+
+  fill: {
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.deepForest,
+  },
+
+  usageSub: {
+    fontSize: 12,
+    color: colors.textSecondary,
+  },
+
+  renewalRow: {
+    flexDirection: "row",
+    gap: 6,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(0,0,0,0.06)",
+  },
+
+  renewalLabel: {
+    fontSize: 13,
+    color: colors.textSecondary,
+  },
+
+  renewalDate: {
+    fontSize: 13,
+    fontWeight: "500",
+    color: colors.textPrimary,
+  },
+
+  actionRow: {
+    flexDirection: "row",
+  },
+
+  actionBtn: {
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.deepForest + "60",
+  },
+
+  actionBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.deepForest,
+  },
+
+  cancelText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    fontWeight: "400",
   },
 });

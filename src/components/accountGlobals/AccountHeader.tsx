@@ -1,5 +1,5 @@
-import { StyleSheet, View, useWindowDimensions } from "react-native";
-import { theme } from "../../theme";
+import { StyleSheet, View } from "react-native";
+import { colors } from "../../theme/colors";
 import { Text } from "../UI/Text";
 
 export type AccountProvider = "google" | "microsoft" | "magic";
@@ -11,140 +11,80 @@ export interface AccountHeaderProps {
   showProviders?: boolean;
 }
 
-function formatProvider(provider: AccountProvider) {
-  switch (provider) {
-    case "google":
-      return "Google";
-    case "microsoft":
-      return "Microsoft";
-    case "magic":
-      return "Magic Link";
-    default:
-      return "Email";
-  }
-}
-
 export function AccountHeader({
   email,
-  providers = [],
   plan = "Free",
-  showProviders = true,
 }: AccountHeaderProps) {
-  const { width } = useWindowDimensions();
-  const isMobile = width < 900;
-
   return (
-    <View style={styles.container}>
-      <Text variant="h1" style={styles.pageTitle}>
-        Your Account
-      </Text>
-
-      <View style={styles.card}>
-        <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text variant="caption" style={styles.label}>
-              Signed in as
-            </Text>
-
-            <Text variant="body" style={styles.email}>
-              {email ?? "—"}
-            </Text>
-          </View>
-
-          {plan === "Pro" && (
-            <View style={styles.proWrapper}>
-              <View style={styles.proAccent} />
-              <Text style={styles.proText}>Pro</Text>
-            </View>
-          )}
-        </View>
-
-        {showProviders && (
-          <View style={styles.providersSection}>
-            <Text variant="caption" style={styles.providersLabel}>
-              Connected via
-            </Text>
-
-            <Text style={styles.providersText}>
-              {providers.length > 0
-                ? providers.map(formatProvider).join(" · ")
-                : "Provider unknown"}
-            </Text>
+    <View style={styles.header}>
+      <View style={styles.titleRow}>
+        <Text style={styles.pageTitle}>Account</Text>
+        {plan === "Pro" && (
+          <View style={styles.proBadge}>
+            <Text style={styles.proBadgeText}>PRO</Text>
           </View>
         )}
+      </View>
+
+      <View style={styles.profileCard}>
+        <Text style={styles.emailLabel}>Signed in as</Text>
+        <Text style={styles.email}>{email ?? "—"}</Text>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: 10,
-    maxWidth: 1100,
-    width: "100%",
+  header: {
+    marginBottom: 4,
+  },
+
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginBottom: 20,
   },
 
   pageTitle: {
-    marginBottom: 30,
-    fontSize: 30,
-    fontWeight: "600",
+    fontSize: 26,
+    fontWeight: "700",
+    color: colors.textPrimary,
   },
 
-  card: {
-    paddingVertical: 24,
-    paddingHorizontal: 28,
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.15)",
+  proBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: colors.deepForest,
   },
 
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
+  proBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#fff",
+    letterSpacing: 1,
   },
 
-  label: {
-    opacity: 0.6,
-    marginBottom: 6,
+  profileCard: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    paddingHorizontal: 20,
+    paddingVertical: 16,
+    gap: 4,
+  },
+
+  emailLabel: {
+    fontSize: 12,
+    color: colors.textSecondary,
+    fontWeight: "500",
   },
 
   email: {
-    fontWeight: "600",
-    fontSize: 18,
-    color: theme.colors.deepForest,
-  },
-
-  proWrapper: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-
-  proAccent: {
-    width: 2,
-    height: 20,
-    backgroundColor: theme.colors.deepForest,
-    opacity: 0.85,
-  },
-
-  proText: {
-    color: theme.colors.deepForest,
-    fontWeight: "600",
     fontSize: 15,
-  },
-
-  providersSection: {
-    marginTop: 22,
-  },
-
-  providersLabel: {
-    opacity: 0.6,
-    marginBottom: 6,
-  },
-
-  providersText: {
-    color: theme.colors.deepForest,
-    fontWeight: "500",
-    fontSize: 14,
+    fontWeight: "600",
+    color: colors.deepForest,
   },
 });

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 
-import { theme } from "../../theme";
+import { colors } from "../../theme/colors";
 import { ConfirmModal } from "../UI/ConfirmModal";
 import { Text } from "../UI/Text";
 
@@ -20,44 +20,52 @@ export function AccountSecurity({
 }: ProAccountSecurityProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  function requestDeleteAccount() {
-    setConfirmOpen(true);
-  }
-
-  function confirmDeleteAccount() {
-    setConfirmOpen(false);
-    onDeleteAccount();
-  }
-
   return (
-    <View style={styles.section}>
-      <Text variant="h3" style={styles.title}>
-        Security & legal
-      </Text>
+    <View style={styles.card}>
+      <Text style={styles.title}>Account</Text>
 
-      {/* Actions */}
       <View style={styles.actions}>
-        <Pressable onPress={onLogout}>
-          <Text style={styles.linkText}>Log out</Text>
+        <Pressable
+          onPress={onLogout}
+          style={({ hovered }) => [
+            styles.actionRow,
+            Platform.OS === "web" && hovered && { opacity: 0.6 },
+          ]}
+        >
+          <Text style={styles.actionText}>Sign out</Text>
+          <Text style={styles.actionArrow}>→</Text>
         </Pressable>
 
-        <Pressable onPress={requestDeleteAccount}>
+        <View style={styles.rowDivider} />
+
+        <Pressable
+          onPress={() => setConfirmOpen(true)}
+          style={({ hovered }) => [
+            styles.actionRow,
+            Platform.OS === "web" && hovered && { opacity: 0.6 },
+          ]}
+        >
           <Text style={styles.destructiveText}>Delete account</Text>
+          <Text style={styles.destructiveArrow}>→</Text>
         </Pressable>
       </View>
 
-      {/* Divider */}
-      <View style={styles.divider} />
-
-      {/* Legal links */}
       <View style={styles.legalRow}>
-        <Pressable onPress={onPrivacy}>
+        <Pressable
+          onPress={onPrivacy}
+          style={({ hovered }) => [
+            Platform.OS === "web" && hovered && { opacity: 0.6 },
+          ]}
+        >
           <Text style={styles.legalText}>Privacy policy</Text>
         </Pressable>
-
-        <Text style={styles.dot}>•</Text>
-
-        <Pressable onPress={onTerms}>
+        <Text style={styles.dot}>·</Text>
+        <Pressable
+          onPress={onTerms}
+          style={({ hovered }) => [
+            Platform.OS === "web" && hovered && { opacity: 0.6 },
+          ]}
+        >
           <Text style={styles.legalText}>Terms of service</Text>
         </Pressable>
       </View>
@@ -69,68 +77,90 @@ export function AccountSecurity({
         confirmLabel="Delete account"
         destructive
         onCancel={() => setConfirmOpen(false)}
-        onConfirm={confirmDeleteAccount}
+        onConfirm={() => {
+          setConfirmOpen(false);
+          onDeleteAccount();
+        }}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    width: "100%",
-    maxWidth: 1100,
-    alignSelf: "center",
-
-    paddingVertical: 10,
-    paddingHorizontal: 28,
-
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.12)",
-
-    marginBottom: 36,
-    gap: 18,
-  },
-
-  title: {
-    color: theme.colors.deepForest,
-    fontWeight: "600",
-  },
-
-  actions: {
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
     gap: 14,
   },
 
-  linkText: {
-    color: theme.colors.deepForest,
+  title: {
+    fontSize: 13,
     fontWeight: "600",
+    color: colors.textSecondary,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+
+  actions: {
+    gap: 0,
+  },
+
+  actionRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 10,
+  },
+
+  actionText: {
     fontSize: 14,
+    fontWeight: "500",
+    color: colors.textPrimary,
+  },
+
+  actionArrow: {
+    fontSize: 14,
+    color: colors.textSecondary,
+  },
+
+  rowDivider: {
+    height: 1,
+    backgroundColor: "rgba(0,0,0,0.06)",
   },
 
   destructiveText: {
-    color: theme.colors.error ?? "#B42318",
-    fontWeight: "600",
     fontSize: 14,
+    fontWeight: "500",
+    color: colors.error ?? "#B42318",
   },
 
-  divider: {
-    height: 1,
-    backgroundColor: "rgba(0,0,0,0.08)",
-    marginVertical: 6,
+  destructiveArrow: {
+    fontSize: 14,
+    color: colors.error ?? "#B42318",
+    opacity: 0.6,
   },
 
   legalRow: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    gap: 12,
+    gap: 10,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(0,0,0,0.06)",
   },
 
   legalText: {
-    fontSize: 13,
-    opacity: 0.7,
+    fontSize: 12,
+    color: colors.textSecondary,
   },
 
   dot: {
+    color: colors.textSecondary,
     opacity: 0.5,
   },
 });

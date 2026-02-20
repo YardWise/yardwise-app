@@ -14,10 +14,9 @@ import {
   deleteAccountReport,
   getAccountReports,
 } from "../../../src/services/accountApi";
-
 import { ConfirmModal } from "../../../src/components/UI/ConfirmModal";
 import { Text } from "../../../src/components/UI/Text";
-import { theme } from "../../../src/theme";
+import { colors } from "../../../src/theme/colors";
 
 /* --------------------------------------------------- */
 /* Helpers */
@@ -25,9 +24,7 @@ import { theme } from "../../../src/theme";
 
 function normalizeAddress(raw?: string) {
   if (!raw) return "Unknown address";
-
   const stripped = raw.replace(/^\d{5}\|/, "").trim();
-
   return stripped
     .split(" ")
     .map((word) =>
@@ -36,6 +33,15 @@ function normalizeAddress(raw?: string) {
         : word[0].toUpperCase() + word.slice(1).toLowerCase(),
     )
     .join(" ");
+}
+
+function formatDate(dateStr?: string) {
+  if (!dateStr) return "—";
+  return new Date(dateStr).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 /* --------------------------------------------------- */
@@ -61,7 +67,6 @@ export default function ReportsPage() {
   const [reports, setReports] = useState<ReportDoc[]>([]);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [targetReport, setTargetReport] = useState<ReportDoc | null>(null);
 
@@ -78,11 +83,9 @@ export default function ReportsPage() {
     loadReports();
   }, [loadReports]);
 
-  /* First login redirect */
   useEffect(() => {
     if (!firstLogin || loading || reports.length === 0) return;
-    const latest = reports[0];
-    router.replace(`/account/reports/${latest._id}`);
+    router.replace(`/account/reports/${reports[0]._id}`);
   }, [firstLogin, loading, reports, router]);
 
   function requestDelete(report: ReportDoc) {
@@ -92,9 +95,7 @@ export default function ReportsPage() {
 
   async function confirmDelete() {
     if (!targetReport) return;
-
     setDeletingId(targetReport._id);
-
     try {
       await deleteAccountReport(targetReport._id);
       setReports((prev) => prev.filter((r) => r._id !== targetReport._id));
@@ -105,10 +106,6 @@ export default function ReportsPage() {
     }
   }
 
-  function handleView(report: ReportDoc) {
-    router.push(`/account/reports/${report._id}`);
-  }
-
   const proReports = reports.filter((r) => r.isPro);
   const freeReports = reports.filter((r) => !r.isPro);
 
@@ -117,49 +114,82 @@ export default function ReportsPage() {
       <Screen>
         <View style={styles.page}>
           <View style={styles.container}>
-            {/* Back */}
-            <View style={styles.headerBlock}>
-              <Pressable
-                onPress={() => router.push("/account")}
-                style={({ hovered }) => [
-                  styles.backButton,
-                  Platform.OS === "web" && hovered && styles.backHover,
-                ]}
-              >
-                <Text style={styles.backText}>← Back to account</Text>
-              </Pressable>
+            <Pressable
+              onPress={() => router.push("/account")}
+              style={({ hovered }) => [
+                styles.backButton,
+                Platform.OS === "web" && hovered && { opacity: 0.6 },
+              ]}
+            >
+              <Text style={styles.backText}>← Account</Text>
+            </Pressable>
 
-              <Text style={styles.pageTitle}>Saved Reports</Text>
+            <View style={styles.pageHeader}>
+              <Text style={styles.pageTitle}>Reports</Text>
+              <Text style={styles.pageSubtitle}>
+                Your saved lawn analyses
+              </Text>
             </View>
 
             {loading ? (
               <View style={styles.center}>
-                <ActivityIndicator />
+                <ActivityIndicator color={colors.deepForest} />
               </View>
             ) : reports.length === 0 ? (
               <EmptyState onAnalyze={() => router.push("/")} />
             ) : (
-              <>
+              <View style={styles.sections}>
                 {proReports.length > 0 && (
-                  <Section
-                    title="Pro Reports"
-                    reports={proReports}
-                    deletingId={deletingId}
-                    onView={handleView}
-                    onDelete={requestDelete}
-                  />
+                  <View style={styles.section}>
+                    <View style={styles.sectionHeader}>
+                      <View style={styles.proSectionBadge}>
+                        <Text style={styles.proSectionBadgeText}>PRO</Text>
+                      </View>
+                      <Text style={styles.sectionTitle}>Pro Reports</Text>
+                      <View style={styles.sectionCount}>
+                        <Text style={styles.sectionCountText}>
+                          {proReports.length}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.cardList}>
+                      {proReports.map((item) => (
+                        <ReportCard
+                          key={item._id}
+                          report={item}
+                          deleting={deletingId === item._id}
+                          onView={() => router.push(`/account/reports/${item._id}`)}
+                          onDelete={() => requestDelete(item)}
+                        />
+                      ))}
+                    </View>
+                  </View>
                 )}
 
                 {freeReports.length > 0 && (
-                  <Section
-                    title="Free Reports"
-                    reports={freeReports}
-                    deletingId={deletingId}
-                    onView={handleView}
-                    onDelete={requestDelete}
-                  />
+                  <View style={styles.section}>
+                    <View style={styles.sectionHeader}>
+                      <Text style={styles.sectionTitle}>Free Reports</Text>
+                      <View style={styles.sectionCount}>
+                        <Text style={styles.sectionCountText}>
+                          {freeReports.length}
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.cardList}>
+                      {freeReports.map((item) => (
+                        <ReportCard
+                          key={item._id}
+                          report={item}
+                          deleting={deletingId === item._id}
+                          onView={() => router.push(`/account/reports/${item._id}`)}
+                          onDelete={() => requestDelete(item)}
+                        />
+                      ))}
+                    </View>
+                  </View>
                 )}
-              </>
+              </View>
             )}
           </View>
         </View>
@@ -178,51 +208,16 @@ export default function ReportsPage() {
           onConfirm={confirmDelete}
         />
       </Screen>
-
       <Footer />
     </>
   );
 }
 
 /* --------------------------------------------------- */
-/* Section */
+/* ReportCard */
 /* --------------------------------------------------- */
 
-function Section({
-  title,
-  reports,
-  deletingId,
-  onView,
-  onDelete,
-}: {
-  title: string;
-  reports: ReportDoc[];
-  deletingId: string | null;
-  onView: (report: ReportDoc) => void;
-  onDelete: (report: ReportDoc) => void;
-}) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-
-      {reports.map((item) => (
-        <ReportRow
-          key={item._id}
-          report={item}
-          deleting={deletingId === item._id}
-          onView={() => onView(item)}
-          onDelete={() => onDelete(item)}
-        />
-      ))}
-    </View>
-  );
-}
-
-/* --------------------------------------------------- */
-/* Row */
-/* --------------------------------------------------- */
-
-function ReportRow({
+function ReportCard({
   report,
   deleting,
   onView,
@@ -233,40 +228,69 @@ function ReportRow({
   onView: () => void;
   onDelete: () => void;
 }) {
+  const isPro = !!report.isPro;
+
   return (
-    <View style={styles.row}>
-      <View>
-        <Text style={styles.address}>
-          {normalizeAddress(report.addressKey)}
-        </Text>
+    <View style={[styles.card, isPro ? styles.cardPro : styles.cardFree]}>
+      {isPro && <View style={styles.cardProAccent} />}
 
-        <Text style={styles.meta}>
-          {report.createdAt
-            ? new Date(report.createdAt).toLocaleDateString()
-            : "—"}{" "}
-          • {report.isPro ? "Pro" : "Free"}
-        </Text>
-      </View>
+      <View style={styles.cardInner}>
+        <View style={styles.cardTop}>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={[styles.cardAddress, isPro && styles.cardAddressPro]}>
+              {normalizeAddress(report.addressKey)}
+            </Text>
+            <Text style={styles.cardDate}>{formatDate(report.createdAt)}</Text>
+          </View>
 
-      <View style={styles.actions}>
-        <Pressable
-          onPress={onView}
-          style={({ hovered }) => [
-            Platform.OS === "web" && hovered && styles.hover,
-          ]}
-        >
-          <Text style={styles.link}>View report →</Text>
-        </Pressable>
+          <View
+            style={[
+              styles.tierPill,
+              isPro ? styles.tierPillPro : styles.tierPillFree,
+            ]}
+          >
+            <Text
+              style={[
+                styles.tierPillText,
+                isPro ? styles.tierPillTextPro : styles.tierPillTextFree,
+              ]}
+            >
+              {isPro ? "PRO" : "Free"}
+            </Text>
+          </View>
+        </View>
 
-        <Pressable
-          onPress={onDelete}
-          disabled={deleting}
-          style={({ hovered }) => [
-            Platform.OS === "web" && hovered && styles.hover,
-          ]}
-        >
-          <Text style={styles.delete}>{deleting ? "Deleting…" : "Delete"}</Text>
-        </Pressable>
+        <View style={styles.cardFooter}>
+          <Pressable
+            onPress={onView}
+            style={({ hovered }) => [
+              styles.viewBtn,
+              isPro ? styles.viewBtnPro : styles.viewBtnFree,
+              Platform.OS === "web" && hovered && { opacity: 0.85 },
+            ]}
+          >
+            <Text
+              style={[
+                styles.viewBtnText,
+                isPro ? styles.viewBtnTextPro : styles.viewBtnTextFree,
+              ]}
+            >
+              View report
+            </Text>
+          </Pressable>
+
+          <Pressable
+            onPress={onDelete}
+            disabled={deleting}
+            style={({ hovered }) => [
+              Platform.OS === "web" && hovered && { opacity: 0.5 },
+            ]}
+          >
+            <Text style={styles.deleteText}>
+              {deleting ? "Deleting…" : "Delete"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </View>
   );
@@ -279,10 +303,18 @@ function ReportRow({
 function EmptyState({ onAnalyze }: { onAnalyze: () => void }) {
   return (
     <View style={styles.empty}>
-      <Text style={styles.emptyText}>You haven’t saved any reports yet.</Text>
-
-      <Pressable onPress={onAnalyze}>
-        <Text style={styles.link}>Analyze your lawn →</Text>
+      <Text style={styles.emptyTitle}>No reports saved yet</Text>
+      <Text style={styles.emptyBody}>
+        Run a soil analysis to generate your first report.
+      </Text>
+      <Pressable
+        onPress={onAnalyze}
+        style={({ hovered }) => [
+          styles.emptyBtn,
+          Platform.OS === "web" && hovered && { opacity: 0.85 },
+        ]}
+      >
+        <Text style={styles.emptyBtnText}>Analyze my lawn →</Text>
       </Pressable>
     </View>
   );
@@ -300,79 +332,218 @@ const styles = StyleSheet.create({
 
   container: {
     width: "100%",
-    maxWidth: 1100,
+    maxWidth: 860,
     alignSelf: "center",
     paddingHorizontal: 28,
-    paddingTop: 24,
-    paddingBottom: 60,
+    paddingTop: 32,
+    paddingBottom: 80,
   },
 
   backButton: {
-    marginBottom: 16,
+    alignSelf: "flex-start",
+    marginBottom: 24,
   },
 
   backText: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: "500",
-    color: theme.colors.deepForest,
+    color: colors.deepForest,
+    opacity: 0.7,
   },
 
-  title: {
-    fontSize: 22,
-    fontWeight: "600",
-    marginBottom: 24,
-    color: theme.colors.deepForest,
-  },
-
-  section: {
+  pageHeader: {
     marginBottom: 36,
-  },
-
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 12,
-    color: theme.colors.deepForest,
-  },
-
-  row: {
-    paddingVertical: 20,
+    paddingBottom: 24,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(46,89,57,0.08)",
+    borderBottomColor: colors.border,
   },
 
-  address: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: theme.colors.deepForest,
+  pageTitle: {
+    fontSize: 26,
+    fontWeight: "700",
+    color: colors.textPrimary,
     marginBottom: 4,
   },
 
-  meta: {
-    fontSize: 13,
-    opacity: 0.7,
+  pageSubtitle: {
+    fontSize: 14,
+    color: colors.textSecondary,
   },
 
-  actions: {
+  sections: {
+    gap: 40,
+  },
+
+  section: {
+    gap: 0,
+  },
+
+  sectionHeader: {
     flexDirection: "row",
-    gap: 24,
-    marginTop: 10,
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 14,
   },
 
-  link: {
-    fontSize: 14,
+  proSectionBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    backgroundColor: colors.deepForest,
+  },
+
+  proSectionBadgeText: {
+    fontSize: 10,
+    fontWeight: "700",
+    color: "#fff",
+    letterSpacing: 1,
+  },
+
+  sectionTitle: {
+    fontSize: 15,
     fontWeight: "600",
-    color: theme.colors.deepForest,
+    color: colors.textPrimary,
+    flex: 1,
   },
 
-  delete: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: theme.colors.error ?? "#B42318",
+  sectionCount: {
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+    borderRadius: 999,
+    backgroundColor: "rgba(0,0,0,0.06)",
   },
 
-  hover: {
-    opacity: 0.7,
+  sectionCountText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.textSecondary,
+  },
+
+  cardList: {
+    gap: 10,
+  },
+
+  /* Card base */
+  card: {
+    borderRadius: 12,
+    borderWidth: 1,
+    overflow: "hidden",
+    flexDirection: "row",
+  },
+
+  cardPro: {
+    borderColor: colors.deepForest + "30",
+    backgroundColor: colors.deepForest + "05",
+  },
+
+  cardFree: {
+    borderColor: colors.border,
+    backgroundColor: "#fff",
+  },
+
+  cardProAccent: {
+    width: 3,
+    backgroundColor: colors.deepForest,
+    flexShrink: 0,
+  },
+
+  cardInner: {
+    flex: 1,
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    gap: 14,
+  },
+
+  cardTop: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 12,
+  },
+
+  cardAddress: {
+    fontSize: 15,
+    fontWeight: "600",
+    color: colors.textPrimary,
+  },
+
+  cardAddressPro: {
+    color: colors.deepForest,
+  },
+
+  cardDate: {
+    fontSize: 13,
+    color: colors.textSecondary,
+  },
+
+  tierPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    flexShrink: 0,
+    marginTop: 2,
+  },
+
+  tierPillPro: {
+    backgroundColor: colors.deepForest,
+  },
+
+  tierPillFree: {
+    backgroundColor: "rgba(0,0,0,0.06)",
+  },
+
+  tierPillText: {
+    fontSize: 11,
+    fontWeight: "700",
+    letterSpacing: 0.5,
+  },
+
+  tierPillTextPro: {
+    color: "#fff",
+  },
+
+  tierPillTextFree: {
+    color: colors.textSecondary,
+  },
+
+  cardFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+
+  viewBtn: {
+    paddingHorizontal: 16,
+    paddingVertical: 7,
+    borderRadius: 8,
+  },
+
+  viewBtnPro: {
+    backgroundColor: colors.deepForest,
+  },
+
+  viewBtnFree: {
+    borderWidth: 1,
+    borderColor: colors.deepForest + "60",
+    backgroundColor: "transparent",
+  },
+
+  viewBtnText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  viewBtnTextPro: {
+    color: "#fff",
+  },
+
+  viewBtnTextFree: {
+    color: colors.deepForest,
+  },
+
+  deleteText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    fontWeight: "400",
   },
 
   center: {
@@ -381,44 +552,36 @@ const styles = StyleSheet.create({
   },
 
   empty: {
-    marginTop: 48,
+    paddingTop: 64,
+    paddingBottom: 32,
     alignItems: "center",
+    gap: 10,
   },
 
-  emptyText: {
-    fontSize: 14,
-    opacity: 0.7,
-    marginBottom: 16,
-    textAlign: "center",
-  },
-
-  headerBlock: {
-    marginBottom: 28,
-    borderLeftWidth: 2,
-    borderLeftColor: "rgba(46,89,57,0.12)",
-    paddingLeft: 20,
-    paddingVertical: 8,
-  },
-
-  backButton: {
-    alignSelf: "flex-start",
-    marginBottom: 8,
-  },
-
-  backText: {
-    fontSize: 13,
-    color: theme.colors.deepForest,
-    opacity: 0.7,
-    fontWeight: "500",
-  },
-
-  backHover: {
-    opacity: 0.5,
-  },
-
-  pageTitle: {
-    fontSize: 24,
+  emptyTitle: {
+    fontSize: 17,
     fontWeight: "600",
-    color: theme.colors.deepForest,
+    color: colors.textPrimary,
+  },
+
+  emptyBody: {
+    fontSize: 14,
+    color: colors.textSecondary,
+    textAlign: "center",
+    maxWidth: 320,
+  },
+
+  emptyBtn: {
+    marginTop: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: colors.deepForest,
+  },
+
+  emptyBtnText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#fff",
   },
 });

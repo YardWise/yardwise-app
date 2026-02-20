@@ -13,6 +13,7 @@ import {
 
 import Footer from "../../../../src/components/Layout/Footer";
 import Screen from "../../../../src/components/Layout/Screen";
+import ProReportTabs from "../../../../src/components/report/ProReportTabs";
 import RecommendationTabs from "../../../../src/components/recommendation/RecommendationTabs";
 import {
   consumeProCredit,
@@ -21,6 +22,7 @@ import {
   getAccountSummary,
 } from "../../../../src/services/accountApi";
 import { theme } from "../../../../src/theme";
+import { colors } from "../../../../src/theme/colors";
 
 /* --------------------------------------------------- */
 /* Types */
@@ -158,23 +160,50 @@ export default function ReportDetailPage() {
             </Pressable>
 
             {/* Header */}
-            <View style={styles.headerRow}>
-              <View style={styles.headerLeft}>
-                <Text style={styles.pageTitle}>Lawn Report</Text>
-                <Text style={styles.subMeta}>
-                  {report.createdAt
-                    ? `Created ${new Date(report.createdAt).toLocaleDateString()}`
-                    : ""}
-                </Text>
+            {isPro ? (
+              <View style={styles.proHeaderBlock}>
+                <View style={styles.proHeaderRow}>
+                  <View style={styles.headerLeft}>
+                    <View style={styles.proTierRow}>
+                      <View style={styles.proBadge}>
+                        <Text style={styles.proBadgeText}>PRO</Text>
+                      </View>
+                      <Text style={styles.pageTitle}>Lawn Report</Text>
+                    </View>
+                    <Text style={styles.subMeta}>
+                      {report.createdAt
+                        ? `Generated ${new Date(report.createdAt).toLocaleDateString()}`
+                        : ""}
+                    </Text>
+                    {report.addressKey && (
+                      <Text style={styles.addressMeta}>{report.addressKey}</Text>
+                    )}
+                  </View>
+                </View>
               </View>
+            ) : (
+              <View style={styles.headerRow}>
+                <View style={styles.headerLeft}>
+                  <Text style={styles.pageTitle}>Lawn Report</Text>
+                  <Text style={styles.subMeta}>
+                    {report.createdAt
+                      ? `Created ${new Date(report.createdAt).toLocaleDateString()}`
+                      : ""}
+                  </Text>
+                </View>
 
-              <View style={styles.tierBadge}>
-                <Text style={styles.tierText}>{isPro ? "Pro" : "Free"}</Text>
+                <View style={styles.tierBadge}>
+                  <Text style={styles.tierText}>Free</Text>
+                </View>
               </View>
-            </View>
+            )}
 
-            {/* Tabs */}
-            <RecommendationTabs data={report.data} />
+            {/* Report Tabs — branch on tier */}
+            {isPro ? (
+              <ProReportTabs data={report.data} />
+            ) : (
+              <RecommendationTabs data={report.data} />
+            )}
 
             {/* Actions */}
             <View style={styles.actionsBlock}>
@@ -242,6 +271,16 @@ const styles = StyleSheet.create({
     borderLeftColor: "rgba(46,89,57,0.12)",
   },
 
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  errorText: {
+    color: "#B91C1C",
+  },
+
   backLink: {
     marginBottom: 16,
   },
@@ -249,58 +288,89 @@ const styles = StyleSheet.create({
   backText: {
     fontSize: 14,
     fontWeight: "500",
-    color: theme.colors.deepForest,
+    color: colors.deepForest,
   },
 
-  headerBlock: {
+  /* Free report header */
+  headerRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 24,
   },
 
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
+  headerLeft: {
+    gap: 6,
   },
 
-  title: {
+  pageTitle: {
     fontSize: 22,
     fontWeight: "600",
-    color: theme.colors.deepForest,
+    color: "#1F2937",
   },
 
-  meta: {
-    marginTop: 6,
+  subMeta: {
     fontSize: 13,
-    opacity: 0.6,
+    color: "#6B7280",
   },
 
-  badge: {
+  tierBadge: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
-  },
-
-  badgePro: {
-    backgroundColor: "rgba(46,89,57,0.1)",
-  },
-
-  badgeFree: {
     backgroundColor: "rgba(0,0,0,0.06)",
   },
 
-  badgeText: {
+  tierText: {
     fontSize: 12,
     fontWeight: "600",
+    color: "#374151",
   },
 
-  badgeTextPro: {
-    color: theme.colors.deepForest,
+  /* Pro report header */
+  proHeaderBlock: {
+    marginBottom: 24,
+    paddingVertical: 20,
+    paddingHorizontal: 24,
+    borderRadius: 14,
+    backgroundColor: colors.deepForest + "0C",
+    borderWidth: 1,
+    borderColor: colors.deepForest + "20",
   },
 
-  badgeTextFree: {
-    opacity: 0.7,
+  proHeaderRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
   },
 
+  proTierRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginBottom: 6,
+  },
+
+  proBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: colors.deepForest,
+  },
+
+  proBadgeText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: "#fff",
+    letterSpacing: 1,
+  },
+
+  addressMeta: {
+    fontSize: 13,
+    color: "#4B5563",
+  },
+
+  /* Actions */
   actionsBlock: {
     marginTop: 32,
     alignItems: "center",
@@ -343,60 +413,5 @@ const styles = StyleSheet.create({
     marginTop: 10,
     fontSize: 12,
     opacity: 0.6,
-  },
-
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  errorText: {
-    color: "#B91C1C",
-  },
-
-  backLink: {
-    marginBottom: 16,
-  },
-
-  backText: {
-    fontSize: 14,
-    fontWeight: "500",
-    color: "#166534",
-  },
-
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 24,
-  },
-
-  headerLeft: {
-    gap: 6,
-  },
-
-  pageTitle: {
-    fontSize: 22,
-    fontWeight: "600",
-    color: "#1F2937",
-  },
-
-  subMeta: {
-    fontSize: 13,
-    color: "#6B7280",
-  },
-
-  tierBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(0,0,0,0.06)",
-  },
-
-  tierText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#374151",
   },
 });
