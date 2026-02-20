@@ -1,112 +1,176 @@
 import React from "react";
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../ReportSection";
 import { Text } from "../../UI/Text";
 
-type ActionItem = {
-  title: string;
-  why?: string | null;
-  detail?: string | null;
-  impact?: string | null;
-};
-
-function ActionRow({
-  item,
-  bullet = "•",
-}: {
-  item: ActionItem;
-  bullet?: string;
-}) {
+function RiskBadge({ label, value }: { label: string; value: string }) {
+  const color = riskColor(value);
   return (
-    <View style={{ gap: 2 }}>
-      <Text muted>
-        {bullet} {item.title}
-        {item.impact ? ` (${item.impact} impact)` : ""}
-      </Text>
-      {item.detail && (
-        <Text muted style={{ paddingLeft: 14 }}>
-          {item.detail}
-        </Text>
-      )}
-      {item.why && (
-        <Text muted style={{ paddingLeft: 14 }}>
-          Why: {item.why}
-        </Text>
-      )}
+    <View style={styles.profileRow}>
+      <Text style={styles.profileLabel}>{label}</Text>
+      <View style={[styles.badge, { backgroundColor: color + "18" }]}>
+        <Text style={[styles.badgeText, { color }]}>{value}</Text>
+      </View>
     </View>
   );
 }
 
+function riskColor(value: string) {
+  switch (value?.toLowerCase()) {
+    case "high":
+      return colors.error;
+    case "moderate":
+    case "medium":
+      return colors.warn;
+    case "low":
+    case "none":
+      return colors.deepForest;
+    default:
+      return colors.muted;
+  }
+}
+
 export default function ProWateringTab({ data }) {
-  const watering = data?.recommendations?.watering;
+  const watering = data?.strategy?.nodes?.watering;
   if (!watering) return null;
 
-  const doNow: ActionItem[] = watering.actions?.doNow ?? [];
-  const doThisSeason: ActionItem[] = watering.actions?.doThisSeason ?? [];
-  const avoid: ActionItem[] = watering.actions?.avoid ?? [];
-  const summary = watering.summary ?? {};
+  const diag = watering.diagnostic ?? {};
+  const exec = watering.execution ?? {};
+
+  const hasSchedule =
+    exec.sessions_per_week != null && exec.sessions_per_week > 0;
 
   return (
     <View style={{ gap: spacing.md }}>
-      <ReportSection title="Watering Overview">
-        {summary.headline && (
-          <Text style={{ fontWeight: "700" }}>{summary.headline}</Text>
-        )}
-        {summary.dominantRisk && (
-          <Text muted style={{ marginTop: spacing.xs }}>
-            Primary concern: {summary.dominantRisk}
-            {summary.riskLevel ? ` (${summary.riskLevel} risk)` : ""}
+      <ReportSection title="Water Behavior Profile">
+        <View style={styles.profileTable}>
+          {diag.retention_class && (
+            <RiskBadge label="Retention" value={diag.retention_class} />
+          )}
+          {diag.drainage_rate && (
+            <RiskBadge label="Drainage rate" value={diag.drainage_rate} />
+          )}
+          {diag.drought_risk && (
+            <RiskBadge label="Drought risk" value={diag.drought_risk} />
+          )}
+          {diag.runoff_risk && (
+            <RiskBadge label="Runoff risk" value={diag.runoff_risk} />
+          )}
+        </View>
+      </ReportSection>
+
+      <ReportSection title="Current Strategy">
+        {exec.strategy && (
+          <Text style={{ fontWeight: "700", marginBottom: spacing.xs }}>
+            {formatStrategy(exec.strategy)}
           </Text>
         )}
-        {summary.explanation && (
+        {exec.rationale && <Text muted>{exec.rationale}</Text>}
+      </ReportSection>
+
+      <ReportSection title="Watering Schedule">
+        {hasSchedule ? (
+          <View style={{ gap: spacing.xs }}>
+            <Text muted>
+              <Text style={{ fontWeight: "600" }}>Weekly target: </Text>
+              {exec.weekly_target_inches} in
+            </Text>
+            <Text muted>
+              <Text style={{ fontWeight: "600" }}>Sessions per week: </Text>
+              {exec.sessions_per_week}
+            </Text>
+            {exec.session_depth_inches != null && (
+              <Text muted>
+                <Text style={{ fontWeight: "600" }}>Per session: </Text>
+                {exec.session_depth_inches} in
+              </Text>
+            )}
+            {exec.runoff_mitigation && (
+              <Text muted style={{ marginTop: spacing.xs }}>
+                {exec.runoff_mitigation}
+              </Text>
+            )}
+            {exec.grass_watering_note && (
+              <Text muted style={{ marginTop: spacing.xs }}>
+                {exec.grass_watering_note}
+              </Text>
+            )}
+          </View>
+        ) : (
+          <View style={{ gap: spacing.xs }}>
+            <Text muted>
+              Regular irrigation is not recommended at this time.
+            </Text>
+            {exec.weekly_target_inches != null && exec.weekly_target_inches > 0 && (
+              <Text muted>
+                <Text style={{ fontWeight: "600" }}>Minimum: </Text>
+                {exec.weekly_target_inches} in/week only if soil stays
+                completely dry.
+              </Text>
+            )}
+          </View>
+        )}
+        {exec.drought_threshold && (
           <Text muted style={{ marginTop: spacing.sm }}>
-            {summary.explanation}
+            <Text style={{ fontWeight: "600" }}>Drought threshold: </Text>
+            {exec.drought_threshold}
           </Text>
         )}
       </ReportSection>
 
-      {(doNow.length > 0 || doThisSeason.length > 0) && (
-        <ReportSection title="Recommended Actions">
-          {doNow.length > 0 && (
-            <View style={{ marginBottom: spacing.md, gap: spacing.sm }}>
-              <Text style={{ fontWeight: "600" }}>Do now</Text>
-              {doNow.map((a, i) => (
-                <ActionRow key={i} item={a} />
-              ))}
-            </View>
-          )}
-          {doThisSeason.length > 0 && (
-            <View style={{ gap: spacing.sm }}>
-              <Text style={{ fontWeight: "600" }}>This season</Text>
-              {doThisSeason.map((a, i) => (
-                <ActionRow key={i} item={a} />
-              ))}
-            </View>
-          )}
-        </ReportSection>
-      )}
-
-      {avoid.length > 0 && (
-        <ReportSection title="Avoid Right Now">
-          <View style={{ gap: spacing.sm }}>
-            {avoid.map((a, i) => (
-              <ActionRow key={i} item={a} bullet="⚠" />
+      {exec.seasonal_adjustments?.length > 0 && (
+        <ReportSection title="Seasonal Adjustments">
+          <View style={{ gap: spacing.xs }}>
+            {exec.seasonal_adjustments.map((adj: string, i: number) => (
+              <Text key={i} muted>
+                • {adj}
+              </Text>
             ))}
           </View>
         </ReportSection>
       )}
-
-      <ReportSection title="Watering Schedule">
-        {watering.schedule ? (
-          <Text muted>A schedule is available and tailored to your lawn.</Text>
-        ) : (
-          <Text muted>
-            No fixed schedule is recommended right now. Water only in response
-            to real dryness, not the calendar.
-          </Text>
-        )}
-      </ReportSection>
     </View>
   );
 }
+
+function formatStrategy(strategy: string) {
+  const map: Record<string, string> = {
+    dormant_hold: "Dormant hold — suspend irrigation",
+    deep_infrequent: "Deep, infrequent watering",
+    frequent_shallow: "Frequent shallow watering",
+    monitor_and_adjust: "Monitor and adjust",
+  };
+  return map[strategy] ?? strategy.replace(/_/g, " ");
+}
+
+const styles = StyleSheet.create({
+  profileTable: {
+    gap: 6,
+  },
+  profileRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    backgroundColor: "rgba(0,0,0,0.02)",
+  },
+  profileLabel: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#374151",
+  },
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  badgeText: {
+    fontSize: 12,
+    fontWeight: "600",
+    textTransform: "capitalize",
+  },
+});

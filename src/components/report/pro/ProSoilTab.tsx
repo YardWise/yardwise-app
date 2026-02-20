@@ -5,127 +5,151 @@ import { spacing } from "../../../theme/spacing";
 import { ReportSection } from "../ReportSection";
 import { Text } from "../../UI/Text";
 
-function FactorRow({
-  label,
-  value,
-  score,
-}: {
-  label: string;
-  value: string;
-  score?: number;
-}) {
+function severityColor(severity: string) {
+  switch (severity) {
+    case "high":
+      return colors.error;
+    case "medium":
+      return colors.warn;
+    case "low":
+      return colors.deepForest;
+    default:
+      return colors.muted;
+  }
+}
+
+function FactorRow({ label, value }: { label: string; value: string }) {
   return (
     <View style={styles.factorRow}>
-      <View style={styles.factorLeft}>
-        <Text style={styles.factorLabel}>{label}</Text>
-        <Text muted>{value}</Text>
-      </View>
-      {score != null && (
-        <View style={styles.scoreChip}>
-          <Text style={styles.scoreText}>{score}</Text>
-        </View>
-      )}
+      <Text style={styles.factorLabel}>{label}</Text>
+      <Text muted style={styles.factorValue}>
+        {value}
+      </Text>
     </View>
   );
 }
 
 export default function ProSoilTab({ data }) {
+  const soilSummary = data?.diagnostic?.soil_summary ?? {};
+  const limitations: any[] = data?.diagnostic?.primary_limitations ?? [];
   const soilScore = data?.scores?.soil ?? {};
-  const factors = soilScore.factors ?? {};
-  const penalties = factors.penalties ?? {};
-
-  const hasPenalties =
-    (penalties.restrictiveLayer ?? 0) > 0 ||
-    (penalties.mottling ?? 0) > 0 ||
-    (penalties.urban ?? 0) > 0;
 
   return (
     <View style={{ gap: spacing.md }}>
-      <Text muted>
-        Each factor below contributed directly to your overall soil health
-        score. Higher point values reflect more favorable conditions.
-      </Text>
-
-      <ReportSection title="Soil Factor Breakdown">
+      <ReportSection title="Soil Profile">
+        <Text muted style={{ marginBottom: spacing.sm }}>
+          {soilSummary.mapunit_name ?? "Soil characteristics for this location."}
+        </Text>
         <View style={styles.table}>
-          {factors.texture && (
-            <FactorRow
-              label="Texture"
-              value={factors.texture.texture}
-              score={factors.texture.score}
-            />
+          {soilSummary.texture_display && (
+            <FactorRow label="Texture" value={soilSummary.texture_display} />
           )}
-          {factors.drainage && (
-            <FactorRow
-              label="Drainage"
-              value={factors.drainage.drainage}
-              score={factors.drainage.score}
-            />
+          {soilSummary.drainage && (
+            <FactorRow label="Drainage" value={soilSummary.drainage} />
           )}
-          {factors.rootDepth && (
-            <FactorRow
-              label="Root Depth"
-              value={`${factors.rootDepth.depth_cm} cm`}
-              score={factors.rootDepth.score}
-            />
+          {soilSummary.ph != null && (
+            <FactorRow label="pH" value={`${soilSummary.ph}`} />
           )}
-          {factors.organicMatter && (
+          {soilSummary.organic_matter_level && (
             <FactorRow
               label="Organic Matter"
-              value={
-                factors.organicMatter.measured != null
-                  ? `${factors.organicMatter.measured}% — ${factors.organicMatter.inferredLevel}`
-                  : factors.organicMatter.inferredLevel ?? "—"
-              }
-              score={factors.organicMatter.score}
+              value={soilSummary.organic_matter_level}
             />
           )}
-          {factors.slope && (
-            <FactorRow
-              label="Slope"
-              value={`${factors.slope.percent}%`}
-              score={factors.slope.score}
-            />
+          {soilSummary.slope_percent != null && (
+            <FactorRow label="Slope" value={`${soilSummary.slope_percent}%`} />
           )}
         </View>
 
-        <View style={styles.totalRow}>
-          <Text style={{ fontWeight: "600" }}>Total Score</Text>
-          <Text style={{ fontWeight: "700", fontSize: 16 }}>
-            {soilScore.score} / 100 — {soilScore.grade}
+        {soilSummary.ph_environment && (
+          <Text muted style={{ marginTop: spacing.sm }}>
+            {soilSummary.ph_environment}
           </Text>
-        </View>
+        )}
+        {soilSummary.drainage_behavior && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            {soilSummary.drainage_behavior}
+          </Text>
+        )}
       </ReportSection>
 
-      {hasPenalties && (
-        <ReportSection title="Score Deductions">
+      {limitations.length > 0 && (
+        <ReportSection title="Active Limitations">
           <Text muted style={{ marginBottom: spacing.sm }}>
-            The following conditions reduced your score:
+            These conditions are limiting lawn performance at this location.
           </Text>
-          <View style={{ gap: spacing.xs }}>
-            {(penalties.restrictiveLayer ?? 0) > 0 && (
-              <Text muted>
-                • Restrictive layer: −{penalties.restrictiveLayer} pts
-              </Text>
-            )}
-            {(penalties.mottling ?? 0) > 0 && (
-              <Text muted>• Mottling: −{penalties.mottling} pts</Text>
-            )}
-            {(penalties.urban ?? 0) > 0 && (
-              <Text muted>
-                • Urban soil degradation: −{penalties.urban} pts
-              </Text>
-            )}
+          <View style={{ gap: spacing.sm }}>
+            {limitations.map((lim, i) => (
+              <View key={i} style={styles.limitationCard}>
+                <View style={styles.limitationHeader}>
+                  <Text style={styles.limitationLabel}>{lim.label}</Text>
+                  <View
+                    style={[
+                      styles.severityBadge,
+                      {
+                        backgroundColor:
+                          severityColor(lim.severity) + "18",
+                      },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.severityText,
+                        { color: severityColor(lim.severity) },
+                      ]}
+                    >
+                      {lim.severity}
+                    </Text>
+                  </View>
+                </View>
+                {lim.cause && (
+                  <Text muted style={styles.limitationDetail}>
+                    <Text style={{ fontWeight: "600" }}>Cause: </Text>
+                    {lim.cause}
+                  </Text>
+                )}
+                {lim.effect && (
+                  <Text muted style={styles.limitationDetail}>
+                    <Text style={{ fontWeight: "600" }}>Effect: </Text>
+                    {lim.effect}
+                  </Text>
+                )}
+                {lim.data_basis && (
+                  <Text
+                    muted
+                    style={[styles.limitationDetail, { fontStyle: "italic" }]}
+                  >
+                    Basis: {lim.data_basis}
+                  </Text>
+                )}
+              </View>
+            ))}
           </View>
         </ReportSection>
       )}
+
+      <ReportSection title="Soil Health Score">
+        <View style={styles.scoreRow}>
+          <Text style={styles.scoreValue}>{soilScore.score ?? "—"} / 100</Text>
+          {soilScore.grade && (
+            <Text muted style={{ marginLeft: spacing.sm }}>
+              Grade: {soilScore.grade}
+            </Text>
+          )}
+        </View>
+        {(soilScore.limitation_count ?? 0) > 0 && (
+          <Text muted style={{ marginTop: spacing.xs }}>
+            {soilScore.limitation_count} active limitation
+            {soilScore.limitation_count !== 1 ? "s" : ""} identified.
+          </Text>
+        )}
+      </ReportSection>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   table: {
-    marginTop: 8,
     borderRadius: 10,
     borderWidth: 1,
     borderColor: "rgba(0,0,0,0.08)",
@@ -133,43 +157,64 @@ const styles = StyleSheet.create({
   },
   factorRow: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 12,
+    alignItems: "center",
+    paddingVertical: 11,
     paddingHorizontal: 14,
     borderBottomWidth: 1,
     borderBottomColor: "rgba(0,0,0,0.06)",
     backgroundColor: "rgba(0,0,0,0.015)",
-  },
-  factorLeft: {
-    flex: 1,
-    gap: 3,
   },
   factorLabel: {
     fontSize: 14,
     fontWeight: "600",
     color: "#1F2937",
   },
-  scoreChip: {
-    minWidth: 40,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 8,
-    backgroundColor: colors.deepForest + "14",
-    alignItems: "center",
+  factorValue: {
+    flex: 1,
+    textAlign: "right",
   },
-  scoreText: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.deepForest,
+  limitationCard: {
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
+    padding: 14,
+    gap: spacing.xs,
+    backgroundColor: "rgba(0,0,0,0.015)",
   },
-  totalRow: {
+  limitationHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingTop: 14,
-    marginTop: 10,
-    borderTopWidth: 1,
-    borderTopColor: "rgba(0,0,0,0.1)",
+    marginBottom: 4,
+  },
+  limitationLabel: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#1F2937",
+    flex: 1,
+    marginRight: 8,
+  },
+  limitationDetail: {
+    fontSize: 13,
+  },
+  severityBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 999,
+  },
+  severityText: {
+    fontSize: 11,
+    fontWeight: "700",
+    textTransform: "capitalize",
+  },
+  scoreRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  scoreValue: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#1F2937",
   },
 });

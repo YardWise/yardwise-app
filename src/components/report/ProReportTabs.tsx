@@ -10,17 +10,16 @@ import { colors } from "../../theme/colors";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
-// Reuse v2-compatible tabs from the recommendation flow
-import AmendmentsTab from "../recommendation/tabs/AmendmentsTab";
-import FertilizerTab from "../recommendation/tabs/FertilizerTab";
-import GrassTab from "../recommendation/tabs/GrassTab";
-import MaintenanceTab from "../recommendation/tabs/MaintenanceTab";
-import SeasonalTab from "../recommendation/tabs/SeasonalTab";
-
 // Pro-exclusive tabs
+import ProAmendmentsTab from "./pro/ProAmendmentsTab";
+import ProDiagnosisTab from "./pro/ProDiagnosisTab";
+import ProFertilizerTab from "./pro/ProFertilizerTab";
+import ProGrassTab from "./pro/ProGrassTab";
+import ProMaintenanceTab from "./pro/ProMaintenanceTab";
 import ProNutrientsTab from "./pro/ProNutrientsTab";
 import ProOverviewTab from "./pro/ProOverviewTab";
 import ProPlantsTab from "./pro/ProPlantsTab";
+import ProSeasonalTab from "./pro/ProSeasonalTab";
 import ProSoilTab from "./pro/ProSoilTab";
 import ProWateringTab from "./pro/ProWateringTab";
 
@@ -28,10 +27,6 @@ export default function ProReportTabs({ data }) {
   const { width } = useWindowDimensions();
   const isMobile = width < 900;
   const [active, setActive] = useState("Overview");
-
-  const hasNearbySoilProfile = Boolean(
-    data?.pedonAvailability?.available?.available,
-  );
 
   const tabs = useMemo(
     () => [
@@ -41,6 +36,11 @@ export default function ProReportTabs({ data }) {
         render: () => <ProOverviewTab data={data} />,
       },
       {
+        key: "Diagnosis",
+        label: "Diagnosis",
+        render: () => <ProDiagnosisTab data={data} />,
+      },
+      {
         key: "Soil",
         label: "Soil",
         render: () => <ProSoilTab data={data} />,
@@ -48,13 +48,7 @@ export default function ProReportTabs({ data }) {
       {
         key: "Grass & Turf",
         label: "Grass & Turf",
-        render: () => (
-          <GrassTab
-            data={data}
-            isPro
-            hasNearbySoilProfile={hasNearbySoilProfile}
-          />
-        ),
+        render: () => <ProGrassTab data={data} />,
       },
       {
         key: "Watering",
@@ -69,22 +63,22 @@ export default function ProReportTabs({ data }) {
       {
         key: "Fertilizer",
         label: "Fertilizer",
-        render: () => <FertilizerTab data={data} isPro />,
+        render: () => <ProFertilizerTab data={data} />,
       },
       {
         key: "Amendments",
         label: "Amendments",
-        render: () => <AmendmentsTab data={data} isPro />,
+        render: () => <ProAmendmentsTab data={data} />,
       },
       {
         key: "Seasonal",
         label: "Seasonal",
-        render: () => <SeasonalTab data={data} isPro />,
+        render: () => <ProSeasonalTab data={data} />,
       },
       {
         key: "Maintenance",
         label: "Maintenance",
-        render: () => <MaintenanceTab data={data} isPro />,
+        render: () => <ProMaintenanceTab data={data} />,
       },
       {
         key: "Plants",
@@ -92,7 +86,7 @@ export default function ProReportTabs({ data }) {
         render: () => <ProPlantsTab data={data} />,
       },
     ],
-    [data, hasNearbySoilProfile],
+    [data],
   );
 
   const activeTab = tabs.find((t) => t.key === active) ?? tabs[0];

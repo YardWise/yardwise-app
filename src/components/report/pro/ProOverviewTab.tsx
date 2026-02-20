@@ -2,18 +2,19 @@ import React from "react";
 import { StyleSheet, View } from "react-native";
 import { colors } from "../../../theme/colors";
 import { spacing } from "../../../theme/spacing";
-import { ReportSection } from "../ReportSection";
 import { Text } from "../../UI/Text";
+import { ReportSection } from "../ReportSection";
 
 function gradeColor(grade: string) {
-  switch (grade?.toLowerCase()) {
-    case "excellent":
+  switch (grade?.toUpperCase()) {
+    case "A":
       return "#15803D";
-    case "good":
+    case "B":
       return colors.deepForest;
-    case "fair":
+    case "C":
       return colors.warn;
-    case "poor":
+    case "D":
+    case "F":
       return colors.error;
     default:
       return colors.muted;
@@ -21,19 +22,19 @@ function gradeColor(grade: string) {
 }
 
 export default function ProOverviewTab({ data }) {
-  const geocode = data?.geocode ?? {};
+  const geocode = data?.diagnostic?.geocode ?? {};
   const soilScore = data?.scores?.soil ?? {};
   const confidence = data?.scores?.confidence ?? {};
-  const grass = data?.recommendations?.grass;
-  const pedon = data?.pedonAvailability?.available ?? {};
+  const grass = data?.strategy?.nodes?.grass;
+  const pedon = data?.metadata?.pedon_availability?.available ?? {};
 
   const score = soilScore.score;
   const grade = soilScore.grade;
   const color = gradeColor(grade);
 
-  const grassName = grass?.strategy?.grass?.type;
-  const grassConfidence = grass?.summary?.confidence;
-  const grassBasis: string[] = grass?.summary?.basis ?? [];
+  const grassName = grass?.diagnostic?.recommended_type;
+  const grassSource = grass?.diagnostic?.source;
+  const grassRationale = grass?.diagnostic?.rationale;
 
   return (
     <View style={{ gap: spacing.md }}>
@@ -48,7 +49,7 @@ export default function ProOverviewTab({ data }) {
               <Text style={[styles.gradeText, { color }]}>{grade ?? "—"}</Text>
             </View>
             <Text muted style={{ marginTop: spacing.xs }}>
-              Reflects texture, drainage, rooting depth, organic matter, and slope.
+              Reflects texture, drainage, organic matter, pH, and slope.
             </Text>
           </View>
         </View>
@@ -65,18 +66,14 @@ export default function ProOverviewTab({ data }) {
               <Text style={{ fontWeight: "600" }}>Grass type: </Text>
               <Text muted>
                 {grassName}
-                {grassConfidence ? ` • ${grassConfidence} confidence` : ""}
+                {grassSource ? ` • ${humanizeSource(grassSource)}` : ""}
               </Text>
             </Text>
           )}
-          {grassBasis.length > 0 && (
-            <View style={{ marginTop: spacing.xs }}>
-              {grassBasis.map((b, i) => (
-                <Text key={i} muted style={{ fontStyle: "italic" }}>
-                  • {b}
-                </Text>
-              ))}
-            </View>
+          {grassRationale && (
+            <Text muted style={{ fontStyle: "italic", marginTop: spacing.xs }}>
+              {grassRationale}
+            </Text>
           )}
         </View>
       </ReportSection>
@@ -86,25 +83,28 @@ export default function ProOverviewTab({ data }) {
           {confidence.level && (
             <Text>
               <Text style={{ fontWeight: "600" }}>Confidence: </Text>
-              <Text muted>{confidence.level}</Text>
+              <Text muted>{formatLabel(confidence.level)}</Text>
             </Text>
           )}
-          {confidence.certainty && (
+          {confidence.data_quality && (
             <Text>
-              <Text style={{ fontWeight: "600" }}>Certainty: </Text>
-              <Text muted>{confidence.certainty}</Text>
+              <Text style={{ fontWeight: "600" }}>Data quality: </Text>
+              <Text muted>{confidence.data_quality}</Text>
             </Text>
           )}
-          {confidence.source && (
-            <Text>
-              <Text style={{ fontWeight: "600" }}>Source: </Text>
-              <Text muted>{confidence.source}</Text>
-            </Text>
-          )}
+          {Array.isArray(confidence.data_sources) &&
+            confidence.data_sources.length > 0 && (
+              <Text>
+                <Text style={{ fontWeight: "600" }}>Sources: </Text>
+                <Text muted>
+                  {confidence.data_sources.map((s: any) => s.name).join(", ")}
+                </Text>
+              </Text>
+            )}
         </View>
-        {confidence.reasons?.length > 0 && (
+        {confidence.notes?.length > 0 && (
           <View style={{ marginTop: spacing.sm, gap: spacing.xs }}>
-            {confidence.reasons.map((r, i) => (
+            {confidence.notes.map((r: string, i: number) => (
               <Text key={i} muted>
                 • {r}
               </Text>
@@ -116,8 +116,8 @@ export default function ProOverviewTab({ data }) {
       {pedon.available && (
         <ReportSection title="Nearby Soil Profile">
           <Text muted>
-            A field-collected soil profile was available within 25 km of your
-            address, providing higher-accuracy data for this report.
+            A field-collected soil profile was available near your address,
+            providing higher-accuracy data for this report.
           </Text>
           {pedon.source && (
             <Text muted style={{ marginTop: spacing.xs }}>
@@ -131,6 +131,16 @@ export default function ProOverviewTab({ data }) {
   );
 }
 
+function humanizeSource(source: string) {
+  if (source === "user_provided") return "confirmed by you";
+  if (source === "detected") return "auto-detected";
+  return source.replace(/_/g, " ");
+}
+
+function formatLabel(value: string) {
+  return value ? value.replace(/_/g, " ") : value;
+}
+
 const styles = StyleSheet.create({
   scoreRow: {
     flexDirection: "row",
@@ -139,7 +149,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   scoreBadge: {
-    width: 88,
+    width: 90,
     height: 88,
     borderRadius: 44,
     borderWidth: 3,
@@ -156,7 +166,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "500",
     alignSelf: "flex-end",
-    marginBottom: 5,
+    marginBottom: 13,
   },
   scoreInfo: {
     flex: 1,
