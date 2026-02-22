@@ -89,7 +89,7 @@ export default function OurStory() {
       </View>
 
       {/* MINIMAL SEPARATOR */}
-      <View style={styles.separatorWrapper}>
+      <View style={[styles.separatorWrapper, isMobile && styles.separatorWrapperMobile]}>
         <View style={styles.separator} />
       </View>
     </View>
@@ -159,6 +159,10 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     marginTop: 80,
+  },
+
+  separatorWrapperMobile: {
+    marginTop: 48,
   },
 
   separator: {

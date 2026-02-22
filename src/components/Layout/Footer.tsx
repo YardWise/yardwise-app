@@ -151,8 +151,9 @@ function SocialIcon({
       style={styles.socialIcon}
       accessibilityRole="link"
       accessibilityLabel={name}
+      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
     >
-      <Ionicons name={name} size={20} color="white" style={{ opacity: 0.85 }} />
+      <Ionicons name={name} size={22} color="white" style={{ opacity: 0.85 }} />
     </TouchableOpacity>
   );
 }
@@ -243,6 +244,10 @@ const styles = StyleSheet.create({
 
   socialIcon: {
     opacity: 0.85,
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   /* LEGAL BAR */

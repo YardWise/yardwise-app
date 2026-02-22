@@ -1,11 +1,13 @@
 import { router } from "expo-router";
 import { useEffect, useRef } from "react";
-import { Animated, Pressable, StyleSheet, View } from "react-native";
+import { Animated, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { trackEvent } from "../../services/analytics";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
 export default function SoftBridge({ revealed }: { revealed: boolean }) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
   const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -22,7 +24,7 @@ export default function SoftBridge({ revealed }: { revealed: boolean }) {
   if (!revealed) return null;
 
   return (
-    <Animated.View style={[styles.section, { opacity }]}>
+    <Animated.View style={[styles.section, isMobile && styles.sectionMobile, { opacity }]}>
       <View style={styles.inner}>
         <Text style={styles.label}>If your score reveals stress patterns</Text>
 
@@ -79,6 +81,10 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(36,69,46,0.03)",
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
+  },
+  sectionMobile: {
+    paddingVertical: 56,
+    paddingHorizontal: theme.spacing.lg,
   },
   inner: {
     maxWidth: 640,

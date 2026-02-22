@@ -21,16 +21,19 @@ function TabPill({
   label,
   isActive,
   onPress,
+  desktop = false,
 }: {
   label: string;
   isActive: boolean;
   onPress: () => void;
+  desktop?: boolean;
 }) {
   const scale = useRef(new Animated.Value(1)).current;
+  const [hovered, setHovered] = useState(false);
 
   const handlePressIn = () => {
     Animated.spring(scale, {
-      toValue: 0.92,
+      toValue: 0.93,
       useNativeDriver: true,
       speed: 60,
       bounciness: 0,
@@ -51,20 +54,24 @@ function TabPill({
       onPress={onPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
       accessibilityRole="tab"
       accessibilityState={{ selected: isActive }}
     >
       <Animated.View
         style={[
-          styles.mobileTab,
-          isActive && styles.mobileTabActive,
+          desktop ? styles.desktopTab : styles.mobileTab,
+          isActive && (desktop ? styles.desktopTabActive : styles.mobileTabActive),
+          desktop && hovered && !isActive && styles.desktopTabHovered,
           { transform: [{ scale }] },
         ]}
       >
         <Text
           style={[
-            styles.mobileTabText,
-            isActive && styles.mobileTabTextActive,
+            desktop ? styles.desktopTabText : styles.mobileTabText,
+            isActive && (desktop ? styles.desktopTabTextActive : styles.mobileTabTextActive),
+            desktop && hovered && !isActive && styles.desktopTabTextHovered,
           ]}
         >
           {label}
@@ -142,28 +149,15 @@ export default function RecommendationTabs({ data }) {
         {/* DESKTOP LEFT NAV */}
         {!isMobile && (
           <View style={styles.tabColumn}>
-            {tabs.map((tab) => {
-              const isActive = activeTab.key === tab.key;
-
-              return (
-                <Pressable
-                  key={tab.key}
-                  onPress={() => setActive(tab.key)}
-                  style={[styles.tabButton, isActive && styles.activeTabButton]}
-                >
-                  {isActive && <View style={styles.activeIndicator} />}
-
-                  <Text
-                    style={[
-                      styles.tabText,
-                      isActive ? styles.activeTabText : styles.inactiveTabText,
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {tabs.map((tab) => (
+              <TabPill
+                key={tab.key}
+                label={tab.label}
+                isActive={tab.key === activeTab.key}
+                onPress={() => setActive(tab.key)}
+                desktop
+              />
+            ))}
           </View>
         )}
 
@@ -197,39 +191,49 @@ const styles = StyleSheet.create({
 
   /* Desktop nav */
   tabColumn: {
-    width: 180,
+    width: 170,
     paddingTop: theme.spacing.lg,
     paddingRight: theme.spacing.lg,
+    gap: 10,
   },
 
-  tabButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: theme.spacing.sm,
+  desktopTab: {
+    width: "100%",
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: theme.colors.canvasIvory,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    minHeight: 44,
+    justifyContent: "center",
   },
 
-  tabText: {
-    fontSize: theme.typography.body.fontSize,
+  desktopTabActive: {
+    backgroundColor: theme.colors.deepForest,
+    borderColor: theme.colors.deepForest,
   },
 
-  activeTabText: {
-    color: theme.colors.textPrimary,
+  desktopTabText: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+    fontWeight: "500",
+  },
+
+  desktopTabTextActive: {
+    color: "#fff",
     fontWeight: "600",
   },
 
-  inactiveTabText: {
-    color: theme.colors.textSecondary,
+  desktopTabHovered: {
+    backgroundColor: theme.colors.deepForest + "0D",
+    borderColor: theme.colors.deepForest,
   },
 
-  activeIndicator: {
-    width: 3,
-    height: "100%",
-    backgroundColor: theme.colors.moss,
-    borderRadius: 2,
-    marginRight: theme.spacing.sm,
+  desktopTabTextHovered: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
   },
-
-  activeTabButton: {},
 
   /* Mobile tabs */
   mobileTabRow: {

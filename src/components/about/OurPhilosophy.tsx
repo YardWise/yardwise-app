@@ -1,22 +1,23 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { colors } from "../../theme/colors";
 import { spacing } from "../../theme/spacing";
 import { Text } from "../UI/Text";
 
 export default function PhilosophySection() {
-  return (
-    <View style={styles.wrapper}>
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
 
-      {/* Section Title */}
+  return (
+    <View style={[styles.wrapper, isMobile && styles.wrapperMobile]}>
       <Text variant="h2" style={styles.heading}>
         Our Philosophy
       </Text>
 
-      <View style={styles.row}>
-        <Text variant="h3" style={styles.lead}>
+      <View style={[styles.row, isMobile && styles.rowMobile]}>
+        <Text variant="h3" style={[styles.lead, isMobile && styles.leadMobile]}>
           Good decisions start with good information.
         </Text>
 
@@ -27,46 +28,54 @@ export default function PhilosophySection() {
         </Text>
       </View>
 
-      <View>
-        <Text style={styles.subhead}>
-          We focus on outcomes that matter:
-        </Text>
+      <Text style={[styles.subhead, isMobile && styles.subheadMobile]}>
+        We focus on outcomes that matter:
+      </Text>
 
-        <View style={[styles.row, styles.iconRow ]}>
-          <TrustBenefit
-            icon="leaf-outline"
-            title="Reducing waste"
-          />
+      <View style={[styles.iconRow, isMobile && styles.iconRowMobile]}>
+        <TrustBenefit
+          icon="leaf-outline"
+          title="Reducing waste"
+          isMobile={isMobile}
+        />
 
-          <TrustBenefit
-            icon="remove-circle-outline"
-            title="Preventing unnecessary treatments"
-          />
+        <TrustBenefit
+          icon="remove-circle-outline"
+          title="Preventing unnecessary treatments"
+          isMobile={isMobile}
+        />
 
-          <TrustBenefit
-            icon="trending-up-outline"
-            title="Helping homeowners build healthier lawns gradually"
-          />
-        </View>
-        <View style={styles.row}>
-          <Text style={styles.emphasis}><b>Not overnight fixes.</b></Text>
-          <Text style={styles.emphasis}><b>Not miracle products.</b></Text>
-        </View>
-
+        <TrustBenefit
+          icon="trending-up-outline"
+          title="Helping homeowners build healthier lawns gradually"
+          isMobile={isMobile}
+        />
       </View>
 
+      <View style={[styles.emphasisRow, isMobile && styles.emphasisRowMobile]}>
+        <Text style={styles.emphasis}><b>Not overnight fixes.</b></Text>
+        <Text style={styles.emphasis}><b>Not miracle products.</b></Text>
+      </View>
 
-      {/* MINIMAL SEPARATOR */}
       <View style={styles.separatorWrapper}>
         <View style={styles.separator} />
       </View>
-
     </View>
   );
 }
 
+function TrustBenefit({ icon, title, isMobile }) {
+  if (isMobile) {
+    return (
+      <View style={styles.benefitMobile}>
+        <View style={styles.benefitMobileIconWrap}>
+          <Ionicons name={icon} size={24} color={colors.canvasIvory} />
+        </View>
+        <Text style={styles.bTitleMobile}>{title}</Text>
+      </View>
+    );
+  }
 
-function TrustBenefit({ icon, title, desc }) {
   return (
     <View style={styles.benefit}>
       <Ionicons
@@ -75,18 +84,10 @@ function TrustBenefit({ icon, title, desc }) {
         color={colors.canvasIvory}
         style={{ marginBottom: 10 }}
       />
-
-      <Text style={styles.bTitleDark}>
-        {title}
-      </Text>
-
-      <Text style={styles.bDescDark}>
-        {desc}
-      </Text>
+      <Text style={styles.bTitleDark}>{title}</Text>
     </View>
   );
 }
-
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -96,10 +97,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  wrapperMobile: {
+    paddingVertical: 48,
+    paddingHorizontal: 24,
+  },
+
   heading: {
     textAlign: "center",
     marginBottom: 20,
-    // color: theme.colors.deepForest,
   },
 
   row: {
@@ -111,18 +116,9 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 
-  iconRow: {
-    gap: 50,
-    marginTop: 20,
-    marginBottom: 30,
-  },
-
-  left: {
-    maxWidth: 360,
-  },
-
-  right: {
-    maxWidth: 420,
+  rowMobile: {
+    flexDirection: "column",
+    gap: 12,
   },
 
   subhead: {
@@ -130,38 +126,28 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
 
-  outcome: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 14,
+  subheadMobile: {
+    marginTop: 24,
+    marginBottom: 16,
+    marginHorizontal: 0,
   },
 
   lead: {
     marginBottom: 12,
     fontSize: 18,
-    // color: theme.colors.deepForest,
+  },
+
+  leadMobile: {
+    fontSize: 17,
+    marginBottom: 8,
   },
 
   body: {
     lineHeight: 22,
+    maxWidth: 460,
   },
 
-  emphasis: {
-    marginTop: 10,
-  },
-
-  separatorWrapper: {
-    width: "100%",
-    alignItems: "center",
-    marginTop: 80,
-  },
-
-  separator: {
-    width: 80,
-    height: 3,
-    backgroundColor: theme.colors.moss,
-    opacity: 0.25,
-  },
+  /* Desktop benefit card */
   benefit: {
     width: 220,
     alignItems: "center",
@@ -169,33 +155,97 @@ const styles = StyleSheet.create({
     backgroundColor: colors.deepForest,
     padding: 18,
     borderRadius: 16,
-    minWidth: 250,             
     shadowColor: colors.moss,
-    shadowOpacity: .35,
+    shadowOpacity: 0.35,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
-    justifyContent: "center"
+    justifyContent: "center",
   },
+
+  /* Mobile benefit row */
+  benefitMobile: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    backgroundColor: colors.deepForest,
+    padding: 16,
+    borderRadius: 12,
+    shadowColor: colors.moss,
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+  },
+
+  benefitMobileIconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "rgba(255,255,255,0.12)",
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+
   bTitleDark: {
     color: colors.canvasIvory,
     fontWeight: "600",
     textAlign: "center",
     marginBottom: 10,
   },
-  
-  bDescDark: {
+
+  bTitleMobile: {
     color: colors.canvasIvory,
-    textAlign: "center",
+    fontWeight: "600",
+    flex: 1,
     lineHeight: 20,
-    fontSize: 16,
   },
 
-  shadow: {
+  iconRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 24,
+    flexWrap: "wrap",
+    maxWidth: 900,
     width: "100%",
-    shadowColor: colors.deepForest,
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    zIndex: 2,
+    marginBottom: 16,
+  },
+
+  iconRowMobile: {
+    flexDirection: "column",
+    gap: 10,
+    alignItems: "stretch",
+  },
+
+  emphasisRow: {
+    flexDirection: "row",
+    gap: 24,
+    justifyContent: "center",
+    flexWrap: "wrap",
+    marginTop: 8,
+  },
+
+  emphasisRowMobile: {
+    flexDirection: "column",
+    gap: 8,
+    alignItems: "center",
+  },
+
+  emphasis: {
+    marginTop: 10,
+    textAlign: "center",
+  },
+
+  separatorWrapper: {
+    width: "100%",
+    alignItems: "center",
+    marginTop: 60,
+  },
+
+  separator: {
+    width: 80,
+    height: 3,
+    backgroundColor: theme.colors.moss,
+    opacity: 0.25,
   },
 });

@@ -12,7 +12,7 @@ export default function SoilInsightPrompt() {
   return (
     <View style={styles.shadowTopWrapper}>
       <View style={styles.shadowBottomWrapper}>
-        <View style={styles.outer}>
+        <View style={[styles.outer, isMobile && styles.outerMobile]}>
           <View style={[styles.inner, isMobile && styles.innerMobile]}>
             {/* LEFT — TEXT */}
             <View style={styles.textCol}>
@@ -37,7 +37,7 @@ export default function SoilInsightPrompt() {
               />
 
               <Text muted style={styles.micro}>
-                Takes less then 60 seconds
+                Takes less than 60 seconds
               </Text>
             </View>
           </View>
@@ -81,6 +81,11 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.soilDark + "10",
     paddingVertical: 70,
     paddingHorizontal: theme.spacing.xl,
+  },
+
+  outerMobile: {
+    paddingVertical: 48,
+    paddingHorizontal: theme.spacing.lg,
   },
 
   inner: {
