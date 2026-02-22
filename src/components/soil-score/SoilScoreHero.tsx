@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Platform,
   Pressable,
@@ -169,7 +170,7 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
           </Text>
 
           {/* Address input + CTA */}
-          {status !== "revealed" ? (
+          {status === "idle" && (
             <View
               style={{
                 flexDirection: isMobile ? "column" : "row",
@@ -191,14 +192,12 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
 
               <View
                 style={{
-                  pointerEvents:
-                    dropdownOpen && isMobile ? "none" : "auto",
+                  pointerEvents: dropdownOpen && isMobile ? "none" : "auto",
                   alignSelf: isMobile ? "stretch" : "auto",
                 }}
               >
                 <Pressable
                   onPress={handleCTAPress}
-                  disabled={status === "analyzing"}
                   style={({ pressed }) => [
                     styles.cta,
                     isMobile && { width: "100%" },
@@ -210,7 +209,18 @@ export default function SoilScoreHero({ onReveal }: { onReveal: () => void }) {
                 </Pressable>
               </View>
             </View>
-          ) : (
+          )}
+
+          {status === "analyzing" && (
+            <View style={styles.analyzingRow}>
+              <ActivityIndicator size="small" color={theme.colors.moss} />
+              <Text style={styles.analyzingText}>
+                Preparing your soil score…
+              </Text>
+            </View>
+          )}
+
+          {status === "revealed" && (
             <View style={styles.confirmation}>
               <Text style={styles.confirmText}>✓ Score sent to your inbox.</Text>
             </View>
@@ -331,6 +341,18 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
   },
+  analyzingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    height: 52,
+  },
+
+  analyzingText: {
+    fontSize: 15,
+    color: theme.colors.textSecondary,
+  },
+
   micro: {
     marginTop: 12,
     fontSize: 12,
