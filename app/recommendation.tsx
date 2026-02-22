@@ -9,7 +9,7 @@ import { trackMetaEvent } from "../src/services/analytics/meta";
 
 import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
-import AppLoader from "../src/components/UI/AppLoader";
+import RecommendationLoader from "../src/components/UI/RecommendationLoader";
 import { ConfirmModal } from "../src/components/UI/ConfirmModal";
 
 import QuestionController from "../src/components/recommendation/questions/QuestionController";
@@ -166,9 +166,7 @@ export default function RecommendationScreen() {
           />
         )}
 
-        {step === "building" && (
-          <AppLoader message="Building your recommendation…" />
-        )}
+        {step === "building" && <RecommendationLoader />}
 
         {step === "results" && data && (
           <>

@@ -1,7 +1,69 @@
-import { useState } from "react";
-import { Modal, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Animated,
+  Modal,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
+
+/* ─────────────────────────────────────────────────
+   Loading messages
+───────────────────────────────────────────────── */
+
+const LOADING_MESSAGES = [
+  "Pulling USDA soil survey data for your address…",
+  "Analyzing horizon depth and drainage class…",
+  "Reviewing regional climate patterns…",
+  "Matching turf performance data for your area…",
+  "Calculating your soil health score…",
+];
+
+const INTERVAL_MS = 1750;
+const FADE_OUT_MS = 180;
+const FADE_IN_MS  = 280;
+
+function ModalLoader() {
+  const [msgIdx, setMsgIdx] = useState(0);
+  const opacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      Animated.timing(opacity, {
+        toValue: 0,
+        duration: FADE_OUT_MS,
+        useNativeDriver: true,
+      }).start(() => {
+        setMsgIdx((prev) => (prev + 1) % LOADING_MESSAGES.length);
+        Animated.timing(opacity, {
+          toValue: 1,
+          duration: FADE_IN_MS,
+          useNativeDriver: true,
+        }).start();
+      });
+    }, INTERVAL_MS);
+
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <View style={loader.wrap}>
+      <ActivityIndicator size="large" color={theme.colors.moss} />
+      <Animated.View style={[loader.messageWrap, { opacity }]}>
+        <Text style={loader.message}>{LOADING_MESSAGES[msgIdx]}</Text>
+      </Animated.View>
+      <Text style={loader.footnote}>This usually takes 15–30 seconds.</Text>
+    </View>
+  );
+}
+
+/* ─────────────────────────────────────────────────
+   Modal
+───────────────────────────────────────────────── */
 
 interface Props {
   visible: boolean;
@@ -39,66 +101,99 @@ export function EmailCaptureModal({
     >
       <View style={styles.overlay}>
         <View style={styles.card}>
-          <Text variant="h3" style={styles.title}>
-            Where should we send your results?
-          </Text>
-
-          <Text muted style={styles.message}>
-            Enter your email to receive your full soil breakdown. Your score
-            reveals here immediately.
-          </Text>
-
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            onSubmitEditing={handleConfirm}
-            placeholder="your@email.com"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoFocus
-            editable={!loading}
-            style={[styles.input, !!error && styles.inputError]}
-            placeholderTextColor={theme.colors.muted}
-          />
-
-          {error && <Text style={styles.errorText}>{error}</Text>}
-
-          <View style={styles.actions}>
-            <Pressable
-              onPress={onCancel}
-              disabled={loading}
-              style={({ pressed }) => [
-                styles.cancelBtn,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text>Go Back</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={handleConfirm}
-              disabled={!valid || loading}
-              style={({ pressed }) => [
-                styles.confirmBtn,
-                (!valid || loading) && styles.confirmDisabled,
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={styles.confirmText}>
-                {loading ? "Analyzing…" : "Reveal My Score"}
+          {loading ? (
+            <ModalLoader />
+          ) : (
+            <>
+              <Text variant="h3" style={styles.title}>
+                Where should we send your results?
               </Text>
-            </Pressable>
-          </View>
 
-          <Text style={styles.footnote}>
-            No account required. We don't share your information.
-          </Text>
+              <Text muted style={styles.message}>
+                Enter your email to receive your full soil breakdown. Your score
+                reveals here immediately.
+              </Text>
+
+              <TextInput
+                value={email}
+                onChangeText={setEmail}
+                onSubmitEditing={handleConfirm}
+                placeholder="your@email.com"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                autoFocus
+                editable={!loading}
+                style={[styles.input, !!error && styles.inputError]}
+                placeholderTextColor={theme.colors.muted}
+              />
+
+              {error && <Text style={styles.errorText}>{error}</Text>}
+
+              <View style={styles.actions}>
+                <Pressable
+                  onPress={onCancel}
+                  disabled={loading}
+                  style={({ pressed }) => [
+                    styles.cancelBtn,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text>Go Back</Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={handleConfirm}
+                  disabled={!valid || loading}
+                  style={({ pressed }) => [
+                    styles.confirmBtn,
+                    (!valid || loading) && styles.confirmDisabled,
+                    pressed && styles.pressed,
+                  ]}
+                >
+                  <Text style={styles.confirmText}>Reveal My Score</Text>
+                </Pressable>
+              </View>
+
+              <Text style={styles.footnote}>
+                No account required. We don't share your information.
+              </Text>
+            </>
+          )}
         </View>
       </View>
     </Modal>
   );
 }
+
+/* ─────────────────────────────────────────────────
+   Styles
+───────────────────────────────────────────────── */
+
+const loader = StyleSheet.create({
+  wrap: {
+    paddingVertical: 12,
+    alignItems: "center",
+    gap: 20,
+  },
+  messageWrap: {
+    minHeight: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+  },
+  message: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.textSecondary,
+    textAlign: "center",
+  },
+  footnote: {
+    fontSize: 12,
+    color: theme.colors.muted,
+    textAlign: "center",
+  },
+});
 
 const styles = StyleSheet.create({
   overlay: {
