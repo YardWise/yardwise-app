@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Link, router } from "expo-router";
+import { Link, router, usePathname } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -28,6 +28,12 @@ export default function NavBar() {
   const [learnOpen, setLearnOpen] = useState(false);
 
   const { user, accessToken, clearAuth } = useAuth();
+  const pathname = usePathname();
+
+  // Close the mobile menu whenever the active route changes
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
 
   const scrollY = useRef(new Animated.Value(0)).current;
   const slideDown = useRef(new Animated.Value(-50)).current;
@@ -428,7 +434,10 @@ export default function NavBar() {
 
               <Button
                 title="Get Your Soil Score"
-                onPress={() => router.push("/soil-score")}
+                onPress={() => {
+                  setMenuOpen(false);
+                  router.push("/soil-score");
+                }}
               />
             </View>
           </View>
