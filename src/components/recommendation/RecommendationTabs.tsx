@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useRef, useMemo, useState } from "react";
 import {
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,6 +16,63 @@ import NutrientsTab from "./tabs/NutrientsTab";
 import OverviewTab from "./tabs/OverviewTab";
 import SoilHealthTab from "./tabs/SoilHealthTab";
 import WateringTab from "./tabs/WateringTab";
+
+function TabPill({
+  label,
+  isActive,
+  onPress,
+}: {
+  label: string;
+  isActive: boolean;
+  onPress: () => void;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scale, {
+      toValue: 0.92,
+      useNativeDriver: true,
+      speed: 60,
+      bounciness: 0,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 24,
+      bounciness: 5,
+    }).start();
+  };
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isActive }}
+    >
+      <Animated.View
+        style={[
+          styles.mobileTab,
+          isActive && styles.mobileTabActive,
+          { transform: [{ scale }] },
+        ]}
+      >
+        <Text
+          style={[
+            styles.mobileTabText,
+            isActive && styles.mobileTabTextActive,
+          ]}
+        >
+          {label}
+        </Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
 
 export default function RecommendationTabs({ data }) {
   const { width } = useWindowDimensions();
@@ -64,41 +122,20 @@ export default function RecommendationTabs({ data }) {
     <View style={styles.wrapper}>
       {/* MOBILE TAB BAR */}
       {isMobile && (
-        <View style={styles.mobileTabsWrapper}>
-          <View style={styles.swipeHintRow}>
-            <Text style={styles.swipeHintText}>‹ Swipe tabs ›</Text>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.mobileTabRow}
-          >
-            {tabs.map((tab) => {
-              const isActive = tab.key === activeTab.key;
-
-              return (
-                <Pressable
-                  key={tab.key}
-                  onPress={() => setActive(tab.key)}
-                  style={[
-                    styles.mobileTab,
-                    isActive && styles.mobileTabActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.mobileTabText,
-                      isActive && styles.mobileTabTextActive,
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.mobileTabRow}
+        >
+          {tabs.map((tab) => (
+            <TabPill
+              key={tab.key}
+              label={tab.label}
+              isActive={tab.key === activeTab.key}
+              onPress={() => setActive(tab.key)}
+            />
+          ))}
+        </ScrollView>
       )}
 
       <View style={[styles.body, isMobile && styles.bodyMobile]}>
@@ -195,47 +232,39 @@ const styles = StyleSheet.create({
   activeTabButton: {},
 
   /* Mobile tabs */
-  mobileTabsWrapper: {
-    position: "relative",
-  },
-
   mobileTabRow: {
     paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingTop: 4,
+    paddingBottom: 14,
     gap: 8,
   },
 
   mobileTab: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     borderRadius: 999,
     backgroundColor: theme.colors.canvasIvory,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    minHeight: 40,
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   mobileTabActive: {
     backgroundColor: theme.colors.deepForest,
+    borderColor: theme.colors.deepForest,
   },
 
   mobileTabText: {
     fontSize: 14,
     color: theme.colors.textSecondary,
+    lineHeight: 18,
   },
 
   mobileTabTextActive: {
     color: "#fff",
     fontWeight: "600",
-  },
-
-  swipeHintText: {
-    fontSize: 12,
-    color: theme.colors.textSecondary,
-    opacity: 0.75,
-    letterSpacing: 0.3,
-  },
-
-  swipeHintRow: {
-    alignItems: "center",
-    marginBottom: 6,
   },
 
   /* Content */
