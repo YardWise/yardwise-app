@@ -1,4 +1,5 @@
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
+import Head from "expo-router/head";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { theme } from "../../theme";
@@ -32,8 +33,66 @@ export default function NewsPostLayout({
   author,
   content,
 }: Props) {
+  const pathname = usePathname();
+  const canonicalUrl = `https://getyardwise.com${pathname}`;
+  const metaDescription = summary || title;
+
   return (
     <>
+      <Head>
+        <title>{title} — YardWise</title>
+        <meta name="description" content={metaDescription} />
+
+        {/* Open Graph */}
+        <meta property="og:type" content="article" />
+        <meta property="og:title" content={`${title} — YardWise`} />
+        <meta property="og:description" content={metaDescription} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta
+          property="og:image"
+          content="https://getyardwise.com/og/yardwise-launch@2.png"
+        />
+
+        {/* Twitter */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={`${title} — YardWise`} />
+        <meta name="twitter:description" content={metaDescription} />
+        <meta
+          name="twitter:image"
+          content="https://getyardwise.com/og/yardwise-launch@2.png"
+        />
+
+        {/* JSON-LD: NewsArticle */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "NewsArticle",
+              headline: title,
+              description: metaDescription,
+              image: "https://getyardwise.com/og/yardwise-launch@2.png",
+              author: author
+                ? { "@type": "Person", name: author }
+                : { "@type": "Organization", name: "YardWise" },
+              publisher: {
+                "@type": "Organization",
+                name: "YardWise",
+                logo: {
+                  "@type": "ImageObject",
+                  url: "https://getyardwise.com/favicon-96x96.png",
+                },
+              },
+              datePublished: date,
+              mainEntityOfPage: {
+                "@type": "WebPage",
+                "@id": canonicalUrl,
+              },
+            }),
+          }}
+        />
+      </Head>
+
       <NavBar />
       <NewsHeroBanner title={title} subtitle={summary} />
 

@@ -10,7 +10,7 @@ export default function ArticlesScreen() {
   return (
     <>
       <Head>
-        <title>Yardwise — Articles</title>
+        <title>YardWise — Articles</title>
         <meta
           name="description"
           content="In-depth guides, best practices, and expert insights to help you get the most out of YardWise."

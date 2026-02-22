@@ -61,7 +61,26 @@ export default function Root({ children }: { children: React.ReactNode }) {
           content="https://getyardwise.com/og/yardwise-launch@2.png"
         />
 
-        <meta property="fb:app_id" content="YardWise" />
+        {/* JSON-LD: Organization */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "YardWise",
+              url: "https://getyardwise.com",
+              logo: "https://getyardwise.com/favicon-96x96.png",
+              description:
+                "YardWise helps homeowners understand their soil, grass, and lawn conditions using real environmental data and personalized recommendations.",
+              sameAs: [
+                "https://www.linkedin.com/company/yardwisehq/",
+                "https://www.instagram.com/getyardwise",
+                "https://www.facebook.com/YardWiseHQ",
+              ],
+            }),
+          }}
+        />
 
         {/* ---------------- ANALYTICS GUARD ---------------- */}
         <script
