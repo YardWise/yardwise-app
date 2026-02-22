@@ -259,6 +259,10 @@ export default function PricingPage() {
     <>
       <Head>
         <title>YardWise — Pricing</title>
+        <meta
+          name="description"
+          content="Start free and upgrade when you're ready. YardWise offers a free soil report, a $9 Pro Fix-It Report, and $15/month Pro Guidance for ongoing lawn care."
+        />
       </Head>
 
       <View style={styles.page}>

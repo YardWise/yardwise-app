@@ -51,6 +51,28 @@ export default function HomeScreen() {
     <>
       <Head>
         <title>YardWise — Helping homeowners understand their soil</title>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "YardWise",
+              url: "https://getyardwise.com",
+              description:
+                "YardWise helps homeowners understand their soil, grass, and lawn conditions using real environmental data and personalized recommendations.",
+              potentialAction: {
+                "@type": "SearchAction",
+                target: {
+                  "@type": "EntryPoint",
+                  urlTemplate:
+                    "https://getyardwise.com/recommendation?address={search_term_string}",
+                },
+                "query-input": "required name=search_term_string",
+              },
+            }),
+          }}
+        />
       </Head>
       <View>
         <Screen scrollable={true} style={{ backgroundColor: theme.colors.bg }}>

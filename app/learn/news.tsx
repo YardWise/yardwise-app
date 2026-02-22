@@ -14,7 +14,7 @@ export default function NewsScreen() {
   return (
     <>
       <Head>
-        <title>Yardwise — News</title>
+        <title>YardWise — News</title>
         <meta
           name="description"
           content="Product updates, platform announcements, and important YardWise news."

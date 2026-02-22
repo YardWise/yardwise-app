@@ -1,4 +1,5 @@
 import { Link } from "expo-router";
+import Head from "expo-router/head";
 import React from "react";
 import {
   Image,
@@ -16,6 +17,10 @@ export default function NotFoundScreen() {
 
   return (
     <>
+      <Head>
+        <title>Page Not Found — YardWise</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Head>
       <Screen>
         <View style={[styles.wrapper, { minHeight: height }]}>
           {/* Illustration */}

@@ -11,7 +11,7 @@ export default function AboutScreen() {
   return (
     <>
       <Head>
-        <title>Yardwise - How It Works</title>
+        <title>YardWise — How It Works</title>
         <meta name="description" content="Discover how YardWise uses advanced environmental data to analyze the soil beneath your home and deliver a personalized plan for your best lawn yet." />
       </Head>
       <Screen noPadding>

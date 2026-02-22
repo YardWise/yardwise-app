@@ -1,6 +1,11 @@
 {
   "name": "YardWise",
   "short_name": "YardWise",
+  "description": "Personalized soil and lawn insights powered by real environmental data.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F5EF",
+  "theme_color": "#F7F5EF",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -14,8 +19,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "theme_color": "#F7F5EF",
-  "background_color": "#F7F5EF",
-  "display": "standalone"
+  ]
 }
