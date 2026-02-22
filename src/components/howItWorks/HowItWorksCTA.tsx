@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Button } from "../UI/Button";
 import { Text } from "../UI/Text";
@@ -10,8 +10,11 @@ function handleStartSoilCheck() {
 }
 
 export default function HowItWorksCTA({ onPress }: { onPress?: () => void }) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, isMobile && styles.wrapperMobile]}>
       <Text variant="h2" style={styles.heading}>
         See what your soil supports.
       </Text>
@@ -48,9 +51,14 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.canvasIvory,
   },
 
+  wrapperMobile: {
+    paddingTop: 56,
+    paddingBottom: 72,
+  },
+
   heading: {
     textAlign: "center",
-    marginBottom: theme.spacing.xxl,
+    marginBottom: 16,
     color: theme.colors.textPrimary,
   },
 
