@@ -30,7 +30,7 @@ export default function ValueProps() {
   return (
     <View style={styles.shadowTopWrapper}>
       <View style={styles.shadowBottomWrapper}>
-        <View style={styles.contentWrapper}>
+        <View style={[styles.contentWrapper, isMobile && styles.contentWrapperMobile]}>
           <View
             style={[
               styles.row,
@@ -143,6 +143,10 @@ const styles = StyleSheet.create({
     paddingVertical: 50,
     alignItems: "center",
     backgroundColor: theme.colors.soilDark + "10",
+  },
+
+  contentWrapperMobile: {
+    paddingVertical: 32,
   },
 
   // Desktop / tablet row

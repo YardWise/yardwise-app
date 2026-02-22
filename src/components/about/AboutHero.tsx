@@ -26,7 +26,7 @@ export default function AboutHeader() {
       : null;
 
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, isMobile && styles.sectionMobile]}>
       <View style={styles.container}>
         <View style={[styles.row, isMobile && styles.rowMobile]}>
           {/* LEFT COLUMN */}
@@ -73,7 +73,7 @@ export default function AboutHeader() {
         </View>
 
         {/* SEPARATOR */}
-        <View style={styles.separatorWrapper}>
+        <View style={[styles.separatorWrapper, isMobile && styles.separatorWrapperMobile]}>
           <View style={styles.separator} />
         </View>
       </View>
@@ -86,6 +86,11 @@ const styles = StyleSheet.create({
     paddingBottom: 60,
     backgroundColor: theme.colors.bg,
     width: "100%",
+  },
+
+  sectionMobile: {
+    paddingTop: 88,
+    paddingBottom: 40,
   },
 
   container: {
@@ -157,6 +162,10 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     marginTop: 80,
+  },
+
+  separatorWrapperMobile: {
+    marginTop: 48,
   },
 
   separator: {

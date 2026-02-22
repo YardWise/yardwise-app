@@ -1,46 +1,48 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
 export default function SoilReassuranceSection() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
     <View style={styles.shadowTopWrapper}>
       <View style={styles.shadowBottomWrapper}>
-        <View style={styles.wrapper}>
+        <View style={[styles.wrapper, isMobile && styles.wrapperMobile]}>
 
-          {/* Poetic Statement */}
-          <Text variant="h2" style={styles.heading}>
+          <Text variant="h2" style={[styles.heading, isMobile && styles.headingMobile]}>
             Every yard has a story beneath the surface.
           </Text>
 
           <Text muted style={styles.subheading}>
-            YardWise helps you understand yours with clarity, science, 
+            YardWise helps you understand yours with clarity, science,
             and insights tailored to your land.
           </Text>
 
-          {/* Benefit Row */}
-          <View style={styles.row}>
-
+          <View style={[styles.row, isMobile && styles.rowMobile]}>
             <Benefit
               icon="analytics-outline"
               title="Detailed Soil Profile"
               desc="Understand composition, structure, and key soil traits unique to your yard."
+              isMobile={isMobile}
             />
 
             <Benefit
               icon="leaf-outline"
               title="Personalized Lawn Plan"
-              desc="Get recommendations aligned to your soil’s needs, climate, and growth potential."
+              desc="Get recommendations aligned to your soil's needs, climate, and growth potential."
+              isMobile={isMobile}
             />
 
             <Benefit
               icon="water-outline"
               title="Smart Water Guidance"
               desc="Learn how your soil retains moisture and how to water effectively year-round."
+              isMobile={isMobile}
             />
-
           </View>
 
         </View>
@@ -49,7 +51,24 @@ export default function SoilReassuranceSection() {
   );
 }
 
-function Benefit({ icon, title, desc }) {
+function Benefit({ icon, title, desc, isMobile }) {
+  if (isMobile) {
+    return (
+      <View style={styles.benefitMobile}>
+        <Ionicons
+          name={icon}
+          size={28}
+          color={theme.colors.deepForest}
+          style={styles.benefitMobileIcon}
+        />
+        <View style={styles.benefitMobileText}>
+          <Text variant="h3" style={styles.bTitleMobile}>{title}</Text>
+          <Text muted style={styles.bDescMobile}>{desc}</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.benefit}>
       <Ionicons
@@ -65,7 +84,6 @@ function Benefit({ icon, title, desc }) {
 }
 
 const styles = StyleSheet.create({
-  // Soft upward shadow (matches ValueProps)
   shadowTopWrapper: {
     width: "100%",
     backgroundColor: "transparent",
@@ -76,7 +94,6 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
 
-  // Soft downward shadow bleeding into footer
   shadowBottomWrapper: {
     width: "100%",
     backgroundColor: "transparent",
@@ -96,11 +113,20 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  wrapperMobile: {
+    paddingVertical: 48,
+    paddingHorizontal: 24,
+  },
+
   heading: {
     textAlign: "center",
     marginBottom: 10,
     color: theme.colors.deepForest,
     maxWidth: 500,
+  },
+
+  headingMobile: {
+    fontSize: 24,
   },
 
   subheading: {
@@ -117,10 +143,33 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
 
+  rowMobile: {
+    flexDirection: "column",
+    gap: 24,
+    width: "100%",
+    alignItems: "stretch",
+  },
+
   benefit: {
     width: 240,
     alignItems: "center",
     marginBottom: 30,
+  },
+
+  benefitMobile: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 14,
+  },
+
+  benefitMobileIcon: {
+    marginTop: 2,
+    flexShrink: 0,
+  },
+
+  benefitMobileText: {
+    flex: 1,
   },
 
   bTitle: {
@@ -128,8 +177,16 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
 
+  bTitleMobile: {
+    marginBottom: 4,
+  },
+
   bDesc: {
     textAlign: "center",
+    lineHeight: 20,
+  },
+
+  bDescMobile: {
     lineHeight: 20,
   },
 });

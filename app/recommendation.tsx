@@ -2,6 +2,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import Head from "expo-router/head";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Platform } from "react-native";
 
 import { trackEvent } from "../src/services/analytics";
 import { trackMetaEvent } from "../src/services/analytics/meta";
@@ -135,6 +136,13 @@ export default function RecommendationScreen() {
 
     hasTrackedCompletion.current = true;
   }, [step, data, recommendationId, context]);
+
+  // Scroll to top when results are ready so users see the header, not the footer
+  useEffect(() => {
+    if (step === "results" && Platform.OS === "web") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [step]);
 
   return (
     <>

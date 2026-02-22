@@ -14,9 +14,9 @@ export default function HowItWorksHero() {
   const isMobile = width < 768;
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, isMobile && styles.wrapperMobile]}>
       {/* TITLE */}
-      <View style={styles.headerRow}>
+      <View style={[styles.headerRow, isMobile && styles.headerRowMobile]}>
         <Text variant="h1" style={styles.heading}>
           How YardWise Works
         </Text>
@@ -25,6 +25,7 @@ export default function HowItWorksHero() {
       {/* STEPS */}
       <View style={[styles.stepsRow, isMobile && styles.stepsRowMobile]}>
         <Step
+          step={1}
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-1.transparent.png")}
           title="We Locate Your Soil"
           desc="Enter your address and we match it to nationally maintained soil and environmental datasets."
@@ -33,6 +34,7 @@ export default function HowItWorksHero() {
         />
 
         <Step
+          step={2}
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-2-transparent.png")}
           title="We Analyze the Conditions"
           desc="Texture, drainage, organic matter, and climate are evaluated to understand how your soil behaves."
@@ -41,6 +43,7 @@ export default function HowItWorksHero() {
         />
 
         <Step
+          step={3}
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-3-transparent.png")}
           title="We Factor In Your Goals"
           desc="Tell us your lawn type, priorities, and timeline so recommendations match your intent — not generic advice."
@@ -49,6 +52,7 @@ export default function HowItWorksHero() {
         />
 
         <Step
+          step={4}
           imageSource={require("../../../assets/images/how-it-works/yardwise-owl-hiw-4-transparent.png")}
           title="You Get Soil-Specific Guidance"
           desc="A clear, personalized lawn plan built around your exact soil and goals."
@@ -64,6 +68,7 @@ export default function HowItWorksHero() {
 ─────────────────────────────────────────────── */
 
 type StepProps = {
+  step: number;
   imageSource: number;
   title: string;
   desc: string;
@@ -71,10 +76,30 @@ type StepProps = {
   showArrow?: boolean;
 };
 
-function Step({ imageSource, title, desc, isMobile, showArrow }: StepProps) {
+function Step({ step, imageSource, title, desc, isMobile, showArrow }: StepProps) {
+  if (isMobile) {
+    return (
+      <View style={styles.mobileStep}>
+        {/* Number badge + connecting line */}
+        <View style={styles.mobileStepLeft}>
+          <View style={styles.stepBadge}>
+            <Text style={styles.stepBadgeText}>{step}</Text>
+          </View>
+          {showArrow && <View style={styles.stepConnector} />}
+        </View>
+
+        {/* Content */}
+        <View style={styles.mobileStepContent}>
+          <Text variant="h3" style={styles.mobileStepTitle}>{title}</Text>
+          <Text style={styles.mobileStepDesc}>{desc}</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
-    <View style={[styles.stepWrapper, isMobile && { paddingTop: 16 }]}>
-      <View style={[styles.step, isMobile && styles.stepMobile]}>
+    <View style={styles.stepWrapper}>
+      <View style={styles.step}>
         <View style={styles.imageWrapper}>
           <Image
             source={imageSource}
@@ -91,7 +116,7 @@ function Step({ imageSource, title, desc, isMobile, showArrow }: StepProps) {
       </View>
 
       {/* Decorative arrow (desktop only) */}
-      {!isMobile && showArrow && <FlowArrow />}
+      {showArrow && <FlowArrow />}
     </View>
   );
 }
@@ -110,9 +135,18 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
 
+  wrapperMobile: {
+    paddingTop: 88,
+    paddingBottom: 48,
+  },
+
   headerRow: {
     alignItems: "center",
     marginBottom: 64,
+  },
+
+  headerRowMobile: {
+    marginBottom: 36,
   },
 
   heading: {
@@ -120,7 +154,7 @@ const styles = StyleSheet.create({
     color: theme.colors.textPrimary,
   },
 
-  /* Desktop row */
+  /* ── Desktop row ── */
   stepsRow: {
     width: "100%",
     maxWidth: 1100,
@@ -130,14 +164,15 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
   },
 
-  /* Mobile stack */
   stepsRowMobile: {
     flexDirection: "column",
-    alignItems: "center",
-    gap: 48,
+    alignItems: "stretch",
+    maxWidth: 480,
+    alignSelf: "center",
+    width: "100%",
   },
 
-  /* Step wrapper anchors arrow */
+  /* Desktop step wrapper anchors arrow */
   stepWrapper: {
     position: "relative",
   },
@@ -145,11 +180,6 @@ const styles = StyleSheet.create({
   step: {
     width: 200,
     alignItems: "center",
-  },
-
-  stepMobile: {
-    width: "100%",
-    maxWidth: 360,
   },
 
   imageWrapper: {
@@ -177,5 +207,61 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     color: theme.colors.textSecondary,
     textAlign: "center",
+  },
+
+  /* ── Mobile step row layout ── */
+  mobileStep: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    paddingHorizontal: 4,
+  },
+
+  mobileStepLeft: {
+    alignItems: "center",
+    marginRight: 16,
+    width: 36,
+  },
+
+  stepBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: theme.colors.deepForest,
+    alignItems: "center",
+    justifyContent: "center",
+    flexShrink: 0,
+  },
+
+  stepBadgeText: {
+    color: "#fff",
+    fontWeight: "700",
+    fontSize: 15,
+  },
+
+  stepConnector: {
+    width: 2,
+    flex: 1,
+    minHeight: 32,
+    backgroundColor: theme.colors.deepForest,
+    opacity: 0.2,
+    marginTop: 6,
+    marginBottom: 6,
+  },
+
+  mobileStepContent: {
+    flex: 1,
+    paddingBottom: 32,
+  },
+
+  mobileStepTitle: {
+    color: theme.colors.textPrimary,
+    marginBottom: 6,
+    marginTop: 4,
+  },
+
+  mobileStepDesc: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: theme.colors.textSecondary,
   },
 });

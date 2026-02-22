@@ -7,14 +7,14 @@ export function HowItWorks() {
   const isMobile = width < 900;
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, { paddingVertical: isMobile ? 30 : 80 }]}>
       {/* SECTION LABEL */}
       {/* <Text variant="caption" muted style={styles.sectionLabel}>
         01 — HOW IT WORKS
       </Text> */}
 
       {/* TITLE */}
-      <Text variant="h2" style={styles.title}>
+      <Text variant="h2" style={[styles.title, isMobile && { textAlign: "center" }]}>
         A simple four-step process to understand your soil.
       </Text>
 
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 1200,
     alignSelf: "center",
-    paddingVertical: 80,
+    // paddingVertical handled inline for mobile responsiveness
     paddingHorizontal: theme.spacing.xl,
     position: "relative",
     zIndex: "1",

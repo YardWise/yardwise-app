@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useRef, useMemo, useState } from "react";
 import {
+  Animated,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -15,6 +16,70 @@ import NutrientsTab from "./tabs/NutrientsTab";
 import OverviewTab from "./tabs/OverviewTab";
 import SoilHealthTab from "./tabs/SoilHealthTab";
 import WateringTab from "./tabs/WateringTab";
+
+function TabPill({
+  label,
+  isActive,
+  onPress,
+  desktop = false,
+}: {
+  label: string;
+  isActive: boolean;
+  onPress: () => void;
+  desktop?: boolean;
+}) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const [hovered, setHovered] = useState(false);
+
+  const handlePressIn = () => {
+    Animated.spring(scale, {
+      toValue: 0.93,
+      useNativeDriver: true,
+      speed: 60,
+      bounciness: 0,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scale, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 24,
+      bounciness: 5,
+    }).start();
+  };
+
+  return (
+    <Pressable
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: isActive }}
+    >
+      <Animated.View
+        style={[
+          desktop ? styles.desktopTab : styles.mobileTab,
+          isActive && (desktop ? styles.desktopTabActive : styles.mobileTabActive),
+          desktop && hovered && !isActive && styles.desktopTabHovered,
+          { transform: [{ scale }] },
+        ]}
+      >
+        <Text
+          style={[
+            desktop ? styles.desktopTabText : styles.mobileTabText,
+            isActive && (desktop ? styles.desktopTabTextActive : styles.mobileTabTextActive),
+            desktop && hovered && !isActive && styles.desktopTabTextHovered,
+          ]}
+        >
+          {label}
+        </Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
 
 export default function RecommendationTabs({ data }) {
   const { width } = useWindowDimensions();
@@ -64,69 +129,35 @@ export default function RecommendationTabs({ data }) {
     <View style={styles.wrapper}>
       {/* MOBILE TAB BAR */}
       {isMobile && (
-        <View style={styles.mobileTabsWrapper}>
-          <View style={styles.swipeHintRow}>
-            <Text style={styles.swipeHintText}>‹ Swipe tabs ›</Text>
-          </View>
-
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.mobileTabRow}
-          >
-            {tabs.map((tab) => {
-              const isActive = tab.key === activeTab.key;
-
-              return (
-                <Pressable
-                  key={tab.key}
-                  onPress={() => setActive(tab.key)}
-                  style={[
-                    styles.mobileTab,
-                    isActive && styles.mobileTabActive,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.mobileTabText,
-                      isActive && styles.mobileTabTextActive,
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </ScrollView>
-        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.mobileTabRow}
+        >
+          {tabs.map((tab) => (
+            <TabPill
+              key={tab.key}
+              label={tab.label}
+              isActive={tab.key === activeTab.key}
+              onPress={() => setActive(tab.key)}
+            />
+          ))}
+        </ScrollView>
       )}
 
       <View style={[styles.body, isMobile && styles.bodyMobile]}>
         {/* DESKTOP LEFT NAV */}
         {!isMobile && (
           <View style={styles.tabColumn}>
-            {tabs.map((tab) => {
-              const isActive = activeTab.key === tab.key;
-
-              return (
-                <Pressable
-                  key={tab.key}
-                  onPress={() => setActive(tab.key)}
-                  style={[styles.tabButton, isActive && styles.activeTabButton]}
-                >
-                  {isActive && <View style={styles.activeIndicator} />}
-
-                  <Text
-                    style={[
-                      styles.tabText,
-                      isActive ? styles.activeTabText : styles.inactiveTabText,
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
+            {tabs.map((tab) => (
+              <TabPill
+                key={tab.key}
+                label={tab.label}
+                isActive={tab.key === activeTab.key}
+                onPress={() => setActive(tab.key)}
+                desktop
+              />
+            ))}
           </View>
         )}
 
@@ -160,82 +191,84 @@ const styles = StyleSheet.create({
 
   /* Desktop nav */
   tabColumn: {
-    width: 180,
+    width: 170,
     paddingTop: theme.spacing.lg,
     paddingRight: theme.spacing.lg,
+    gap: 10,
   },
 
-  tabButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: theme.spacing.sm,
+  desktopTab: {
+    width: "100%",
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    backgroundColor: theme.colors.canvasIvory,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    minHeight: 44,
+    justifyContent: "center",
   },
 
-  tabText: {
-    fontSize: theme.typography.body.fontSize,
+  desktopTabActive: {
+    backgroundColor: theme.colors.deepForest,
+    borderColor: theme.colors.deepForest,
   },
 
-  activeTabText: {
-    color: theme.colors.textPrimary,
+  desktopTabText: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
+    fontWeight: "500",
+  },
+
+  desktopTabTextActive: {
+    color: "#fff",
     fontWeight: "600",
   },
 
-  inactiveTabText: {
-    color: theme.colors.textSecondary,
+  desktopTabHovered: {
+    backgroundColor: theme.colors.deepForest + "0D",
+    borderColor: theme.colors.deepForest,
   },
 
-  activeIndicator: {
-    width: 3,
-    height: "100%",
-    backgroundColor: theme.colors.moss,
-    borderRadius: 2,
-    marginRight: theme.spacing.sm,
+  desktopTabTextHovered: {
+    color: theme.colors.deepForest,
+    fontWeight: "600",
   },
-
-  activeTabButton: {},
 
   /* Mobile tabs */
-  mobileTabsWrapper: {
-    position: "relative",
-  },
-
   mobileTabRow: {
     paddingHorizontal: 16,
-    paddingBottom: 12,
+    paddingTop: 4,
+    paddingBottom: 14,
     gap: 8,
   },
 
   mobileTab: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     borderRadius: 999,
     backgroundColor: theme.colors.canvasIvory,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    minHeight: 40,
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   mobileTabActive: {
     backgroundColor: theme.colors.deepForest,
+    borderColor: theme.colors.deepForest,
   },
 
   mobileTabText: {
     fontSize: 14,
     color: theme.colors.textSecondary,
+    lineHeight: 18,
   },
 
   mobileTabTextActive: {
     color: "#fff",
     fontWeight: "600",
-  },
-
-  swipeHintText: {
-    fontSize: 12,
-    color: theme.colors.textSecondary,
-    opacity: 0.75,
-    letterSpacing: 0.3,
-  },
-
-  swipeHintRow: {
-    alignItems: "center",
-    marginBottom: 6,
   },
 
   /* Content */

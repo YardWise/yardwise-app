@@ -6,27 +6,31 @@ import { Text } from "../UI/Text";
 
 export default function DataTransparencySection() {
   const { width } = useWindowDimensions();
-
   const isTablet = width <= 1100 && width > 700;
   const isMobile = width <= 700;
 
   return (
-    <View style={styles.wrapper}>
+    <View style={[styles.wrapper, isMobile && styles.wrapperMobile]}>
       {/* Headline */}
       <Text variant="h2" style={styles.heading}>
         Built on real data. Not guesswork.
       </Text>
 
       {/* Body */}
-      <Text style={styles.body}>
-        YardWise doesn’t rely on assumptions or generic advice. {"\n"}
+      <Text style={[styles.body, isMobile && styles.bodyMobile]}>
+        YardWise doesn't rely on assumptions or generic advice. {"\n"}
         Every recommendation begins with publicly available soil, land, and
         environmental data tied directly to your address. These are the same
         kinds of records used by universities and public agencies.
       </Text>
 
       {/* Pillars Section */}
-      <View id="data" style={styles.dataSection}>
+      <View
+        style={[
+          styles.dataSection,
+          isMobile && styles.dataSectionMobile,
+        ]}
+      >
         <View style={styles.pillarsContainer}>
           <View
             style={[
@@ -38,6 +42,7 @@ export default function DataTransparencySection() {
             <Pillar
               title="Data Sources"
               type="positive"
+              isMobile={isMobile}
               items={[
                 "USDA SSURGO soil survey data",
                 "USDA pedon and soil characterization datasets",
@@ -48,8 +53,9 @@ export default function DataTransparencySection() {
             />
 
             <Pillar
-              title="How it’s used"
+              title="How it's used"
               type="process"
+              isMobile={isMobile}
               items={[
                 "Your address is matched to the soil beneath it",
                 "Soil characteristics are evaluated in context",
@@ -58,8 +64,9 @@ export default function DataTransparencySection() {
             />
 
             <Pillar
-              title="What it’s not"
+              title="What it's not"
               type="negative"
+              isMobile={isMobile}
               items={[
                 "No soil test kits",
                 "No product upsells",
@@ -71,13 +78,13 @@ export default function DataTransparencySection() {
       </View>
 
       {/* Closing */}
-      <Text style={styles.closing}>
+      <Text style={[styles.closing, isMobile && styles.closingMobile]}>
         We focus on helping you understand your lawn so you can make informed
         decisions with confidence.
       </Text>
 
       {/* Minimal separator */}
-      <View style={styles.separatorWrapper}>
+      <View style={[styles.separatorWrapper, isMobile && styles.separatorWrapperMobile]}>
         <View style={styles.separator} />
       </View>
     </View>
@@ -92,10 +99,12 @@ function Pillar({
   title,
   items,
   type,
+  isMobile,
 }: {
   title: string;
   items: string[];
   type: "positive" | "negative" | "process";
+  isMobile: boolean;
 }) {
   const getIcon = () => {
     if (type === "positive") return "check-circle-outline";
@@ -110,7 +119,7 @@ function Pillar({
   };
 
   return (
-    <View style={styles.pillar}>
+    <View style={[styles.pillar, isMobile && styles.pillarMobile]}>
       <Text variant="h3" style={styles.pillarTitle}>
         {title}
       </Text>
@@ -144,6 +153,10 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.canvasIvory,
   },
 
+  wrapperMobile: {
+    paddingTop: 56,
+  },
+
   heading: {
     textAlign: "center",
     marginBottom: 28,
@@ -159,6 +172,10 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 
+  bodyMobile: {
+    marginBottom: 36,
+  },
+
   dataSection: {
     backgroundColor: theme.colors.deepForest,
     paddingVertical: 70,
@@ -169,6 +186,12 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 1100,
     alignSelf: "center",
+  },
+
+  dataSectionMobile: {
+    paddingVertical: 36,
+    paddingHorizontal: 20,
+    borderRadius: 12,
   },
 
   pillarsContainer: {
@@ -186,20 +209,24 @@ const styles = StyleSheet.create({
     gap: 80,
   },
 
-  /* TABLET: two columns, left aligned */
+  /* TABLET */
   pillarsRowTablet: {
     justifyContent: "flex-start",
     gap: 60,
   },
 
-  /* MOBILE: single column */
+  /* MOBILE */
   pillarsRowMobile: {
     flexDirection: "column",
-    gap: 50,
+    gap: 36,
   },
 
   pillar: {
     width: 280,
+  },
+
+  pillarMobile: {
+    width: "100%",
   },
 
   pillarTitle: {
@@ -241,10 +268,18 @@ const styles = StyleSheet.create({
     color: theme.colors.textSecondary,
   },
 
+  closingMobile: {
+    marginTop: 36,
+  },
+
   separatorWrapper: {
     width: "100%",
     alignItems: "center",
     marginTop: 80,
+  },
+
+  separatorWrapperMobile: {
+    marginTop: 48,
   },
 
   separator: {

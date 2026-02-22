@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -45,8 +45,11 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 export default function FAQSection() {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
-    <View style={styles.section}>
+    <View style={[styles.section, isMobile && styles.sectionMobile]}>
       <View style={styles.inner}>
         <Text variant="h2" style={styles.heading}>
           Common questions
@@ -66,6 +69,10 @@ const styles = StyleSheet.create({
     paddingVertical: 80,
     paddingHorizontal: theme.spacing.xl,
     backgroundColor: theme.colors.bg,
+  },
+  sectionMobile: {
+    paddingVertical: 56,
+    paddingHorizontal: theme.spacing.lg,
   },
   inner: {
     maxWidth: 680,
