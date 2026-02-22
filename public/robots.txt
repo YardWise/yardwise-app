@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://api.getyardwise.com/v1/sitemap.xml
+Disallow: /(protected)/
+Disallow: /account
+Disallow: /auth/
+Disallow: /buy/
+
+Sitemap: https://getyardwise.com/sitemap.xml
