@@ -62,7 +62,7 @@ export default function HeroSection({
     <View
       style={{
         width: "100%",
-        paddingTop: isMobile ? 90 : 120,
+        paddingTop: isMobile ? 140 : 120,
         paddingBottom: 32,
         paddingHorizontal: 24,
         position: "relative",
@@ -209,46 +209,46 @@ export default function HeroSection({
           </Text>
         </View>
 
-        {/* ── RIGHT COLUMN — OWL / VIDEO ────────────────────────── */}
-        {/* ~17% smaller than original (500 → 420, video 480 → 400, image 320 → 270) */}
-        <View
-          style={{
-            flex: 1,
-            width: "100%",
-            maxWidth: isMobile ? 300 : 420,
-            alignItems: "center",
-            position: "relative",
-            zIndex: isMobile ? -1 : 0,
-            pointerEvents: "none",
-            justifyContent: isMobile ? "flex-end" : "center",
-          }}
-        >
-          {ready && Platform.OS === "web" ? (
-            <video
-              loop
-              muted
-              playsInline
-              autoPlay
-              preload="auto"
-              style={{ width: "100%", maxWidth: 400, borderRadius: 16 }}
-            >
-              <source
-                src="/animations/landing/yardwise-owl-looped.mp4"
-                type="video/mp4"
+        {/* ── RIGHT COLUMN — OWL / VIDEO (desktop only) ─────────── */}
+        {!isMobile && (
+          <View
+            style={{
+              flex: 1,
+              width: "100%",
+              maxWidth: 420,
+              alignItems: "center",
+              position: "relative",
+              pointerEvents: "none",
+              justifyContent: "center",
+            }}
+          >
+            {ready && Platform.OS === "web" ? (
+              <video
+                loop
+                muted
+                playsInline
+                autoPlay
+                preload="auto"
+                style={{ width: "100%", maxWidth: 400, borderRadius: 16 }}
+              >
+                <source
+                  src="/animations/landing/yardwise-owl-looped.mp4"
+                  type="video/mp4"
+                />
+              </video>
+            ) : (
+              <Image
+                source={require("../../../assets/images/landing/yardwise-owl-hp-search.png")}
+                style={{
+                  width: "100%",
+                  maxWidth: 270,
+                  height: 270,
+                  resizeMode: "contain",
+                }}
               />
-            </video>
-          ) : (
-            <Image
-              source={require("../../../assets/images/landing/yardwise-owl-hp-search.png")}
-              style={{
-                width: "100%",
-                maxWidth: 270,
-                height: 270,
-                resizeMode: "contain",
-              }}
-            />
-          )}
-        </View>
+            )}
+          </View>
+        )}
       </View>
 
       {/* SEPARATOR */}
@@ -256,7 +256,7 @@ export default function HeroSection({
         style={{
           width: "100%",
           alignItems: "center",
-          marginTop: isMobile ? 48 : 80,
+          marginTop: isMobile ? 50 : 80,
         }}
       >
         <View
