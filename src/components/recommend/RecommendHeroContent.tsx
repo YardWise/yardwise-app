@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import React, { useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { theme } from "../../theme";
 import { AddressAutoComplete } from "../../types/address/AddressAutoComplete";
 import { Button } from "../UI/Button";
@@ -19,11 +19,10 @@ interface Props {
 
 export default function RecommendHeroContent({ copy }: Props) {
   const router = useRouter();
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
 
-  // Local state – this component owns the flow
   const [address, setAddress] = useState("");
-
-  // Ref used only for the CTA button
   const autocompleteRef = useRef<{ getValue: () => string } | null>(null);
 
   const onSubmit = (manualAddress?: string) => {
@@ -44,13 +43,15 @@ export default function RecommendHeroContent({ copy }: Props) {
 
   return (
     <View style={styles.container}>
-      <Text variant="h1" style={styles.heading}>
+      <Text variant="h1" style={[styles.heading, isMobile && styles.headingMobile]}>
         {copy.heading}
       </Text>
 
-      <Text style={styles.subtext}>{copy.subtext}</Text>
+      <Text style={[styles.subtext, isMobile && styles.subtextMobile]}>
+        {copy.subtext}
+      </Text>
 
-      <View style={styles.inputRow}>
+      <View style={[styles.inputBlock, isMobile && styles.inputBlockMobile]}>
         <AddressAutoComplete
           ref={autocompleteRef}
           address={address}
@@ -70,6 +71,10 @@ export default function RecommendHeroContent({ copy }: Props) {
           }}
         />
       </View>
+
+      <Text style={styles.trustLine}>
+        Free · No account needed · Results in seconds
+      </Text>
     </View>
   );
 }
@@ -80,18 +85,48 @@ const styles = StyleSheet.create({
     position: "relative",
     zIndex: 1,
   },
+
   heading: {
-    marginBottom: 8,
+    marginBottom: 12,
   },
+
+  headingMobile: {
+    fontSize: 26,
+    lineHeight: 34,
+  },
+
   subtext: {
     marginBottom: 28,
-    fontSize: 16,
+    fontSize: 17,
+    lineHeight: 26,
     color: theme.colors.textSecondary,
   },
-  inputRow: {
+
+  subtextMobile: {
+    fontSize: 15,
+    lineHeight: 23,
+    marginBottom: 24,
+  },
+
+  /* Desktop: input + button side by side */
+  inputBlock: {
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
     flexWrap: "wrap",
+  },
+
+  /* Mobile: stacked full-width column */
+  inputBlockMobile: {
+    flexDirection: "column",
+    alignItems: "stretch",
+    gap: 10,
+  },
+
+  trustLine: {
+    marginTop: 12,
+    fontSize: 13,
+    color: theme.colors.muted,
+    opacity: 0.85,
   },
 });

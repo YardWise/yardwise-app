@@ -1,4 +1,4 @@
-import { ImageBackground, StyleSheet, View } from "react-native";
+import { ImageBackground, StyleSheet, useWindowDimensions, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -8,6 +8,9 @@ interface Props {
 }
 
 export default function ArticleHeroBanner({ title, subtitle }: Props) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
     <View style={styles.wrapper}>
       <ImageBackground
@@ -17,8 +20,11 @@ export default function ArticleHeroBanner({ title, subtitle }: Props) {
       >
         <View style={styles.gradient} />
 
-        <View style={styles.overlay}>
-          <Text variant="h1" style={styles.title}>
+        <View style={[styles.overlay, { paddingTop: isMobile ? 88 : 160 }]}>
+          <Text
+            variant="h1"
+            style={[styles.title, isMobile && styles.titleMobile]}
+          >
             {title}
           </Text>
 
@@ -36,6 +42,7 @@ export default function ArticleHeroBanner({ title, subtitle }: Props) {
 const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
+    overflow: "hidden",
   },
   background: {
     width: "100%",
@@ -47,11 +54,10 @@ const styles = StyleSheet.create({
   },
   overlay: {
     paddingHorizontal: 24,
-    paddingVertical: 48,
+    paddingBottom: 48,
     maxWidth: 1100,
     alignSelf: "center",
     width: "100%",
-    paddingTop: 230,
   },
   gradient: {
     ...StyleSheet.absoluteFillObject,
@@ -59,6 +65,11 @@ const styles = StyleSheet.create({
   },
   title: {
     color: theme.colors.deepForest,
+    flexShrink: 1,
+  },
+  titleMobile: {
+    fontSize: 24,
+    lineHeight: 32,
   },
   subtitle: {
     marginTop: 12,

@@ -1,6 +1,6 @@
 // src/components/news/NewsHeroBanner.tsx
 
-import { ImageBackground, StyleSheet, View } from "react-native";
+import { ImageBackground, StyleSheet, useWindowDimensions, View } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
 
@@ -10,6 +10,9 @@ interface Props {
 }
 
 export default function NewsHeroBanner({ title, subtitle }: Props) {
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
+
   return (
     <View style={styles.wrapper}>
       <ImageBackground
@@ -19,8 +22,11 @@ export default function NewsHeroBanner({ title, subtitle }: Props) {
       >
         <View style={styles.gradient} />
 
-        <View style={styles.overlay}>
-          <Text variant="h1" style={styles.title}>
+        <View style={[styles.overlay, { paddingTop: isMobile ? 88 : 160 }]}>
+          <Text
+            variant="h1"
+            style={[styles.title, isMobile && styles.titleMobile]}
+          >
             {title}
           </Text>
 
@@ -38,6 +44,7 @@ export default function NewsHeroBanner({ title, subtitle }: Props) {
 const styles = StyleSheet.create({
   wrapper: {
     width: "100%",
+    overflow: "hidden",
   },
 
   background: {
@@ -51,11 +58,10 @@ const styles = StyleSheet.create({
 
   overlay: {
     paddingHorizontal: 24,
-    paddingVertical: 48,
+    paddingBottom: 48,
     maxWidth: 1100,
     alignSelf: "center",
     width: "100%",
-    paddingTop: 230,
   },
 
   gradient: {
@@ -63,17 +69,14 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.3)",
   },
 
-  content: {
-    position: "relative",
-    paddingHorizontal: 24,
-    paddingVertical: 48,
-    maxWidth: 1100,
-    alignSelf: "center",
-    width: "100%",
-  },
-
   title: {
     color: theme.colors.deepForest,
+    flexShrink: 1,
+  },
+
+  titleMobile: {
+    fontSize: 24,
+    lineHeight: 32,
   },
 
   subtitle: {
