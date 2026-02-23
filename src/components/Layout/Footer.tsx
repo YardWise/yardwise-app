@@ -62,6 +62,7 @@ export default function Footer() {
           {/* PRODUCT */}
           <View style={styles.column}>
             <Text style={styles.columnTitle}>Product</Text>
+            <FooterLink label="Soil Score" href="/soil-score" />
             <FooterLink label="How It Works" href="/how-it-works" />
             <FooterLink label="Pricing" href="/pricing" />
             <FooterLink label="FAQ" href="/faqs" />
