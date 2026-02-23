@@ -5,13 +5,51 @@ import {
   Image,
   Linking,
   Platform,
+  Pressable,
   StyleSheet,
-  TouchableOpacity,
   useWindowDimensions,
   View,
 } from "react-native";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
+
+/* ───────────────────────────────────────────────
+   Data
+─────────────────────────────────────────────── */
+
+const SECTIONS: { title: string; links: { label: string; href: Href }[] }[] = [
+  {
+    title: "Platform",
+    links: [
+      { label: "Soil Score", href: "/soil-score" },
+      { label: "Pricing", href: "/pricing" },
+    ],
+  },
+  {
+    title: "Learn",
+    links: [
+      { label: "How It Works", href: "/how-it-works" },
+      { label: "FAQ", href: "/faqs" },
+      { label: "Articles", href: "/learn/articles" },
+      { label: "News", href: "/learn/news" },
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Contact", href: "/contact" },
+      { label: "Careers", href: "/careers" },
+    ],
+  },
+  {
+    title: "Legal",
+    links: [
+      { label: "Privacy Policy", href: "/privacy-policy" },
+      { label: "Terms", href: "/terms-of-service" },
+    ],
+  },
+];
 
 /* ───────────────────────────────────────────────
    Component
@@ -20,6 +58,7 @@ import { Text } from "../UI/Text";
 export default function Footer() {
   const { width } = useWindowDimensions();
   const isDesktop = width >= 900;
+  const isTablet = width >= 600 && width < 900;
 
   return (
     <View style={styles.shadowTopWrapper}>
@@ -32,7 +71,12 @@ export default function Footer() {
           ]}
         >
           {/* BRAND */}
-          <View style={[styles.column, styles.brandColumn]}>
+          <View
+            style={[
+              styles.brandColumn,
+              isTablet && styles.brandTablet,
+            ]}
+          >
             <Image
               source={require("../../../assets/images/layout/YardWise-logo-inverse.png")}
               style={styles.logoImage}
@@ -59,28 +103,29 @@ export default function Footer() {
             </View>
           </View>
 
-          {/* PRODUCT */}
-          <View style={styles.column}>
-            <Text style={styles.columnTitle}>Product</Text>
-            <FooterLink label="Soil Score" href="/soil-score" />
-            <FooterLink label="How It Works" href="/how-it-works" />
-            <FooterLink label="Pricing" href="/pricing" />
-            <FooterLink label="FAQ" href="/faqs" />
-          </View>
-
-          {/* COMPANY */}
-          <View style={styles.column}>
-            <Text style={styles.columnTitle}>Company</Text>
-            <FooterLink label="About" href="/about" />
-            <FooterLink label="Contact" href="/contact" />
-            <FooterLink label="Careers" href="/careers" />
-          </View>
-
-          {/* LEGAL */}
-          <View style={styles.column}>
-            <Text style={styles.columnTitle}>Legal</Text>
-            <FooterLink label="Privacy Policy" href="/privacy-policy" />
-            <FooterLink label="Terms of Service" href="/terms-of-service" />
+          {/* LINK SECTIONS */}
+          <View
+            style={[
+              styles.sectionsContainer,
+              isDesktop && styles.sectionsDesktop,
+              isTablet && styles.sectionsTablet,
+            ]}
+          >
+            {SECTIONS.map((section) => (
+              <View
+                key={section.title}
+                style={[styles.column, isTablet && styles.columnTablet]}
+              >
+                <Text style={styles.columnTitle}>{section.title}</Text>
+                {section.links.map((link) => (
+                  <FooterLink
+                    key={link.label}
+                    label={link.label}
+                    href={link.href}
+                  />
+                ))}
+              </View>
+            ))}
           </View>
         </View>
       </View>
@@ -97,14 +142,6 @@ export default function Footer() {
           <Text style={styles.legalText}>
             © {new Date().getFullYear()} YardWise. All rights reserved.
           </Text>
-
-          <View style={styles.legalLinks}>
-            <FooterLinkSmall label="Privacy Policy" href="/privacy-policy" />
-            <FooterLinkSmall
-              label="Terms of Service"
-              href="/terms-of-service"
-            />
-          </View>
         </View>
       </View>
     </View>
@@ -117,17 +154,27 @@ export default function Footer() {
 
 function FooterLink({ label, href }: { label: string; href: Href }) {
   return (
-    <TouchableOpacity onPress={() => router.push(href)}>
-      <Text style={styles.link}>{label}</Text>
-    </TouchableOpacity>
+    <Pressable onPress={() => router.push(href)} style={styles.linkPressable}>
+      {(state) => (
+        <Text style={[styles.link, (state as any).hovered && styles.linkHovered]}>
+          {label}
+        </Text>
+      )}
+    </Pressable>
   );
 }
 
 function FooterLinkSmall({ label, href }: { label: string; href: Href }) {
   return (
-    <TouchableOpacity onPress={() => router.push(href)}>
-      <Text style={styles.legalLink}>{label}</Text>
-    </TouchableOpacity>
+    <Pressable onPress={() => router.push(href)}>
+      {(state) => (
+        <Text
+          style={[styles.legalLink, (state as any).hovered && styles.legalLinkHovered]}
+        >
+          {label}
+        </Text>
+      )}
+    </Pressable>
   );
 }
 
@@ -147,15 +194,22 @@ function SocialIcon({
   }
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={handlePress}
       style={styles.socialIcon}
       accessibilityRole="link"
       accessibilityLabel={name}
       hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
     >
-      <Ionicons name={name} size={22} color="white" style={{ opacity: 0.85 }} />
-    </TouchableOpacity>
+      {(state) => (
+        <Ionicons
+          name={name}
+          size={22}
+          color="white"
+          style={{ opacity: (state as any).hovered ? 1 : 0.75 }}
+        />
+      )}
+    </Pressable>
   );
 }
 
@@ -175,7 +229,7 @@ const styles = StyleSheet.create({
 
   footer: {
     width: "100%",
-    paddingVertical: 60,
+    paddingVertical: 64,
     backgroundColor: theme.colors.deepForest,
   },
 
@@ -186,55 +240,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: 30,
   },
 
+  /* Desktop: brand left, columns right in one row */
   innerDesktop: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "flex-start",
+    gap: 48,
   },
 
+  /* Mobile + tablet: brand stacked on top */
   innerMobile: {
     flexDirection: "column",
-    gap: 36,
+    gap: 40,
   },
 
-  column: {
-    alignItems: "flex-start",
-  },
-
+  /* ── Brand ── */
   brandColumn: {
-    maxWidth: 300,
+    alignItems: "flex-start",
+    maxWidth: 280,
   },
 
-  /* Stronger column titles */
-  columnTitle: {
-    fontSize: 16,
-    // fontFamily: "Avenir-Demi",
-    color: "white",
-    marginBottom: 12,
-    letterSpacing: 0.3,
-    fontWeight: "600",
-  },
-
-  link: {
-    color: "white",
-    opacity: 0.85,
-    fontSize: 15,
-    marginBottom: 8,
-  },
-
-  tagline: {
-    fontSize: 16,
-    color: "white",
-    opacity: 0.7,
-    maxWidth: 260,
-    lineHeight: 20,
-    marginBottom: 8,
+  brandTablet: {
+    maxWidth: "100%",
+    width: "100%",
   },
 
   logoImage: {
     width: 125,
     height: 125,
     marginBottom: 16,
+  },
+
+  tagline: {
+    fontSize: 15,
+    color: "white",
+    opacity: 0.7,
+    maxWidth: 240,
+    lineHeight: 22,
+    marginBottom: 8,
   },
 
   socialRow: {
@@ -244,19 +286,74 @@ const styles = StyleSheet.create({
   },
 
   socialIcon: {
-    opacity: 0.85,
     width: 44,
     height: 44,
     alignItems: "center",
     justifyContent: "center",
   },
 
-  /* LEGAL BAR */
+  /* ── Link sections container ── */
+  sectionsContainer: {
+    /* Mobile default: vertical stack */
+    flexDirection: "column",
+    gap: 32,
+  },
+
+  sectionsDesktop: {
+    flex: 1,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+  },
+
+  sectionsTablet: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 32,
+  },
+
+  /* ── Individual column ── */
+  column: {
+    alignItems: "flex-start",
+  },
+
+  /* Tablet: 2 columns per row (~45% each) */
+  columnTablet: {
+    width: "45%",
+  },
+
+  columnTitle: {
+    fontSize: 13,
+    fontWeight: "700",
+    color: "white",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    marginBottom: 14,
+    opacity: 0.55,
+  },
+
+  /* ── Links ── */
+  linkPressable: {
+    marginBottom: 10,
+  },
+
+  link: {
+    color: "white",
+    opacity: 0.85,
+    fontSize: 15,
+  },
+
+  linkHovered: {
+    opacity: 1,
+    textDecorationLine: "underline",
+  },
+
+  /* ── Legal bar ── */
   legalBar: {
     width: "100%",
     backgroundColor: theme.colors.deepForest,
     borderTopWidth: 1,
-    borderTopColor: "rgba(255,255,255,0.15)",
+    borderTopColor: "rgba(255,255,255,0.12)",
     paddingVertical: 14,
   },
 
@@ -274,7 +371,7 @@ const styles = StyleSheet.create({
 
   legalText: {
     color: "white",
-    opacity: 0.6,
+    opacity: 0.5,
     fontSize: 12,
   },
 
@@ -285,7 +382,12 @@ const styles = StyleSheet.create({
 
   legalLink: {
     color: "white",
-    opacity: 0.7,
+    opacity: 0.6,
     fontSize: 12,
+  },
+
+  legalLinkHovered: {
+    opacity: 1,
+    textDecorationLine: "underline",
   },
 });
