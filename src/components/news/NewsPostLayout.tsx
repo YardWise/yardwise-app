@@ -1,6 +1,6 @@
 import { router, usePathname } from "expo-router";
 import Head from "expo-router/head";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { theme } from "../../theme";
 import Footer from "../Layout/Footer";
@@ -34,6 +34,8 @@ export default function NewsPostLayout({
   content,
 }: Props) {
   const pathname = usePathname();
+  const { width } = useWindowDimensions();
+  const isMobile = width < 768;
   const canonicalUrl = `https://getyardwise.com${pathname}`;
   const metaDescription = summary || title;
 
@@ -98,10 +100,13 @@ export default function NewsPostLayout({
 
       <Screen>
         <ScrollView
-          contentContainerStyle={styles.content}
+          contentContainerStyle={[
+            styles.content,
+            isMobile && styles.contentMobile,
+          ]}
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.article}>
+          <View style={[styles.article, isMobile && styles.articleMobile]}>
             <View style={styles.body}>
               {content.map((line, i) => {
                 if (line.startsWith("- ")) {
@@ -117,14 +122,24 @@ export default function NewsPostLayout({
 
                 if (isSectionTitle(line)) {
                   return (
-                    <Text key={i} style={styles.sectionTitle}>
+                    <Text
+                      key={i}
+                      style={[
+                        styles.sectionTitle,
+                        isMobile && styles.sectionTitleMobile,
+                      ]}
+                    >
                       {line}
                     </Text>
                   );
                 }
 
                 return (
-                  <Text key={i} variant="body" style={styles.paragraph}>
+                  <Text
+                    key={i}
+                    variant="body"
+                    style={[styles.paragraph, isMobile && styles.paragraphMobile]}
+                  >
                     {line}
                   </Text>
                 );
@@ -165,9 +180,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
+  contentMobile: {
+    paddingHorizontal: 20,
+    paddingVertical: 40,
+  },
+
   article: {
     width: "100%",
-    maxWidth: 1000,
+    maxWidth: 760,
+  },
+
+  articleMobile: {
+    maxWidth: "100%",
   },
 
   body: {
@@ -175,6 +199,11 @@ const styles = StyleSheet.create({
   },
 
   paragraph: {
+    lineHeight: 26,
+  },
+
+  paragraphMobile: {
+    fontSize: 15,
     lineHeight: 24,
   },
 
@@ -186,6 +215,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "600",
     color: theme.colors.deepForest,
+  },
+
+  sectionTitleMobile: {
+    fontSize: 18,
+    marginTop: 24,
   },
 
   /* ---------- BULLETS ---------- */

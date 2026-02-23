@@ -90,7 +90,7 @@ export default function ArticlePage() {
             alignItems: "center",
           }}
         >
-          <View style={{ width: "100%", maxWidth: 760 }}>
+          <View style={{ width: "100%", maxWidth: 760, overflow: "hidden" }}>
             {typeof document !== "undefined" && (
               <div
                 className="article-content"
