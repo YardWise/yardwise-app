@@ -1,65 +1,42 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, View } from "react-native";
+import { theme } from "../../theme";
 import { Text } from "../UI/Text";
+
+const STEPS = [
+  {
+    icon: "location-outline" as const,
+    title: "Enter your address",
+    description: "We pull location-specific soil data tied to your property.",
+  },
+  {
+    icon: "flask-outline" as const,
+    title: "We analyze your soil",
+    description: "Texture, drainage, nutrients, pH, and growth constraints.",
+  },
+  {
+    icon: "leaf-outline" as const,
+    title: "Get your recommendation",
+    description: "Clear, actionable steps tailored to your exact property.",
+  },
+];
 
 export default function WhatHappensNext() {
   return (
     <View style={styles.container}>
-      <Text variant="h3" style={styles.heading}>
-        What happens next
-      </Text>
+      <Text style={styles.heading}>How it works</Text>
 
-      {/* Step 1 */}
-      <View style={styles.step}>
-        <Ionicons
-          name="location-outline"
-          size={20}
-          color="#3F6B3C"
-          style={styles.icon}
-        />
-        <View style={styles.textBlock}>
-          <Text style={styles.title}>Enter your address</Text>
-          <Text style={styles.description}>
-            We use location-specific soil and environmental data
-          </Text>
+      {STEPS.map((step, i) => (
+        <View key={i} style={styles.step}>
+          <View style={styles.iconWrap}>
+            <Ionicons name={step.icon} size={18} color={theme.colors.green} />
+          </View>
+          <View style={styles.textBlock}>
+            <Text style={styles.title}>{step.title}</Text>
+            <Text style={styles.description}>{step.description}</Text>
+          </View>
         </View>
-      </View>
-
-      {/* Step 2 */}
-      <View style={styles.step}>
-        <Ionicons
-          name="flask-outline"
-          size={20}
-          color="#3F6B3C"
-          style={styles.icon}
-        />
-        <View style={styles.textBlock}>
-          <Text style={styles.title}>
-            We analyze your soil & local conditions
-          </Text>
-          <Text style={styles.description}>
-            Texture, drainage, nutrients, and constraints
-          </Text>
-        </View>
-      </View>
-
-      {/* Step 3 */}
-      <View style={styles.step}>
-        <Ionicons
-          name="leaf-outline"
-          size={20}
-          color="#3F6B3C"
-          style={styles.icon}
-        />
-        <View style={styles.textBlock}>
-          <Text style={styles.title}>
-            Receive a personalized recommendation
-          </Text>
-          <Text style={styles.description}>
-            Clear guidance tailored to your property
-          </Text>
-        </View>
-      </View>
+      ))}
     </View>
   );
 }
@@ -68,34 +45,48 @@ const styles = StyleSheet.create({
   container: {
     marginTop: 40,
     width: "100%",
-    alignSelf: "flex-start",
-    position: "relative",
-    zIndex: "0",
   },
+
   heading: {
-    marginBottom: 24,
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
+    color: theme.colors.moss,
+    marginBottom: 20,
   },
+
   step: {
     flexDirection: "row",
     alignItems: "flex-start",
-    marginBottom: 24,
+    marginBottom: 18,
   },
-  icon: {
-    marginTop: 6,
+
+  iconWrap: {
+    width: 32,
+    height: 32,
+    borderRadius: 8,
+    backgroundColor: theme.colors.greenLight,
+    alignItems: "center",
+    justifyContent: "center",
+    opacity: 0.85,
   },
+
   textBlock: {
-    marginLeft: 16,
+    marginLeft: 14,
     flex: 1,
   },
+
   title: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: "#111827",
+    fontSize: 15,
+    fontWeight: "600",
+    color: theme.colors.textPrimary,
+    marginBottom: 2,
   },
+
   description: {
-    fontSize: 16,
-    color: "#4B5563",
-    marginTop: 2,
+    fontSize: 14,
+    color: theme.colors.textSecondary,
     lineHeight: 20,
   },
 });

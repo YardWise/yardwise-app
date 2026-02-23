@@ -6,9 +6,9 @@ import {
   useWindowDimensions,
   View,
 } from "react-native";
-import Footer from "../src/components/Layout/Footer";
 import Screen from "../src/components/Layout/Screen";
 import RecommendHeroLayout from "../src/components/recommend/RecommendHeroLayout";
+import { Text } from "../src/components/UI/Text";
 import { theme } from "../src/theme";
 
 interface HeroCopy {
@@ -23,7 +23,7 @@ interface Props {
 }
 
 export default function RecommendLanding({ copy }: Props) {
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
 
   const defaultCopy: HeroCopy = {
     heading: "Start With Your Soil.\nFix Lawn Problems at the Source.",
@@ -54,13 +54,13 @@ export default function RecommendLanding({ copy }: Props) {
             <RecommendHeroLayout copy={finalCopy} />
           </View>
 
-          <View style={styles.separatorWrap}>
-            <View style={styles.separator} />
+          <View style={styles.trustStrip}>
+            <Text style={styles.trustText}>
+              © {new Date().getFullYear()} YardWise · Privacy · Terms
+            </Text>
           </View>
         </ScrollView>
       </Screen>
-
-      <Footer />
     </>
   );
 }
@@ -69,7 +69,8 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 24,
-    paddingVertical: 50,
+    paddingTop: 40,
+    paddingBottom: 0,
   },
 
   heroShell: {
@@ -79,14 +80,17 @@ const styles = StyleSheet.create({
     width: "100%",
   },
 
-  separatorWrap: {
+  trustStrip: {
     alignItems: "center",
+    paddingVertical: 20,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
+    marginTop: 48,
   },
 
-  separator: {
-    width: 80,
-    height: 2,
-    backgroundColor: theme.colors.moss,
-    opacity: 0.25,
+  trustText: {
+    fontSize: 12,
+    color: theme.colors.muted,
+    opacity: 0.7,
   },
 });
