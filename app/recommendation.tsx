@@ -21,11 +21,10 @@ import { fetchRecommendation } from "../src/services/api";
 import { saveAccountReport } from "../src/services/accountApi";
 import { saveCachedRecommendation } from "../src/services/recommendationCache";
 
-import CTASection from "../src/components/recommendation/FullReportCTA";
 import RecommendationHeader from "../src/components/recommendation/RecommendationHeader";
 import RecommendationTabs from "../src/components/recommendation/RecommendationTabs";
 import Divider from "../src/components/recommendation/seperator";
-import TrustSection from "../src/components/recommendation/TrustSection";
+import UpgradeFunnelSection from "../src/components/recommendation/UpgradeFunnelSection";
 
 type FlowStep = "questions" | "building" | "results";
 
@@ -173,11 +172,9 @@ export default function RecommendationScreen() {
             <RecommendationHeader />
             <RecommendationTabs data={data} />
             <Divider />
-            <TrustSection data={data} />
-            <CTASection
-              onPress={() => {
-                router.push("/login");
-              }}
+            <UpgradeFunnelSection
+              data={data}
+              onPress={() => router.push("/login")}
             />
           </>
         )}
