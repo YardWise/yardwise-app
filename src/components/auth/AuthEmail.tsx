@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { requestMagicLink } from "../../services/authApi";
 import { theme } from "../../theme";
 import { Text } from "../UI/Text";
@@ -9,6 +9,8 @@ export default function AuthEmail() {
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [ctaHovered, setCtaHovered] = useState(false);
 
   async function handleSubmit() {
     setError(null);
@@ -22,55 +24,84 @@ export default function AuthEmail() {
       setLoading(true);
       await requestMagicLink(email);
       setSent(true);
-    } catch (err) {
-      // console.error(err);
+    } catch {
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
-  // ---- CONFIRMATION STATE ----
+  // ── CONFIRMATION STATE ──
   if (sent) {
     return (
-      <View>
-        <Text variant="body" style={styles.confirmTitle}>
-          Check your email
-        </Text>
-        <Text variant="caption" style={styles.confirmText}>
+      <View style={styles.confirmBox}>
+        <View style={styles.confirmIconWrap}>
+          <Text style={styles.confirmIconText}>✉</Text>
+        </View>
+
+        <Text style={styles.confirmTitle}>Check your email</Text>
+
+        <Text style={styles.confirmBody}>
           We sent a secure sign-in link to{" "}
-          <Text style={{ fontWeight: "500" }}>{email}</Text>.
+          <Text style={styles.confirmEmail}>{email}</Text>. It expires in 10
+          minutes.
         </Text>
+
+        <Pressable
+          onPress={() => {
+            setSent(false);
+            setEmail("");
+          }}
+          style={styles.resendBtn}
+        >
+          <Text style={styles.resendText}>Try a different email →</Text>
+        </Pressable>
       </View>
     );
   }
 
-  // ---- EMAIL INPUT STATE ----
+  // ── EMAIL INPUT STATE ──
   return (
-    <View>
+    <View style={styles.wrapper}>
       <TextInput
         value={email}
         onChangeText={setEmail}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         autoCapitalize="none"
         keyboardType="email-address"
-        placeholder="Email address"
-        placeholderTextColor={theme.colors.moss}
-        style={styles.input}
+        placeholder="Enter your email"
+        placeholderTextColor={theme.colors.muted}
+        style={[
+          styles.input,
+          focused && styles.inputFocused,
+          !!error && styles.inputError,
+          Platform.OS === "web" && ({ outlineStyle: "none" } as any),
+        ]}
+        onSubmitEditing={handleSubmit}
+        returnKeyType="go"
       />
 
-      {error && (
-        <Text variant="caption" style={styles.error}>
-          {error}
-        </Text>
-      )}
+      {error && <Text style={styles.errorText}>{error}</Text>}
 
       <Pressable
-        style={[styles.cta, loading && { opacity: 0.7 }]}
         onPress={handleSubmit}
         disabled={loading}
+        onHoverIn={
+          Platform.OS === "web" ? () => setCtaHovered(true) : undefined
+        }
+        onHoverOut={
+          Platform.OS === "web" ? () => setCtaHovered(false) : undefined
+        }
+        style={[
+          styles.cta,
+          ctaHovered && !loading && styles.ctaHovered,
+          loading && styles.ctaLoading,
+          Platform.OS === "web" && ({ cursor: "pointer" } as any),
+        ]}
       >
-        <Text variant="body" style={styles.ctaText}>
-          {loading ? "Sending…" : "Continue"}
+        <Text style={styles.ctaText}>
+          {loading ? "Sending link…" : "Continue with email"}
         </Text>
       </Pressable>
     </View>
@@ -78,33 +109,96 @@ export default function AuthEmail() {
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    marginTop: 20,
+  },
   input: {
-    padding: 14,
-    borderRadius: 12,
+    height: 48,
+    paddingHorizontal: 14,
+    borderRadius: 10,
     borderWidth: 1,
-    borderColor: theme.colors.sageGreen,
-    marginBottom: 12,
+    borderColor: theme.colors.border,
+    backgroundColor: "#FAFAF8",
+    fontSize: 15,
+    color: theme.colors.textPrimary,
+    marginBottom: 10,
+  },
+  inputFocused: {
+    borderColor: theme.colors.moss,
+    backgroundColor: "#FFFFFF",
+  },
+  inputError: {
+    borderColor: theme.colors.error,
+  },
+  errorText: {
+    fontSize: 13,
+    color: theme.colors.error,
+    marginBottom: 8,
   },
   cta: {
+    height: 48,
     backgroundColor: theme.colors.deepForest,
-    padding: 14,
-    borderRadius: 12,
+    borderRadius: 10,
     alignItems: "center",
+    justifyContent: "center",
+  },
+  ctaHovered: {
+    backgroundColor: theme.colors.greenDark,
+  },
+  ctaLoading: {
+    opacity: 0.65,
   },
   ctaText: {
-    color: "#fff",
+    fontSize: 15,
+    fontWeight: "600",
+    color: "#FFFFFF",
+    letterSpacing: 0.2,
   },
-  error: {
-    color: "#DC2626",
-    marginBottom: 8,
-    textAlign: "center",
+
+  /* ── Confirmation ── */
+  confirmBox: {
+    marginTop: 20,
+    alignItems: "center",
+    paddingVertical: 8,
+  },
+  confirmIconWrap: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: "#EBF3E8",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
+  },
+  confirmIconText: {
+    fontSize: 24,
+    color: theme.colors.deepForest,
+    lineHeight: 28,
   },
   confirmTitle: {
-    textAlign: "center",
+    fontSize: 18,
+    fontWeight: "700",
+    color: theme.colors.textPrimary,
     marginBottom: 8,
   },
-  confirmText: {
+  confirmBody: {
+    fontSize: 14,
+    color: theme.colors.textSecondary,
     textAlign: "center",
-    opacity: 0.8,
+    lineHeight: 22,
+    marginBottom: 20,
+  },
+  confirmEmail: {
+    fontWeight: "600",
+    color: theme.colors.textPrimary,
+  },
+  resendBtn: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  resendText: {
+    fontSize: 14,
+    color: theme.colors.moss,
+    fontWeight: "500",
   },
 });

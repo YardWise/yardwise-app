@@ -109,6 +109,13 @@
 
   <!-- Articles (dynamically fetched from API at build time) -->
   <url>
+    <loc>https://getyardwise.com/learn/articles/how-to-fix-brown-spots-in-lawn</loc>
+    <lastmod>2026-02-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
     <loc>https://getyardwise.com/learn/articles/what-causes-brown-patches-in-grass</loc>
     <lastmod>2026-02-23</lastmod>
     <changefreq>monthly</changefreq>
