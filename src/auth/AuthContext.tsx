@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { Platform, AppState } from "react-native";
 import {
   fetchMe,
+  fetchMeWithSession,
   refreshSession,
   logoutSession,
 } from "../services/authApi";
@@ -29,6 +30,13 @@ type AuthContextType = {
   }) => Promise<void>;
   clearAuth: () => Promise<void>;
   logout: () => Promise<void>;
+  /**
+   * Called after a cookie-based OAuth popup succeeds.
+   * Hits /me with withCredentials so the browser sends the HTTP-only cookie.
+   * If the backend returns tokens (hybrid mode) it calls setAuth normally.
+   * If not, it sets the user directly (pure cookie-session mode).
+   */
+  refreshFromSession: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -201,6 +209,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => sub.remove();
   }, [status]);
 
+  // 🔑 Cookie-session bootstrap (called after OAuth popup)
+  async function refreshFromSession() {
+    try {
+      setStatus("refreshing");
+      const data = await fetchMeWithSession();
+
+      // Hybrid mode: backend returned tokens alongside the user.
+      // Store them in localStorage so existing protectedApi calls keep working.
+      if (data.accessToken && data.refreshToken) {
+        const user: AuthUser = data.user ?? data;
+        await setAuth({
+          user,
+          accessToken: data.accessToken,
+          refreshToken: data.refreshToken,
+        });
+        return;
+      }
+
+      // Cookie-only mode: backend returned just the user object.
+      // Mark authenticated without storing tokens; API calls will
+      // rely on the HTTP-only cookie (withCredentials in protectedApi).
+      const user: AuthUser = data.user ?? data;
+      setUser(user);
+      setStatus("authenticated");
+    } catch {
+      setStatus("unauthenticated");
+      throw new Error("Session refresh failed after OAuth");
+    }
+  }
+
   // 🚪 STEP 4: Hardened logout
   async function logout() {
     // 1️⃣ Optimistic UI update
@@ -244,6 +282,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setAuth,
         clearAuth,
         logout,
+        refreshFromSession,
       }}
     >
       {children}

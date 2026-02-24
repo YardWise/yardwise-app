@@ -41,7 +41,7 @@ export async function refreshSession(
 }
 
 /**
- * Fetch current user
+ * Fetch current user (Bearer-token path — used by magic link + JWT flow)
  */
 export async function fetchMe(accessToken: string) {
   const res = await axios.get(`${API_BASE}/auth/me`, {
@@ -50,6 +50,21 @@ export async function fetchMe(accessToken: string) {
     },
   });
 
+  return res.data;
+}
+
+/**
+ * Fetch current user using the HTTP-only session cookie set after OAuth.
+ * No Authorization header — the browser sends the cookie automatically.
+ *
+ * The backend may return:
+ *   { user, accessToken, refreshToken }  — hybrid: cookie + token bootstrap
+ *   { id, email, ... }                  — cookie-only user object
+ */
+export async function fetchMeWithSession() {
+  const res = await axios.get(`${API_BASE}/auth/me`, {
+    withCredentials: true,
+  });
   return res.data;
 }
 
